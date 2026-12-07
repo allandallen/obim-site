@@ -71,8 +71,8 @@ header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 #lb .lv{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;display:grid;place-items:center}
 #lb .lv img{max-width:none;background:#fff;transform-origin:0 0}
 </style>
-<div id="ent" role="dialog" aria-label="Entregáveis do projeto"><div class="eh"><div><h2>Entregáveis do projeto</h2><p>Pranchas, detalhes e memoriais emitidos para execução</p></div><button id="entX">Voltar ao 3D</button></div><div class="chips" id="entC"></div><div class="eb" id="entB"></div></div>
-<div id="lb" role="dialog" aria-label="Prancha ampliada"><div class="lt"><button id="lbP" aria-label="Anterior">‹</button><b id="lbT"></b><button id="lbM" aria-label="Diminuir">−</button><button id="lbZ" aria-label="Aumentar">+</button><button id="lbF">Ajustar</button><a id="lbD" target="_blank" rel="noopener">PDF</a><button id="lbN" aria-label="Próxima">›</button><button id="lbX">Fechar</button></div><div class="lv" id="lbV"><img id="lbI" alt=""></div></div>
+<div id="ent" role="dialog" aria-label="Entregáveis do projeto"><div class="eh"><div><h2>Entregáveis do projeto</h2><p>Pranchas, detalhes e memoriais emitidos para execução</p></div><button id="entX">◧ Ver modelo 3D</button></div><div class="chips" id="entC"></div><div class="eb" id="entB"></div></div>
+<div id="lb" role="dialog" aria-label="Prancha ampliada"><div class="lt"><button id="lbP" aria-label="Anterior">‹</button><b id="lbT"></b><button id="lbM" aria-label="Diminuir">−</button><button id="lbZ" aria-label="Aumentar">+</button><button id="lbF">Ajustar</button><a id="lbD" target="_blank" rel="noopener">PDF</a><button id="lbN" aria-label="Próxima">›</button><button id="lbX">Voltar às pranchas</button></div><div class="lv" id="lbV"><img id="lbI" alt=""></div></div>
 <div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><h3>CONDOMÍNIO ESSENZA</h3><p>Aponte a câmera do celular para abrir o modelo 3D</p><img id="qri" alt="QR Code do modelo BIM do Condomínio Essenza"><code id="qru"></code><button class="p" id="qrc">Copiar link</button><button id="qrx">Fechar</button></div></div>
 <div class="main">
 <style>
@@ -192,9 +192,9 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   .lot-tip{background:#fff;border:0;color:#1d3b12;font-weight:800;padding:1px 5px;box-shadow:none}
   #map .gl{font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}#map details summary{cursor:pointer;color:var(--mut);margin-top:4px}
   #map .leaflet-container{background:#e9ede4}
-  @media(max-width:760px){#map .card{left:8px;right:auto;top:8px;max-width:calc(100% - 150px);padding:8px 10px;font-size:12px}#map .card h3{font-size:15px}#map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom{display:none}}
+  @media(max-width:760px){#map .card{left:8px;right:auto;top:8px;max-width:calc(100% - 178px);padding:8px 10px;font-size:12px}#map .card h3{font-size:15px}#map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom{display:none}}
   </style>
-  <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">Voltar ao 3D</button>
+  <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">◧ Ver modelo 3D</button>
     <div class="card"><h3>Condomínio Essenza</h3><div>Santarém/PA · modelo georreferenciado</div>
     <div class="gl" id="gLL"></div>
     <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
@@ -213,14 +213,15 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 #tour .st{font-size:12.5px;color:var(--acc);font-weight:700}
 #tour h3{margin:2px 0 4px;font-size:20px;line-height:1.15}
 #tour p{margin:0 0 10px;font-size:14.5px}
-#tour .nav{display:flex;gap:8px;align-items:center}
+#tour .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #tour .nav button{height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+#tour .nav button.tx{margin-left:auto;background:none;border:0;text-decoration:underline;color:var(--mut);padding:0 6px}
 #tour .nav button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
 #tour .dots{display:flex;gap:5px;margin-left:auto}
 #tour .dots i{width:8px;height:8px;border-radius:9px;background:var(--line)}#tour .dots i.on{background:var(--acc)}
 </style>
 <div id="tour" aria-live="polite"><div class="st" id="tSt"></div><h3 id="tH"></h3><p id="tP"></p>
-  <div class="nav"><button id="tPrev">Anterior</button><button class="p" id="tNext">Próximo</button><button id="tExit">Sair</button><div class="dots" id="tDots"></div></div></div>
+  <div class="nav"><button id="tPrev">‹ Anterior</button><button class="p" id="tNext">Próximo ›</button><button id="tExit" class="tx">Explorar por conta própria</button><div class="dots" id="tDots"></div></div></div>
 </section>
 <style>
 #props{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 16px}
@@ -488,8 +489,9 @@ async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute(
   $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
   if(MAP||!window.L){if(!window.L)$('#gNote').textContent='O mapa não carregou nesta conexão; use o link acima.';else MAP.invalidateSize();return}
   MAP=L.map('lf',{zoomControl:false,attributionControl:true}).setView([la,lo],15);L.control.zoom({position:'bottomleft'}).addTo(MAP);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imagem © Esri'}).addTo(MAP);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19}).addTo(MAP);
+  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imagem © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19})]).addTo(MAP);
+  const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
+  L.control.layers({'Satélite':sat,'Mapa de ruas':ruas},null,{position:'bottomright',collapsed:false}).addTo(MAP);
   let bnds=null;
   if(GEO.overlay){bnds=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,bnds,{opacity:1,interactive:false}).addTo(MAP)}
   const lots=L.layerGroup().addTo(MAP);
@@ -533,7 +535,7 @@ function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!
   if(t.f){const bb=boxOf(meshes[t.f]);if(t.f==='ETE'||t.f==='RES')bb.expandByScalar(14);frame(bb,new THREE.Vector3(-0.45,0.8,0.6).normalize())}else fit(t.v);
   if(t.tab)document.querySelector(`.tabs button[data-t="${t.tab}"]`).click();
   $('#tSt').textContent=`Apresentação · ${ti+1} de ${TOUR.length}`;$('#tH').textContent=t.h;$('#tP').textContent=t.p;
-  $('#tPrev').disabled=ti===0;$('#tNext').textContent=ti===TOUR.length-1?'Concluir':'Próximo';
+  $('#tPrev').disabled=ti===0;$('#tNext').textContent=ti===TOUR.length-1?'Terminar e explorar':'Próximo ›';
   $('#tDots').innerHTML=TOUR.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');$('#tour').classList.add('on');
 }
 function endTour(){$('#tour').classList.remove('on');document.body.classList.remove('pres')}
