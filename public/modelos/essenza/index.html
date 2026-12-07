@@ -32,7 +32,7 @@ header h1{font-size:clamp(20px,2.6vw,28px);line-height:1.05;margin:0;font-weight
 .thm{min-width:44px}
 .qrbtn{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 16px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
 #qrd{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:16px}#qrd.on{display:grid}
-#qrd>div{background:#fff;color:#13242e;border-radius:16px;padding:22px;text-align:center;width:min(380px,100%)}#qrd img{width:100%;max-width:300px;height:auto;image-rendering:pixelated}#qrd h3{margin:0;font-size:22px}#qrd p{margin:4px 0 10px;font-size:14px;color:#5b6b73}#qrd code{display:block;margin:8px 0 12px;font-size:14px}#qrd button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;cursor:pointer;font-weight:600;margin:0 4px}#qrd button.p{background:#d6127e;color:#fff;border-color:#d6127e}
+#qrd>div{background:#fff;color:#13242e;border-radius:16px;padding:22px;text-align:center;width:min(380px,100%)}#qrd img.cz{width:100%;max-width:300px;height:auto;border-radius:10px;display:block;margin:0 auto}#qrd>div{max-height:94vh;overflow:auto}#qrd .qb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#qrd .qb>*{height:44px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;color:#13242e;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;margin:0;font-size:14px}#qrd .qb .p{background:#d6127e;color:#fff;border-color:#d6127e}#qrd .qx{width:100%}#qrd h3{margin:0;font-size:22px}#qrd p{margin:4px 0 10px;font-size:14px;color:#5b6b73}#qrd code{display:block;margin:8px 0 12px;font-size:14px}#qrd button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;cursor:pointer;font-weight:600;margin:0 4px}#qrd button.p{background:#d6127e;color:#fff;border-color:#d6127e}
 header p{margin:0;color:var(--mut);font-size:13px}
 header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 .main{display:grid;grid-template-columns:320px minmax(0,1fr) 320px;min-height:0}
@@ -74,7 +74,7 @@ header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 </style>
 <div id="ent" role="dialog" aria-label="Entregáveis do projeto"><div class="eh"><div><h2>Entregáveis do projeto</h2><p>Pranchas, detalhes e memoriais emitidos para execução</p></div><button id="entX">◧ Ver modelo 3D</button></div><div class="chips" id="entC"></div><div class="eb" id="entB"></div></div>
 <div id="lb" role="dialog" aria-label="Prancha ampliada"><div class="lt"><button id="lbP" aria-label="Anterior">‹</button><b id="lbT"></b><button id="lbM" aria-label="Diminuir">−</button><button id="lbZ" aria-label="Aumentar">+</button><button id="lbF">Ajustar</button><a id="lbD" target="_blank" rel="noopener">PDF</a><button id="lbN" aria-label="Próxima">›</button><button id="lbX">Voltar às pranchas</button></div><div class="lv" id="lbV"><img id="lbI" alt=""></div></div>
-<div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><h3>CONDOMÍNIO ESSENZA</h3><p>Aponte a câmera do celular para abrir o modelo 3D</p><img id="qri" alt="QR Code do modelo BIM do Condomínio Essenza"><code id="qru"></code><button class="p" id="qrc">Copiar link</button><button id="qrx">Fechar</button></div></div>
+<div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><img id="qri" class="cz" alt="Cartaz com QR Code do modelo BIM do Condomínio Essenza"><code id="qru"></code><div class="qb"><button class="p" id="qrs">Enviar QR Code</button><a id="qrw" target="_blank" rel="noopener">WhatsApp</a><a id="qrd2" download>Baixar imagem</a><button id="qrc">Copiar link</button></div><button id="qrx" class="qx">Fechar</button></div></div>
 <div class="main">
 <style>
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
@@ -602,7 +602,9 @@ $('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();ctl.autoRotate=fal
 document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')tour(ti+1);if(e.key==='ArrowLeft')tour(ti-1);if(e.key==='Escape')endTour()});
 
 {const site=/bimcursos/.test(location.hostname)?'bimcursos':'obim';const url=site==='bimcursos'?'https://bimcursos.com/modelos/essenza/':'https://obim.com.br/modelos/essenza/';
-$('#qri').src='qr_'+site+'.png';$('#qru').textContent=url;
+$('#qri').src='qr_cartaz_'+site+'.png';$('#qri').onerror=()=>{$('#qri').src='qr_'+site+'.png'};$('#qru').textContent=url;
+const msg='Condomínio Essenza – modelo BIM 3D interativo (Office BIM): '+url;$('#qrw').href='https://wa.me/?text='+encodeURIComponent(msg);$('#qrd2').href='qr_cartaz_'+site+'.png';$('#qrd2').download='QR Code - Condomínio Essenza.png';
+$('#qrs').onclick=async()=>{try{const b=await (await fetch('qr_cartaz_'+site+'.png')).blob();const f=new File([b],'QR Code - Condomínio Essenza.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Condomínio Essenza',text:msg});return}if(navigator.share){await navigator.share({title:'Condomínio Essenza',text:msg,url});return}}catch(e){if(e&&e.name==='AbortError')return}$('#qrd2').click()};
 $('#bQR').onclick=()=>$('#qrd').classList.add('on');$('#qrx').onclick=()=>$('#qrd').classList.remove('on');$('#qrd').onclick=e=>{if(e.target.id==='qrd')$('#qrd').classList.remove('on')};
 $('#qrc').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#qrc').textContent='Link copiado',()=>$('#qrc').textContent='Copie o link acima')}
 init().catch(err=>{$('#lt').textContent='Não foi possível abrir o modelo: '+err.message});
