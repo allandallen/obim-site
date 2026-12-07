@@ -183,6 +183,17 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   </div>
   <div id="tip"></div>
   <style>
+  #mini{position:absolute;right:10px;top:10px;width:270px;height:200px;z-index:3;border-radius:12px;overflow:hidden;border:2px solid #fff;box-shadow:0 6px 20px #0004;background:#e9ede4;cursor:pointer}
+  #mini .mm{position:absolute;inset:0}#mini .mm img.fb{width:100%;height:100%;object-fit:contain}
+  #mini .cap{position:absolute;left:0;right:0;bottom:0;z-index:500;background:linear-gradient(transparent,#000a);color:#fff;font-size:12px;font-weight:700;padding:14px 10px 6px;pointer-events:none}
+  #mini .x{position:absolute;right:6px;top:6px;z-index:501;width:30px;height:30px;border-radius:99px;border:0;background:#13242ee0;color:#fff;cursor:pointer;font-size:14px}
+  #miniOpen{position:absolute;right:10px;top:10px;z-index:3;height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;display:none}
+  body.mapon #mini,body.mapon #miniOpen{display:none!important}
+  @media(max-width:760px){#mini{top:54px;right:8px;width:132px;height:118px}#mini .cap{font-size:10.5px;padding:10px 6px 4px}#miniOpen{top:54px;right:8px}}
+  </style>
+  <div id="mini" role="button" aria-label="Planta de situação: toque para ampliar o mapa"><div class="mm" id="miniM"></div><div class="cap">Situação · toque para ampliar</div><button class="x" id="miniX" aria-label="Fechar planta de situação">✕</button></div>
+  <button id="miniOpen">Planta de situação</button>
+  <style>
   #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
   #map .lf{position:absolute;inset:0}
   #map .card{position:absolute;left:12px;top:12px;z-index:500;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-width:min(360px,calc(100% - 24px));box-shadow:0 10px 30px #0004;font-size:13.5px}
@@ -190,13 +201,15 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   #map .card a{color:var(--acc);font-weight:700}
   #map .x{position:absolute;right:12px;top:12px;z-index:500;height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
   .lot-tip{background:#fff;border:0;color:#1d3b12;font-weight:800;padding:1px 5px;box-shadow:none}
+  #map .addr{line-height:1.35}#map .gb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#map .gb a,#map .gb button{height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}#map .gb .p{background:var(--acc);color:#fff;border-color:var(--acc)}
   #map .gl{font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}#map details summary{cursor:pointer;color:var(--mut);margin-top:4px}
   #map .leaflet-container{background:#e9ede4}
-  @media(max-width:760px){#map .card{left:8px;right:auto;top:8px;max-width:calc(100% - 178px);padding:8px 10px;font-size:12px}#map .card h3{font-size:15px}#map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom{display:none}}
+  @media(max-width:760px){#map .card{left:8px;right:auto;top:52px;max-width:calc(100% - 16px);padding:8px 10px;font-size:12px}#map .card h3{font-size:15px}#map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom{display:none}}
   </style>
   <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">◧ Ver modelo 3D</button>
-    <div class="card"><h3>Condomínio Essenza</h3><div>Santarém/PA · modelo georreferenciado</div>
+    <div class="card"><h3>Condomínio Essenza</h3><div class="addr">Av. Dom Frederico Costa, 3871<br><b>Bairro Jutaí</b> · Santarém/PA</div>
     <div class="gl" id="gLL"></div>
+    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gMaps" href="#" target="_blank" rel="noopener">Google Maps</a><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button></div><div class="note" id="gDist"></div>
     <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
     <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a></details><div class="note" id="gNote" style="margin-top:4px"></div></div></div>
   <div id="load"><div>
@@ -309,7 +322,7 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#apresentacao'){setTimeout(()=>tour(0),1200)}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';{const L=$('#load');if(L){L.style.transition='opacity .6s';setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),650)},500)}}setTimeout(()=>ctl.autoRotate=false,9000);
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();initMini();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';{const L=$('#load');if(L){L.style.transition='opacity .6s';setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),650)},500)}}setTimeout(()=>ctl.autoRotate=false,9000);if(!/^#(entregaveis|local)$/.test(location.hash))setTimeout(()=>{ctl.autoRotate=false;tour(0)},700);
 }
 function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
@@ -480,10 +493,19 @@ const TOUR=[
  {h:'Compatibilização',s:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
 
 let MAP=null,GEO=null;
-async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute('aria-pressed','true');
+async function initMini(){try{if(!GEO)GEO=await (await fetch('geo.json')).json()}catch(e){return}
+  if(!GEO.overlay){$('#mini').remove();return}
+  if(!window.L){$('#miniM').innerHTML=`<img class="fb" src="${esc(GEO.overlay.img)}" alt="Planta de situação">`;return}
+  const m=L.map('miniM',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,tap:false});
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19}).addTo(m);
+  const b=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,b).addTo(m);m.fitBounds(b.pad(0.25));setTimeout(()=>{m.invalidateSize();m.fitBounds(b.pad(0.25))},400)}
+$('#mini').addEventListener('click',e=>{if(e.target.id==='miniX'){e.stopPropagation();$('#mini').style.display='none';$('#miniOpen').style.display='block';return}openMap()});
+$('#miniOpen').onclick=()=>{$('#mini').style.display='';$('#miniOpen').style.display='none'};
+
+async function openMap(){ $('#map').classList.add('on');document.body.classList.add('mapon');$('#bMap').setAttribute('aria-pressed','true');
   if(!GEO)GEO=await (await fetch('geo.json')).json();
   const [la,lo]=GEO.c;$('#gLat').textContent=fmt(Math.abs(la),6)+'° S';$('#gLon').textContent=fmt(Math.abs(lo),6)+'° O';$('#gLL').textContent=fmt(Math.abs(la),4)+'° S · '+fmt(Math.abs(lo),4)+'° O';
-  $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+  $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;$('#gGo').href=`https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;$('#gWaze').href=`https://waze.com/ul?ll=${la},${lo}&navigate=yes`;$('#gMaps').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;$('#gEarth').href=`https://earth.google.com/web/search/${la},${lo}`;if(GEO.kml)$('#gKml').href=GEO.kml;else $('#gKml').remove();$('#gCopy').onclick=()=>navigator.clipboard.writeText(`${la}, ${lo}`).then(()=>$('#gCopy').textContent='Coordenadas copiadas',()=>$('#gCopy').textContent=`${fmt(la,6)}, ${fmt(lo,6)}`);
   if(MAP||!window.L){if(!window.L)$('#gNote').textContent='O mapa não carregou nesta conexão; use o link acima.';else MAP.invalidateSize();return}
   MAP=L.map('lf',{zoomControl:false,attributionControl:true}).setView([la,lo],15);L.control.zoom({position:'bottomleft'}).addTo(MAP);
   const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imagem © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19})]).addTo(MAP);
@@ -494,11 +516,19 @@ async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute(
   const lots=L.layerGroup().addTo(MAP);
   for(const p of GEO.lots){L.polygon(p.ll,{color:'#ffffff',weight:0,fillOpacity:0,opacity:0}).bindTooltip('Lote '+p.n,{className:'lot-tip',sticky:true}).addTo(lots)}
   if(!bnds)bnds=L.polygon(GEO.hull).getBounds();
-  L.marker([la,lo]).addTo(MAP).bindPopup('<b>Condomínio Essenza</b><br>Santarém/PA');
+  L.marker([la,lo]).addTo(MAP).bindPopup(`<b>Condomínio Essenza</b><br>Av. Dom Frederico Costa, 3871<br>Bairro Jutaí · Santarém/PA<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">Como chegar →</a>`);
   MAP.fitBounds(bnds,{padding:[20,20]});setTimeout(()=>MAP.invalidateSize(),300);
   if(/claude|claudeusercontent/.test(location.hostname))$('#gNote').textContent='A imagem de satélite aparece no site oficial; aqui mostra a planta do projeto.';
 }
-function closeMap(){$('#map').classList.remove('on');$('#bMap').setAttribute('aria-pressed','false')}
+
+let MEM=null;
+$('#gMe').onclick=()=>{if(!navigator.geolocation){$('#gDist').textContent='Seu navegador não informa a localização.';return}$('#gDist').textContent='Localizando…';
+  navigator.geolocation.getCurrentPosition(p=>{const a=[p.coords.latitude,p.coords.longitude],[la,lo]=GEO.c;
+    const R6=6371,toR=x=>x*Math.PI/180,dl=toR(la-a[0]),dn=toR(lo-a[1]),h=Math.sin(dl/2)**2+Math.cos(toR(a[0]))*Math.cos(toR(la))*Math.sin(dn/2)**2,km=2*R6*Math.asin(Math.sqrt(h));
+    $('#gDist').textContent=`Você está a ${km<1?Math.round(km*1000)+' m':fmt(km,1)+' km'} do condomínio (em linha reta).`;
+    if(window.L&&MAP){if(MEM)MEM.forEach(x=>MAP.removeLayer(x));MEM=[L.circleMarker(a,{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(MAP).bindTooltip('Você está aqui'),L.polyline([a,[la,lo]],{color:'#d6127e',weight:3,dashArray:'6 6'}).addTo(MAP)];MAP.fitBounds(L.latLngBounds([a,[la,lo]]).pad(0.2))}
+  },()=>{$('#gDist').textContent='Não foi possível obter sua localização (permissão negada).'},{enableHighAccuracy:true,timeout:12000})};
+function closeMap(){$('#map').classList.remove('on');document.body.classList.remove('mapon');$('#bMap').setAttribute('aria-pressed','false')}
 $('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
 
 let ENT=null,ENTF='ALL',LBL=[],LBI=0,LBS=1;
@@ -525,7 +555,7 @@ $('#lbV').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||true){e.preventD
 {let dr=null;$('#lbV').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dr=[e.clientX,e.clientY,$('#lbV').scrollLeft,$('#lbV').scrollTop]}});addEventListener('pointermove',e=>{if(dr){$('#lbV').scrollLeft=dr[2]-(e.clientX-dr[0]);$('#lbV').scrollTop=dr[3]-(e.clientY-dr[1])}});addEventListener('pointerup',()=>dr=null)}
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='ArrowRight')lbOpen(LBI+1);if(e.key==='ArrowLeft')lbOpen(LBI-1);if(e.key==='Escape')$('#lb').classList.remove('on')});
 let ti=0;
-function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!meshes[TOUR[k].need])TOUR.splice(k,1);tour.f=1}ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];document.body.classList.add('pres');closeEnt();
+function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!meshes[TOUR[k].need])TOUR.splice(k,1);tour.f=1}ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];closeEnt();
   clearSel();clearMeas();if(t.map)openMap();else closeMap();
   document.querySelectorAll('#discs input[data-d]').forEach(c=>{c.checked=t.on==='ALL'||t.on.includes(c.dataset.d);meshes[c.dataset.d].visible=c.checked});
   const xr=$('#xray');if(xr.checked!==t.x){xr.checked=t.x;xr.dispatchEvent(new Event('change'))}
