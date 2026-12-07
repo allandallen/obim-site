@@ -206,12 +206,16 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   #map .addr{line-height:1.35}#map .gb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#map .gb a,#map .gb button{height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}#map .gb .p{background:var(--acc);color:#fff;border-color:var(--acc)}
   #map .gl{font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}#map details summary{cursor:pointer;color:var(--mut);margin-top:4px}
   #map .leaflet-container{background:#e9ede4}
-  @media(max-width:760px){#map .card{left:8px;right:auto;top:52px;max-width:calc(100% - 16px);padding:8px 10px;font-size:12px}#map .card h3{font-size:15px}#map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom{display:none}}
+  @media(max-width:760px){#map .card{top:auto;left:8px;right:8px;bottom:8px;max-width:none;padding:10px 12px;font-size:12.5px;border-radius:16px}
+  #map .card h3{font-size:15px;margin:0}#map .addr{font-size:12px;color:var(--mut)}#map .addr b{color:var(--ink)}
+  #map .gl,#map details,#map #gDist:empty{display:none}#map .gb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -12px 0;padding:0 12px}#map .gb>*{flex:none;height:34px;font-size:12.5px}
+  #map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom,#map .leaflet-control-attribution{display:none}
+  body.mapon #tour p{display:none}body.mapon #tour{padding:6px}}
   </style>
   <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">◧ Ver modelo 3D</button>
     <div class="card"><h3>Condomínio Essenza</h3><div class="addr">Av. Dom Frederico Costa, 3871<br><b>Bairro Jutaí</b> · Santarém/PA</div>
     <div class="gl" id="gLL"></div>
-    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gMaps" href="#" target="_blank" rel="noopener">Google Maps</a><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button></div><div class="note" id="gDist"></div>
+    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button></div><div class="note" id="gDist"></div>
     <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
     <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a></details><div class="note" id="gNote" style="margin-top:4px"></div></div></div>
   <div id="load"><div class="cov" id="cov"></div><div class="lc">
@@ -517,12 +521,12 @@ $('#miniOpen').onclick=()=>{$('#mini').style.display='';$('#miniOpen').style.dis
 async function openMap(){ $('#map').classList.add('on');document.body.classList.add('mapon');$('#bMap').setAttribute('aria-pressed','true');
   if(!GEO)GEO=await (await fetch('geo.json')).json();
   const [la,lo]=GEO.c;$('#gLat').textContent=fmt(Math.abs(la),6)+'° S';$('#gLon').textContent=fmt(Math.abs(lo),6)+'° O';$('#gLL').textContent=fmt(Math.abs(la),4)+'° S · '+fmt(Math.abs(lo),4)+'° O';
-  $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;$('#gGo').href=`https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;$('#gWaze').href=`https://waze.com/ul?ll=${la},${lo}&navigate=yes`;$('#gMaps').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;$('#gEarth').href=`https://earth.google.com/web/search/${la},${lo}`;if(GEO.kml)$('#gKml').href=GEO.kml;else $('#gKml').remove();$('#gCopy').onclick=()=>navigator.clipboard.writeText(`${la}, ${lo}`).then(()=>$('#gCopy').textContent='Coordenadas copiadas',()=>$('#gCopy').textContent=`${fmt(la,6)}, ${fmt(lo,6)}`);
+  $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;$('#gGo').href=`https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;$('#gWaze').href=`https://waze.com/ul?ll=${la},${lo}&navigate=yes`;$('#gEarth').href=`https://earth.google.com/web/search/${la},${lo}`;if(GEO.kml)$('#gKml').href=GEO.kml;else $('#gKml').remove();$('#gCopy').onclick=()=>navigator.clipboard.writeText(`${la}, ${lo}`).then(()=>$('#gCopy').textContent='Coordenadas copiadas',()=>$('#gCopy').textContent=`${fmt(la,6)}, ${fmt(lo,6)}`);
   if(MAP||!window.L){if(!window.L)$('#gNote').textContent='O mapa não carregou nesta conexão; use o link acima.';else MAP.invalidateSize();return}
   MAP=L.map('lf',{zoomControl:false,attributionControl:true}).setView([la,lo],15);L.control.zoom({position:'bottomleft'}).addTo(MAP);
   const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imagem © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19})]).addTo(MAP);
   const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
-  L.control.layers({'Satélite':sat,'Mapa de ruas':ruas},null,{position:'bottomright',collapsed:false}).addTo(MAP);
+  L.control.layers({'Satélite':sat,'Mapa de ruas':ruas},null,{position:'topleft',collapsed:true}).addTo(MAP);
   let bnds=null;
   if(GEO.overlay){bnds=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,bnds,{opacity:1,interactive:false}).addTo(MAP)}
   const lots=L.layerGroup().addTo(MAP);
@@ -567,7 +571,7 @@ $('#lbV').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||true){e.preventD
 {let dr=null;$('#lbV').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dr=[e.clientX,e.clientY,$('#lbV').scrollLeft,$('#lbV').scrollTop]}});addEventListener('pointermove',e=>{if(dr){$('#lbV').scrollLeft=dr[2]-(e.clientX-dr[0]);$('#lbV').scrollTop=dr[3]-(e.clientY-dr[1])}});addEventListener('pointerup',()=>dr=null)}
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='ArrowRight')lbOpen(LBI+1);if(e.key==='ArrowLeft')lbOpen(LBI-1);if(e.key==='Escape')$('#lb').classList.remove('on')});
 let ti=0;
-function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!meshes[TOUR[k].need])TOUR.splice(k,1);tour.f=1}ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];closeEnt();
+function tour(i){document.body.classList.add('touron');if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!meshes[TOUR[k].need])TOUR.splice(k,1);tour.f=1}ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];closeEnt();
   clearSel();clearMeas();if(t.map)openMap();else closeMap();
   document.querySelectorAll('#discs input[data-d]').forEach(c=>{c.checked=t.on==='ALL'||t.on.includes(c.dataset.d);meshes[c.dataset.d].visible=c.checked});
   const xr=$('#xray');if(xr.checked!==t.x){xr.checked=t.x;xr.dispatchEvent(new Event('change'))}
@@ -576,7 +580,7 @@ function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!
   $('#tCh').innerHTML=TOUR.map((x,k)=>`<button data-k="${k}" aria-current="${k===ti}">${esc(x.s||x.h)}</button>`).join('');$('#tP').textContent=t.p;const cb=$('#tCh').querySelector('[aria-current=true]');if(cb)cb.scrollIntoView({inline:'center',block:'nearest'});
   $('#tour').classList.add('on');
 }
-function endTour(){$('#tour').classList.remove('on');document.body.classList.remove('pres');play(false)}
+function endTour(){document.body.classList.remove('touron');$('#tour').classList.remove('on');document.body.classList.remove('pres');play(false)}
 let PT=null;function play(on){clearInterval(PT);PT=null;$('#tPlay').setAttribute('aria-pressed',!!on);$('#tPlay').textContent=on?'❚❚':'▶';if(on)PT=setInterval(()=>{if(ti>=TOUR.length-1){play(false);return}tour(ti+1)},7000)}
 $('#tCh').onclick=e=>{const b=e.target.closest('[data-k]');if(b){play(false);tour(+b.dataset.k)}};$('#tExit').onclick=endTour;$('#tPlay').onclick=()=>play(!PT);
 $('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();ctl.autoRotate=false;tour(0)};
