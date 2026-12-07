@@ -93,7 +93,12 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <input type="range" id="ex" min="1" max="5" step="0.5" value="1" style="width:100%;accent-color:var(--acc)">
     <div class="sub">Corte horizontal (cota): <span id="cutv">desligado</span></div>
     <input type="range" id="cut" min="-1" max="22" step="0.1" value="22" style="width:100%;accent-color:var(--acc)">
-    <p class="note">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique num elemento para ver as informações BIM.</p>
+    <div class="sub">Corte vertical leste–oeste: <span id="cutev">desligado</span></div>
+    <input type="range" id="cutE" min="0" max="100" step="0.5" value="100" style="width:100%;accent-color:var(--acc)">
+    <div class="sub">Corte vertical norte–sul: <span id="cutnv">desligado</span></div>
+    <input type="range" id="cutN" min="0" max="100" step="0.5" value="100" style="width:100%;accent-color:var(--acc)">
+    <button class="copy" id="cutOff" style="margin-top:10px">Remover cortes</button>
+    <p class="note">Arraste para girar em qualquer direção (inclusive por baixo), botão direito para deslocar, roda para aproximar. No celular: um dedo gira, dois dedos aproximam e deslocam. Clique num elemento para ver as informações BIM.</p>
   </div>
   <div class="pane" id="p-el">
     <input type="search" id="q" placeholder="Buscar: PV-10, TUBO-227, Lote 12, Rua…">
@@ -139,6 +144,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <button id="bIso">Perspectiva</button>
     <button id="bMeas" aria-pressed="false">Medir</button>
     <button id="bClr">Limpar</button>
+    <button id="bAll" aria-pressed="false">Mostrar tudo</button>
   </div>
   <div id="tip"></div>
   <div id="load"><div>
@@ -173,6 +179,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 #props td{border-top:1px solid var(--line);padding:5px 0;vertical-align:top}
 #props td:first-child{color:var(--mut);padding-right:10px;width:45%}
 #props .x{float:right;background:none;border:0;font-size:22px;cursor:pointer;line-height:1;width:44px;height:44px;margin:-10px -12px 0 0}
+.pa{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.pa .copy{min-height:36px;font-weight:600}
 .copy{background:var(--sea);border:0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12.5px;min-height:32px}
 </style>
 <aside id="props" class="off">
@@ -208,14 +215,14 @@ const view=$('#view'),canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
 const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root);
 const cam=new THREE.PerspectiveCamera(40,1,0.3,6000);
-const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.maxPolarAngle=Math.PI*0.495;
+const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.rotateSpeed=0.9;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,0.85));
 const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(-200,400,150);scene.add(sun);
-const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),1e5);
+const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),1e5),clipE=new THREE.Plane(new THREE.Vector3(-1,0,0),1e5),clipN=new THREE.Plane(new THREE.Vector3(0,0,1),1e5),CLIPS=[clip,clipE,clipN];let BB=null;
 const ray=new THREE.Raycaster();
 function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(size);ro.observe(view);
-function mat(op){return new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,clippingPlanes:[clip],transparent:op<1,opacity:op,depthWrite:op>=1})}
+function mat(op){return new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,clippingPlanes:CLIPS,transparent:op<1,opacity:op,depthWrite:op>=1})}
 
 async function getBin(url,q,label,w0,w1){
   $('#lt').textContent='Carregando '+label;
@@ -242,18 +249,18 @@ async function init(){
     const pos=toYup(await getBin(d.bin,d.q,d.n,k/(n+1)*100,(k+1)/(n+1)*100));
     const col=new Float32Array(pos.length),els=EL.slice(d.first,d.first+d.ne);
     for(const e of els){for(let v=e.v0;v<e.v0+e.nv;v++){col[v*3]=e.rgb[0];col[v*3+1]=e.rgb[1];col[v*3+2]=e.rgb[2]}}
-    const m=new THREE.Mesh(geo(pos,col),mat(1));m.userData={d:d.k,els};root.add(m);meshes[d.k]=m}
+    ORIG[d.k]=pos.slice();const m=new THREE.Mesh(geo(pos,col),mat(1));m.userData={d:d.k,els};root.add(m);meshes[d.k]=m}
   const tp=toYup(await getBin(META.terrain.bin,META.terrain.q,"terreno",n/(n+1)*100,100));
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
-  buildUI();buildMapLabels();fit();loop();$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();tour(0)};$('#cFree').onclick=()=>$('#load').remove();
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();loop();$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();tour(0)};$('#cFree').onclick=()=>$('#load').remove();
 }
 function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
 let ML=[];
 function buildMapLabels(){
-  const mk=(t,c,p,d)=>{const el=document.createElement('div');el.className='ml '+c;el.textContent=t;view.appendChild(el);ML.push({el,p,d,w:0,h:0})};
+  const mk=(t,c,p,d,ei)=>{const el=document.createElement('div');el.className='ml '+c;el.textContent=t;view.appendChild(el);ML.push({el,p,d,ei,w:0,h:0})};
   const cen=(e)=>{const a=slice(e);let x=0,z=0,y=-1e9,n=a.length/3;for(let i=0;i<a.length;i+=3){x+=a[i];z+=a[i+2];if(a[i+1]>y)y=a[i+1]}return new THREE.Vector3(x/n,y+0.3,z/n)};
-  for(const e of EL.filter(e=>e.d==='URB')){const n=(e.p.Essenza_Dados||{}).Lote||e.n.replace(/\D+/g,'');mk(n,'lt',cen(e),'URB')}
+  for(const e of EL.filter(e=>e.d==='URB')){const n=(e.p.Essenza_Dados||{}).Lote||e.n.replace(/\D+/g,'');mk(n,'lt',cen(e),'URB',e.i)}
   const ruas={};for(const e of EL.filter(e=>e.d==='TER'&&e.t==='Pavimento')){const r=(e.p.Essenza_Dados||{}).Rua;if(r&&!/Rotat/.test(r))(ruas[r]=ruas[r]||[]).push(cen(e))}
   for(const [r,ps] of Object.entries(ruas)){const m=ps.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/ps.length);let best=ps[0],bd=1e18;for(const p of ps){const d=p.distanceToSquared(m);if(d<bd){bd=d;best=p}}mk(r,'st',best.clone().add(new THREE.Vector3(0,0.6,0)),'TER')}
   ML.sort((a,b)=>(b.el.className.includes('st'))-(a.el.className.includes('st')));
@@ -261,7 +268,7 @@ function buildMapLabels(){
 function placeMapLabels(){
   const on=$('#nums')&&$('#nums').checked,w=view.clientWidth,h=view.clientHeight,boxes=[];
   for(const l of ML){
-    if(!on||!meshes[l.d]||!meshes[l.d].visible){l.el.style.display='none';continue}
+    if(!on||!meshes[l.d]||!meshes[l.d].visible||HID.has(l.ei)||CLIPS.some(c=>c.distanceToPoint(root.localToWorld(l.p.clone()))<0)){l.el.style.display='none';continue}
     const v=root.localToWorld(l.p.clone()).project(cam);
     if(v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05){l.el.style.display='none';continue}
     if(!l.w){l.el.style.display='';l.w=l.el.offsetWidth||24;l.h=l.el.offsetHeight||16}
@@ -278,16 +285,19 @@ function buildUI(){
   $('#terr').onchange=e=>terr.visible=e.target.checked;
   $('#xray').onchange=e=>{const x=e.target.checked;for(const k of ['TER','URB']){meshes[k].material=mat(x?0.14:1)}};
   $('#ex').oninput=e=>{root.scale.y=+e.target.value;$('#exv').textContent=e.target.value.replace('.',',')+'×';setCut()};
-  $('#cut').oninput=setCut;
+  $('#cut').oninput=setCut;$('#cutE').oninput=setCut;$('#cutN').oninput=setCut;$('#cutOff').onclick=()=>{$('#cut').value=22;$('#cutE').value=100;$('#cutN').value=100;setCut()};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
   $('#q').oninput=search;search();
   $('#res').onclick=e=>{const b=e.target.closest('[data-i]');if(b){select(EL[+b.dataset.i]);fly(EL[+b.dataset.i])}};
   buildClash();buildProj();
   $('#bFit').onclick=fit;$('#bTop').onclick=()=>fit('top');$('#bIso').onclick=()=>fit('iso');
   $('#bMeas').onclick=()=>{meas=!meas;$('#bMeas').setAttribute('aria-pressed',meas);clearMeas();$('#tip').textContent=meas?'Medir: clique em dois pontos do modelo':''};
-  $('#bClr').onclick=()=>{clearSel();clearMeas()};
+  $('#bClr').onclick=()=>{clearSel();clearMeas()};$('#bAll').onclick=showAll;
 }
-function setCut(){const v=+$('#cut').value,ex=root.scale.y;if(v>=22){clip.constant=1e5;$('#cutv').textContent='desligado'}else{clip.constant=v*ex;$('#cutv').textContent='cota '+fmt(v,1)+' m'}}
+function setCut(){const v=+$('#cut').value,ex=root.scale.y;if(v>=22){clip.constant=1e5;$('#cutv').textContent='desligado'}else{clip.constant=v*ex;$('#cutv').textContent='cota '+fmt(v,1)+' m'}
+  if(!BB)return;const e=+$('#cutE').value,n=+$('#cutN').value;
+  if(e>=100){clipE.constant=1e5;$('#cutev').textContent='desligado'}else{const x=BB.min.x+(BB.max.x-BB.min.x)*e/100;clipE.constant=x;$('#cutev').textContent='E '+fmt(x+META.origin[0],1)}
+  if(n>=100){clipN.constant=1e5;$('#cutnv').textContent='desligado'}else{const zN=BB.max.z-(BB.max.z-BB.min.z)*n/100;clipN.constant=-zN;$('#cutnv').textContent='N '+fmt(-zN+META.origin[1],1)}}
 
 function search(){
   const q=$('#q').value.trim().toLowerCase();const names=Object.fromEntries(META.disc.map(d=>[d.k,d.n]));
@@ -295,20 +305,29 @@ function search(){
   $('#res').innerHTML=(r.length?'':'<p class="note">Nada encontrado.</p>')+r.map(e=>`<button class="it" data-i="${e.i}"><b>${esc(e.n||e.t)}</b><span>${esc(names[e.d])} · ${esc(e.t||CLASSES[e.c]||e.c)}</span></button>`).join('')+(r.length===250?'<p class="note">Mostrando os 250 primeiros. Refine a busca.</p>':'');
 }
 
-function slice(e){const a=meshes[e.d].geometry.attributes.position.array;return a.slice(e.v0*3,(e.v0+e.nv)*3)}
+
+const ORIG={},HID=new Set();
+function vis(e,show){const a=meshes[e.d].geometry.attributes.position.array,o=ORIG[e.d],b=e.v0*3,n=e.nv*3;
+  if(show){a.set(o.subarray(b,b+n),b);HID.delete(e.i)}else{for(let k=0;k<n;k+=3){a[b+k]=o[b];a[b+k+1]=o[b+1];a[b+k+2]=o[b+2]}HID.add(e.i)}}
+function upd(ds){for(const d of ds){const g=meshes[d].geometry;g.attributes.position.needsUpdate=true;g.computeBoundingSphere()}hidInfo()}
+function hideEl(e){vis(e,false);upd([e.d]);clearSel()}
+function isolate(e){for(const x of EL)if(x!==e&&!HID.has(x.i))vis(x,false);upd(Object.keys(meshes));fly(e)}
+function showAll(){for(const d in meshes){meshes[d].geometry.attributes.position.array.set(ORIG[d])}HID.clear();upd(Object.keys(meshes))}
+function hidInfo(){const b=$('#bAll');b.textContent=HID.size?`Mostrar tudo (${HID.size} ocultos)`:'Mostrar tudo';b.setAttribute('aria-pressed',HID.size>0)}
+function slice(e){const a=ORIG[e.d]||meshes[e.d].geometry.attributes.position.array;return a.slice(e.v0*3,(e.v0+e.nv)*3)}
 function select(e,pt){
   clearSel();sel=e;
-  const g=geo(slice(e));hl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd6127e,transparent:true,opacity:.9,depthTest:false,side:THREE.DoubleSide,clippingPlanes:[clip]}));hl.renderOrder=5;root.add(hl);
+  const g=geo(slice(e));hl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd6127e,transparent:true,opacity:.9,depthTest:false,side:THREE.DoubleSide,clippingPlanes:CLIPS}));hl.renderOrder=5;root.add(hl);
   showProps(e,pt);
 }
 function clearSel(){if(hl){root.remove(hl);hl.geometry.dispose();hl=null}sel=null;$('#props').classList.add('off');$('#pbody').innerHTML='<h2>Nenhum elemento selecionado</h2><p class="cls">Clique em um tubo, PV, poste, lote ou pavimento no modelo, ou use a aba Elementos.</p>'}
 function showProps(e,pt){
-  const d=META.disc.find(x=>x.k===e.d);let h=`<button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(e.t||CLASSES[e.c]||e.c)}</div>`;
+  const d=META.disc.find(x=>x.k===e.d);let h=`<button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(e.t||CLASSES[e.c]||e.c)}</div><div class="pa"><button class="copy" id="pHide">Ocultar</button><button class="copy" id="pIso">Isolar</button><button class="copy" id="pFly">Aproximar</button></div>`;
   if(pt){h+=`<table><caption>Ponto clicado (SIRGAS 2000 / UTM 21S)</caption><tr><td>E</td><td>${fmt(pt.e,3)} m</td></tr><tr><td>N</td><td>${fmt(pt.n,3)} m</td></tr><tr><td>Cota</td><td>${fmt(pt.z,3)} m</td></tr></table>`}
   for(const [ps,props] of Object.entries(e.p)){h+=`<table><caption>${esc(ps==='Essenza_Dados'?'Dados do projeto':ps)}</caption>`+Object.entries(props).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(typeof v==='number'?v.toLocaleString('pt-BR',{maximumFractionDigits:3}):v)}</td></tr>`).join('')+'</table>'}
-  h+=`<table><caption>Identificação IFC</caption><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
+  h+=`<table><caption>Identificação IFC</caption><tr><td>Classe IFC</td><td>Ifc${esc(({Distributionchamberelement:'DistributionChamberElement',Buildingelementproxy:'BuildingElementProxy',Cablesegment:'CableSegment',Pipesegment:'PipeSegment'})[e.c]||e.c)}</td></tr><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
   $('#pbody').innerHTML=h;$('#props').classList.remove('off');
-  $('#px').onclick=clearSel;$('#cp').onclick=()=>{navigator.clipboard.writeText(e.g).then(()=>$('#cp').textContent='Copiado',()=>$('#cp').textContent='Selecione e copie acima')};
+  $('#px').onclick=clearSel;$('#pHide').onclick=()=>hideEl(e);$('#pIso').onclick=()=>isolate(e);$('#pFly').onclick=()=>fly(e);$('#cp').onclick=()=>{navigator.clipboard.writeText(e.g).then(()=>$('#cp').textContent='Copiado',()=>$('#cp').textContent='Selecione e copie acima')};
 }
 
 function boxOf(obj){return new THREE.Box3().setFromObject(obj)}
@@ -322,7 +341,7 @@ function pick(ev){
   const r=canvas.getBoundingClientRect();const p=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(p,cam);const objs=Object.values(meshes).filter(m=>m.visible);if(terr.visible)objs.push(terr);
   const xr=$('#xray').checked;
-  for(const h of ray.intersectObjects(objs,false)){if(clip.distanceToPoint(h.point)<0)continue;if(xr&&(h.object===meshes.TER||h.object===meshes.URB)&&!meas)continue;return h}
+  for(const h of ray.intersectObjects(objs,false)){if(CLIPS.some(c=>c.distanceToPoint(h.point)<0))continue;if(xr&&(h.object===meshes.TER||h.object===meshes.URB)&&!meas)continue;return h}
   return null;
 }
 function worldToUTM(p){const l=root.worldToLocal(p.clone());return{e:l.x+META.origin[0],n:-l.z+META.origin[1],z:l.y}}
