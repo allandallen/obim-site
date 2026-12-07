@@ -85,6 +85,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   </div>
   <div class="pane on" id="p-disc">
     <div id="discs"></div>
+    <label class="disc"><input type="checkbox" id="nums" checked><span class="sw" style="background:#fff;border-color:#6fb253"></span><span>Números dos lotes e nomes das ruas</span><small>rótulos</small></label>
     <label class="disc"><input type="checkbox" id="terr"><span class="sw" style="background:#b9a37a"></span><span>Terreno (superfície MDT)</span><small>contexto</small></label>
     <div class="sub">Visualização</div>
     <label class="disc"><input type="checkbox" id="xray"><span class="sw" style="background:linear-gradient(#fff8,#0001)"></span><span>Raio-X do viário e dos lotes</span><small>vê as redes</small></label>
@@ -125,6 +126,9 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 #load .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
 #tip{position:absolute;left:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;z-index:3;font-variant-numeric:tabular-nums;max-width:calc(100% - 20px)}
 #tip:empty{display:none}
+.ml{position:absolute;left:0;top:0;pointer-events:none;z-index:1;white-space:nowrap;will-change:transform}
+.ml.lt{font:700 11.5px/1 Overpass,system-ui,sans-serif;color:#1d3b12;background:#ffffffe6;border:1px solid #6fb253;border-radius:99px;padding:3px 6px 2px;min-width:22px;text-align:center}
+.ml.st{font:800 12.5px/1 Overpass,system-ui,sans-serif;color:#fff;background:#13242ecc;border-radius:6px;padding:4px 8px 3px;letter-spacing:.02em}
 .lbl{position:absolute;transform:translate(-50%,-130%);background:var(--acc);color:#fff;font-size:12.5px;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:2}
 </style>
 <section id="view" aria-label="Modelo 3D">
@@ -242,9 +246,31 @@ async function init(){
   const tp=toYup(await getBin(META.terrain.bin,META.terrain.q,"terreno",n/(n+1)*100,100));
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
-  buildUI();fit();loop();$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();tour(0)};$('#cFree').onclick=()=>$('#load').remove();
+  buildUI();buildMapLabels();fit();loop();$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();tour(0)};$('#cFree').onclick=()=>$('#load').remove();
 }
-function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels()}
+function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
+let ML=[];
+function buildMapLabels(){
+  const mk=(t,c,p,d)=>{const el=document.createElement('div');el.className='ml '+c;el.textContent=t;view.appendChild(el);ML.push({el,p,d,w:0,h:0})};
+  const cen=(e)=>{const a=slice(e);let x=0,z=0,y=-1e9,n=a.length/3;for(let i=0;i<a.length;i+=3){x+=a[i];z+=a[i+2];if(a[i+1]>y)y=a[i+1]}return new THREE.Vector3(x/n,y+0.3,z/n)};
+  for(const e of EL.filter(e=>e.d==='URB')){const n=(e.p.Essenza_Dados||{}).Lote||e.n.replace(/\D+/g,'');mk(n,'lt',cen(e),'URB')}
+  const ruas={};for(const e of EL.filter(e=>e.d==='TER'&&e.t==='Pavimento')){const r=(e.p.Essenza_Dados||{}).Rua;if(r&&!/Rotat/.test(r))(ruas[r]=ruas[r]||[]).push(cen(e))}
+  for(const [r,ps] of Object.entries(ruas)){const m=ps.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/ps.length);let best=ps[0],bd=1e18;for(const p of ps){const d=p.distanceToSquared(m);if(d<bd){bd=d;best=p}}mk(r,'st',best.clone().add(new THREE.Vector3(0,0.6,0)),'TER')}
+  ML.sort((a,b)=>(b.el.className.includes('st'))-(a.el.className.includes('st')));
+}
+function placeMapLabels(){
+  const on=$('#nums')&&$('#nums').checked,w=view.clientWidth,h=view.clientHeight,boxes=[];
+  for(const l of ML){
+    if(!on||!meshes[l.d]||!meshes[l.d].visible){l.el.style.display='none';continue}
+    const v=root.localToWorld(l.p.clone()).project(cam);
+    if(v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05){l.el.style.display='none';continue}
+    if(!l.w){l.el.style.display='';l.w=l.el.offsetWidth||24;l.h=l.el.offsetHeight||16}
+    const x=(v.x+1)/2*w-l.w/2,y=(1-v.y)/2*h-l.h/2,b=[x-2,y-2,x+l.w+2,y+l.h+2];
+    if(boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])){l.el.style.display='none';continue}
+    boxes.push(b);l.el.style.display='';l.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  }
+}
+
 
 function buildUI(){
   $('#discs').innerHTML=META.disc.map(d=>`<label class="disc"><input type="checkbox" checked data-d="${d.k}"><span class="sw" style="background:${DCOL[d.k]}"></span><span>${esc(d.n)}</span><small>${d.ne}</small></label>`).join('');
@@ -353,7 +379,7 @@ function buildProj(){
 
 const TOUR=[
  {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:['TER','URB','DRE','RDE','RDA','ELE'],x:false,v:'iso'},
- {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes.',on:['TER','URB'],x:false,v:'top'},
+ {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os 119 lotes numerados.',on:['TER','URB'],x:false,v:'top'},
  {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
  {h:'Esgoto sanitário',p:'Coletores em PVC ocre DN 150 no leito das ruas, com poços de visita e ligações por lote, levando o esgoto até a estação de tratamento.',on:['TER','URB','RDE'],x:true,f:'RDE'},
  {h:'Abastecimento de água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},

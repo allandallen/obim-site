@@ -214,7 +214,18 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
   .ob-ec .lv{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:#86efac}.ob-ec .lv i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:obpulse 1.6s infinite}
   @keyframes obpulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
   .ob-ec ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:.9rem;line-height:1.6}
-  @media(max-width:900px){.ob-eg{grid-template-columns:1fr}}`;
+  @media(max-width:900px){.ob-eg{grid-template-columns:1fr}}
+  .ob-ess{max-width:1180px;margin:30px auto 10px;padding:0 20px;color:#e2e8f0}
+  .ob-ess .bx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,#0f1d3d,#0b1220)}
+  .ob-ess .im{position:relative;display:block;min-height:320px;background:#0b1a33}.ob-ess .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ob-ess .im span{position:absolute;left:16px;bottom:16px;background:#ff6a00;color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;font-size:.9rem}
+  .ob-ess .tx{padding:28px;display:flex;flex-direction:column;gap:12px}
+  .ob-ess h2{margin:0;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.08}.ob-ess p{margin:0;color:#cbd5e1;line-height:1.55}
+  .ob-ess .ch{display:flex;flex-wrap:wrap;gap:6px}.ob-ess .ch b{font:600 .78rem Inter,sans-serif;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+  .ob-ess .nm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ob-ess .nm div{background:rgba(255,255,255,.05);border-radius:14px;padding:10px 6px;text-align:center}.ob-ess .nm b{display:block;font:800 1.3rem "Space Grotesk",Inter,sans-serif;color:#ffb36b}.ob-ess .nm span{font-size:.7rem;color:#94a3b8}
+  .ob-ess .ac{display:flex;gap:14px;align-items:center;margin-top:auto;flex-wrap:wrap}.ob-ess .ac a.go{display:inline-flex;padding:14px 22px;border-radius:999px;background:#ff6a00;color:#fff;font-weight:800;text-decoration:none}
+  .ob-ess .qr{display:flex;align-items:center;gap:10px;font-size:.78rem;color:#94a3b8;max-width:220px}.ob-ess .qr img{width:76px;height:76px;border-radius:8px;background:#fff;padding:4px}
+  @media(max-width:900px){.ob-ess .bx{grid-template-columns:1fr}.ob-ess .im{min-height:240px}.ob-ess .nm{grid-template-columns:repeat(2,1fr)}.ob-ess .qr{display:none}}`;
   document.head.append(css);
   const SB = 'https://qjunaahcantfiscligvs.supabase.co', KEY = 'sb_publishable_IeLlzcOWO7bc6eUyhvnMWg_jtEbMh32';
   const fmt = (n) => Number(n).toLocaleString('pt-BR');
@@ -248,10 +259,19 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
         <article class="ob-ec"><span style="font-size:2.4rem">🚀</span><h3>Franquia: leve o Uhull para a sua cidade</h3><p>Seja franqueado do Uhull: cadastre lojas e profissionais da sua região e ganhe comissão sobre cada venda feita pelo aplicativo.</p>
           <ul><li>Suporte, treinamento e materiais de divulgação</li><li>Simulador de ganhos na página da franquia</li></ul><a class="go" href="https://bimcursos.com/uhull#franquia" target="_blank" rel="noopener">Quero ser franqueado →</a></article>
       </div>`;
+    // vitrine: modelo BIM interativo do Condomínio Essenza (/modelos/essenza/)
+    const ess = document.createElement('section'); ess.className = 'ob-ess'; ess.id = 'essenza';
+    ess.innerHTML = `<span class="ob-kick">MODELO BIM INTERATIVO · PROJETO REAL</span>
+      <div class="bx"><a class="im" href="/modelos/essenza/"><img src="/modelos/essenza/preview.webp" alt="Planta do modelo BIM do Condomínio Essenza com os lotes numerados e as redes" loading="lazy"><span>▶ Abrir em 3D</span></a>
+      <div class="tx"><h2>Condomínio Essenza: infraestrutura completa em BIM</h2>
+      <p>Viário, terraplenagem, drenagem, esgoto, água e energia em um só modelo federado e compatibilizado. Gire, aproxime, faça cortes e clique em cada tubo, poço de visita, poste ou lote para ver as informações do projeto.</p>
+      <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Navisworks</b></div>
+      <div class="nm"><div><b>119</b><span>lotes</span></div><div><b>6</b><span>disciplinas</span></div><div><b>1.242</b><span>elementos BIM</span></div><div><b>0</b><span>choques físicos</span></div></div>
+      <div class="ac"><a class="go" href="/modelos/essenza/">Ver apresentação 3D →</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>`;
     // ordem final
-    const ordem = [s3d, hero, works, sobre, stat, portf, proj, serv, parc, eco, team].filter(Boolean);
+    const ordem = [s3d, ess, hero, works, sobre, stat, portf, proj, serv, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
-    pai.append(proj, eco); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
+    pai.append(ess, proj, eco); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
     pai.dataset.obOrd = '1'; getStats().then(pinta); setInterval(() => getStats().then(pinta), 60000);
     // rodapé: bloco da BIM CURSOS com o símbolo dela e números ao vivo
