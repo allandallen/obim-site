@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Essenza – Modelo Federado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: técnico e calmo, como um visualizador de coordenação BIM de escritório de engenharia.
+   IDEA: a prancha de compatibilização que vira maquete — o modelo federado no centro, legenda de disciplinas à margem.
+   PICTURE: o próprio modelo 3D do condomínio, ocupando a tela, com redes enterradas visíveis em raio-X e corte.
+   COLOUR and TYPE: ar de mapa topográfico (terra clara, tinta escura, magenta de rota para seleção); Overpass.
+   LAYOUT: barra superior, painel lateral com abas, canvas grande, painel de propriedades; empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#ffffff,#132a35);--ink:light-dark(#13242e,#e7eef0);--mut:light-dark(#5b6b73,#9fb3bb);--line:light-dark(#dfe3dc,#24414e);--acc:#d6127e;--sea:light-dark(#bfe3ee,#1b3a48);--brand:#0E3A8C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Overpass,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header .mark{width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,#0E3A8C 0 50%,#B5157F 50% 75%,#1A86A5 75%);flex:none}
+header h1{font-size:clamp(20px,2.6vw,28px);line-height:1.05;margin:0;font-weight:800;letter-spacing:.02em;color:light-dark(#0E3A8C,#e7eef0)}
+.tourbtn{margin-left:auto;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 18px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tourbtn+.qrbtn{margin-left:0}.qrbtn{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 16px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}.qrbtn+.rev{margin-left:0}
+#qrd{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:16px}#qrd.on{display:grid}
+#qrd>div{background:#fff;color:#13242e;border-radius:16px;padding:22px;text-align:center;width:min(380px,100%)}#qrd img{width:100%;max-width:300px;height:auto;image-rendering:pixelated}#qrd h3{margin:0;font-size:22px}#qrd p{margin:4px 0 10px;font-size:14px;color:#5b6b73}#qrd code{display:block;margin:8px 0 12px;font-size:14px}#qrd button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;cursor:pointer;font-weight:600;margin:0 4px}#qrd button.p{background:#d6127e;color:#fff;border-color:#d6127e}
+header p{margin:0;color:var(--mut);font-size:13px}
+header .rev{margin-left:auto;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;min-height:0}
+@media(max-width:1100px){.main{grid-template-columns:280px minmax(0,1fr)}#props{position:absolute;right:10px;top:64px;bottom:10px;width:min(330px,calc(100% - 20px));z-index:5;box-shadow:0 8px 30px #0003;border-radius:12px}#props.off{display:none}}
+@media(max-width:760px){body{overflow:auto}.app{height:auto}.main{grid-template-columns:1fr}#view{height:62vh;order:-1}header .rev{display:none}header p{display:none}#props{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:60vh;border-radius:14px 14px 0 0}}
+</style>
+<div class="app">
+<header>
+  <div class="mark" aria-hidden="true"></div>
+  <div><h1>CONDOMÍNIO ESSENZA</h1>
+  <p>Modelo BIM federado de infraestrutura · Santarém/PA</p></div>
+  <button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button>
+  <div class="rev">Compatibilização 07/12/2026<br><b>Office BIM</b> · Projetos e Consultorias</div>
+</header>
+<div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><h3>CONDOMÍNIO ESSENZA</h3><p>Aponte a câmera do celular para abrir o modelo 3D</p><img id="qri" alt="QR Code do modelo BIM do Condomínio Essenza"><code id="qru"></code><button class="p" id="qrc">Copiar link</button><button id="qrx">Fechar</button></div></div>
+<div class="main">
+<style>
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:12px 4px;cursor:pointer;color:var(--mut);font-weight:600;font-size:13px;border-bottom:3px solid transparent;min-height:44px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.pane{overflow:auto;padding:12px 14px;flex:1;display:none}.pane.on{display:block}
+.disc{display:grid;grid-template-columns:auto 18px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.disc input{width:18px;height:18px;accent-color:var(--acc)}
+.sw{width:18px;height:18px;border-radius:4px;border:1px solid #0002}
+.disc small{color:var(--mut);font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+.list{margin-top:8px}
+.it{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 4px;cursor:pointer;font-size:13.5px}
+.it:hover,.it:focus-visible{background:var(--sea);outline:none}
+.it b{font-weight:600;display:block}.it span{color:var(--mut);font-size:12.5px}
+.test{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.test h3{font-size:14px;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px}
+.chip{padding:2px 8px;border-radius:99px;background:var(--sea)}
+.chip.ok{background:#d8f0dc;color:#1e5b2a}.chip.at{background:#fde3ef;color:#8a0c50}
+:root[data-theme=dark] .chip.ok{background:#1f4a2a;color:#cfeed6}:root[data-theme=dark] .chip.at{background:#5a1838;color:#ffd3e7}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip.ok{background:#1f4a2a;color:#cfeed6}:root:not([data-theme=light]) .chip.at{background:#5a1838;color:#ffd3e7}}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:13.5px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--mut);margin-top:12px}
+</style>
+<aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-t="p-disc">Disciplinas</button>
+    <button role="tab" aria-selected="false" data-t="p-el">Elementos</button>
+    <button role="tab" aria-selected="false" data-t="p-cl">Conflitos</button>
+    <button role="tab" aria-selected="false" data-t="p-pr">Projeto</button>
+  </div>
+  <div class="pane on" id="p-disc">
+    <div id="discs"></div>
+    <label class="disc"><input type="checkbox" id="terr"><span class="sw" style="background:#b9a37a"></span><span>Terreno (superfície MDT)</span><small>contexto</small></label>
+    <div class="sub">Visualização</div>
+    <label class="disc"><input type="checkbox" id="xray"><span class="sw" style="background:linear-gradient(#fff8,#0001)"></span><span>Raio-X do viário e dos lotes</span><small>vê as redes</small></label>
+    <div class="sub">Exagero vertical: <span id="exv">1×</span></div>
+    <input type="range" id="ex" min="1" max="5" step="0.5" value="1" style="width:100%;accent-color:var(--acc)">
+    <div class="sub">Corte horizontal (cota): <span id="cutv">desligado</span></div>
+    <input type="range" id="cut" min="-1" max="22" step="0.1" value="22" style="width:100%;accent-color:var(--acc)">
+    <p class="note">Arraste para girar, botão direito para deslocar, roda para aproximar. Clique num elemento para ver as informações BIM.</p>
+  </div>
+  <div class="pane" id="p-el">
+    <input type="search" id="q" placeholder="Buscar: PV-10, TUBO-227, Lote 12, Rua…">
+    <div class="list" id="res"></div>
+  </div>
+  <div class="pane" id="p-cl"><div id="clash"></div></div>
+  <div class="pane" id="p-pr"><div id="proj"></div></div>
+</aside>
+<style>
+#view{position:relative;background:linear-gradient(var(--sea),var(--bg));min-height:0;overflow:hidden}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tools{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:3;max-width:calc(100% - 20px)}
+.tools button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:40px;cursor:pointer;font-size:13.5px;font-weight:600;box-shadow:0 1px 3px #0001}
+.tools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tools button:focus-visible,.it:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#load{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:radial-gradient(120% 90% at 70% 10%,#1A86A5 0,#0E3A8C 55%,#081f4d 100%);color:#fff;text-align:center;padding:24px}
+#load>div{width:min(620px,92%)}
+#load .k{font-size:14px;opacity:.85;letter-spacing:.04em}
+#load h2{font-size:clamp(38px,7vw,76px);line-height:1;margin:10px 0 8px;font-weight:800;letter-spacing:.01em}
+#load h2 span{display:block;font-size:.42em;font-weight:600;letter-spacing:.18em;opacity:.9;margin-bottom:6px}
+#load p{margin:0 0 18px;font-size:16px;opacity:.9}
+#load .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+#load .row button{height:48px;padding:0 22px;border-radius:99px;font-weight:700;cursor:pointer;font-size:15px;border:2px solid #fff;background:transparent;color:#fff}
+#load .row button.p{background:#B5157F;border-color:#B5157F}
+#load .row button:disabled{opacity:.4;cursor:wait}
+#load .note{color:#fff;opacity:.8}
+#load .bar{background:#ffffff33}#load .bar i{background:#fff}
+#load .stripe{height:5px;width:160px;margin:16px auto 0;background:linear-gradient(90deg,#0E3A8C 0 25%,#B5157F 25% 50%,#D9232D 50% 75%,#1A86A5 75%);border-radius:3px}
+#load .bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}
+#load .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#tip{position:absolute;left:10px;bottom:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;z-index:3;font-variant-numeric:tabular-nums;max-width:calc(100% - 20px)}
+#tip:empty{display:none}
+.lbl{position:absolute;transform:translate(-50%,-130%);background:var(--acc);color:#fff;font-size:12.5px;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:2}
+</style>
+<section id="view" aria-label="Modelo 3D">
+  <canvas id="c"></canvas>
+  <div class="tools">
+    <button id="bFit">Enquadrar</button>
+    <button id="bTop">Planta</button>
+    <button id="bIso">Perspectiva</button>
+    <button id="bMeas" aria-pressed="false">Medir</button>
+    <button id="bClr">Limpar seleção</button>
+  </div>
+  <div id="tip"></div>
+  <div id="load"><div>
+    <div class="k">Office BIM · Projetos e Consultorias</div>
+    <h2><span>CONDOMÍNIO</span>ESSENZA</h2>
+    <p>Projeto executivo de infraestrutura · modelo BIM federado e compatibilizado · Santarém/PA</p>
+    <div id="lt" class="note">Carregando o modelo</div><div class="bar"><i id="lb"></i></div>
+    <div class="row"><button class="p" id="cTour" disabled>▶ Iniciar apresentação</button><button id="cFree" disabled>Explorar o modelo</button></div>
+    <div class="stripe"></div>
+  </div></div>
+<style>
+#tour{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;padding:14px 16px;z-index:5;display:none}
+#tour.on{display:block}
+#tour .st{font-size:12.5px;color:var(--acc);font-weight:700}
+#tour h3{margin:2px 0 4px;font-size:20px;line-height:1.15}
+#tour p{margin:0 0 10px;font-size:14.5px}
+#tour .nav{display:flex;gap:8px;align-items:center}
+#tour .nav button{height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+#tour .nav button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tour .dots{display:flex;gap:5px;margin-left:auto}
+#tour .dots i{width:8px;height:8px;border-radius:9px;background:var(--line)}#tour .dots i.on{background:var(--acc)}
+</style>
+<div id="tour" aria-live="polite"><div class="st" id="tSt"></div><h3 id="tH"></h3><p id="tP"></p>
+  <div class="nav"><button id="tPrev">Anterior</button><button class="p" id="tNext">Próximo</button><button id="tExit">Sair</button><div class="dots" id="tDots"></div></div></div>
+</section>
+<style>
+#props{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 16px}
+#props h2{font-size:17px;line-height:1.2;margin:0 0 4px}
+#props .cls{color:var(--mut);font-size:13px;margin-bottom:10px}
+#props table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}
+#props caption{text-align:left;font-weight:700;padding:8px 0 4px;font-size:13px}
+#props td{border-top:1px solid var(--line);padding:5px 0;vertical-align:top}
+#props td:first-child{color:var(--mut);padding-right:10px;width:45%}
+#props .x{float:right;background:none;border:0;font-size:22px;cursor:pointer;line-height:1;width:44px;height:44px;margin:-10px -12px 0 0}
+.copy{background:var(--sea);border:0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12.5px;min-height:32px}
+</style>
+<aside id="props" class="off">
+  <div id="pbody"><h2>Nenhum elemento selecionado</h2><p class="cls">Clique em um tubo, PV, poste, lote ou pavimento no modelo, ou use a aba Elementos.</p></div>
+</aside>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+if(!window.THREE){document.getElementById('lt').textContent='Não foi possível carregar o motor 3D. Verifique a conexão e recarregue a página.'}else{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const CLASSES={Pipesegment:'Tubulação',Distributionchamberelement:'Poço de visita / caixa',Cablesegment:'Cabo / vão de rede',Member:'Poste',Transformer:'Transformador',Slab:'Laje / pavimento',Buildingelementproxy:'Elemento',Pipefitting:'Conexão'};
+const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828'};
+let META,EL,byG={},meshes={},terr,sel=null,hl=null,meas=false,mpts=[],mobj=[],labels=[];
+const view=$('#view'),canvas=$('#c');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
+const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root);
+const cam=new THREE.PerspectiveCamera(40,1,0.3,6000);
+const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.maxPolarAngle=Math.PI*0.495;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,0.85));
+const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(-200,400,150);scene.add(sun);
+const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),1e5);
+const ray=new THREE.Raycaster();
+function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(view);
+function mat(op){return new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,clippingPlanes:[clip],transparent:op<1,opacity:op,depthWrite:op>=1})}
+
+async function getBin(url,q,label,w0,w1){
+  $('#lt').textContent='Carregando '+label;
+  const r=await fetch(url);if(!r.ok)throw new Error(url);
+  const tot=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    $('#lb').style.width=(w0+(tot?Math.min(1,got/tot):0.5)*(w1-w0))+'%';$('#lt').textContent=`Carregando ${label} · ${fmt(got/1048576,1)} MB`}
+  const b=new Uint8Array(got);let o=0;for(const p of parts){b.set(p,o);o+=p.length}
+  const bin=atob(new TextDecoder().decode(b).trim()),z=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)z[i]=bin.charCodeAt(i);
+  const raw=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const u=new Uint16Array(raw),f=new Float32Array(u.length),lo=q.lo,sc=q.sc;
+  for(let i=0;i<u.length;i++){const k=i%3;f[i]=lo[k]+u[i]*sc[k]}
+  return f;
+}
+function toYup(a){for(let i=0;i<a.length;i+=3){const y=a[i+1];a[i+1]=a[i+2];a[i+2]=-y}return a}
+function geo(pos,cols){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));if(cols)g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();g.computeBoundingSphere();return g}
+
+async function init(){
+  META=await (await fetch('meta.json')).json();
+  EL=await (await fetch('elements.json')).json();
+  EL.forEach(e=>byG[e.g]=e);
+  const n=META.disc.length;
+  for(let k=0;k<n;k++){const d=META.disc[k];
+    const pos=toYup(await getBin(d.bin,d.q,d.n,k/(n+1)*100,(k+1)/(n+1)*100));
+    const col=new Float32Array(pos.length),els=EL.slice(d.first,d.first+d.ne);
+    for(const e of els){for(let v=e.v0;v<e.v0+e.nv;v++){col[v*3]=e.rgb[0];col[v*3+1]=e.rgb[1];col[v*3+2]=e.rgb[2]}}
+    const m=new THREE.Mesh(geo(pos,col),mat(1));m.userData={d:d.k,els};root.add(m);meshes[d.k]=m}
+  const tp=toYup(await getBin(META.terrain.bin,META.terrain.q,"terreno",n/(n+1)*100,100));
+  const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
+  terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
+  buildUI();fit();loop();$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();tour(0)};$('#cFree').onclick=()=>$('#load').remove();
+}
+function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels()}
+
+function buildUI(){
+  $('#discs').innerHTML=META.disc.map(d=>`<label class="disc"><input type="checkbox" checked data-d="${d.k}"><span class="sw" style="background:${DCOL[d.k]}"></span><span>${esc(d.n)}</span><small>${d.ne}</small></label>`).join('');
+  $('#discs').addEventListener('change',e=>{const k=e.target.dataset.d;if(k){meshes[k].visible=e.target.checked;if(sel&&sel.d===k&&!e.target.checked)clearSel()}});
+  $('#terr').onchange=e=>terr.visible=e.target.checked;
+  $('#xray').onchange=e=>{const x=e.target.checked;for(const k of ['TER','URB']){meshes[k].material=mat(x?0.14:1)}};
+  $('#ex').oninput=e=>{root.scale.y=+e.target.value;$('#exv').textContent=e.target.value.replace('.',',')+'×';setCut()};
+  $('#cut').oninput=setCut;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
+  $('#q').oninput=search;search();
+  $('#res').onclick=e=>{const b=e.target.closest('[data-i]');if(b){select(EL[+b.dataset.i]);fly(EL[+b.dataset.i])}};
+  buildClash();buildProj();
+  $('#bFit').onclick=fit;$('#bTop').onclick=()=>fit('top');$('#bIso').onclick=()=>fit('iso');
+  $('#bMeas').onclick=()=>{meas=!meas;$('#bMeas').setAttribute('aria-pressed',meas);clearMeas();$('#tip').textContent=meas?'Medir: clique em dois pontos do modelo':''};
+  $('#bClr').onclick=()=>{clearSel();clearMeas()};
+}
+function setCut(){const v=+$('#cut').value,ex=root.scale.y;if(v>=22){clip.constant=1e5;$('#cutv').textContent='desligado'}else{clip.constant=v*ex;$('#cutv').textContent='cota '+fmt(v,1)+' m'}}
+
+function search(){
+  const q=$('#q').value.trim().toLowerCase();const names=Object.fromEntries(META.disc.map(d=>[d.k,d.n]));
+  const r=(q?EL.filter(e=>(e.n+' '+e.t+' '+JSON.stringify(e.p)).toLowerCase().includes(q)):EL.filter(e=>e.d!=='TER')).slice(0,250);
+  $('#res').innerHTML=(r.length?'':'<p class="note">Nada encontrado.</p>')+r.map(e=>`<button class="it" data-i="${e.i}"><b>${esc(e.n||e.t)}</b><span>${esc(names[e.d])} · ${esc(CLASSES[e.c]||e.c)}</span></button>`).join('')+(r.length===250?'<p class="note">Mostrando os 250 primeiros. Refine a busca.</p>':'');
+}
+
+function slice(e){const a=meshes[e.d].geometry.attributes.position.array;return a.slice(e.v0*3,(e.v0+e.nv)*3)}
+function select(e,pt){
+  clearSel();sel=e;
+  const g=geo(slice(e));hl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd6127e,transparent:true,opacity:.9,depthTest:false,side:THREE.DoubleSide,clippingPlanes:[clip]}));hl.renderOrder=5;root.add(hl);
+  showProps(e,pt);
+}
+function clearSel(){if(hl){root.remove(hl);hl.geometry.dispose();hl=null}sel=null;$('#props').classList.add('off');$('#pbody').innerHTML='<h2>Nenhum elemento selecionado</h2><p class="cls">Clique em um tubo, PV, poste, lote ou pavimento no modelo, ou use a aba Elementos.</p>'}
+function showProps(e,pt){
+  const d=META.disc.find(x=>x.k===e.d);let h=`<button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(CLASSES[e.c]||e.c)}${e.t?' · '+esc(e.t):''}</div>`;
+  if(pt){h+=`<table><caption>Ponto clicado (SIRGAS 2000 / UTM 21S)</caption><tr><td>E</td><td>${fmt(pt.e,3)} m</td></tr><tr><td>N</td><td>${fmt(pt.n,3)} m</td></tr><tr><td>Cota</td><td>${fmt(pt.z,3)} m</td></tr></table>`}
+  for(const [ps,props] of Object.entries(e.p)){h+=`<table><caption>${esc(ps==='Essenza_Dados'?'Dados do projeto':ps)}</caption>`+Object.entries(props).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(typeof v==='number'?fmt(v,v%1?3:0):v)}</td></tr>`).join('')+'</table>'}
+  h+=`<table><caption>Identificação IFC</caption><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
+  $('#pbody').innerHTML=h;$('#props').classList.remove('off');
+  $('#px').onclick=clearSel;$('#cp').onclick=()=>{navigator.clipboard.writeText(e.g).then(()=>$('#cp').textContent='Copiado',()=>$('#cp').textContent='Selecione e copie acima')};
+}
+
+function boxOf(obj){return new THREE.Box3().setFromObject(obj)}
+function frame(box,dir){const c=box.getCenter(new THREE.Vector3()),s=Math.max(box.getSize(new THREE.Vector3()).length(),6);
+  const d=dir||new THREE.Vector3().subVectors(cam.position,ctl.target).normalize();ctl.target.copy(c);cam.position.copy(c).addScaledVector(d,s*0.95);cam.near=Math.max(.05,s/800);cam.updateProjectionMatrix()}
+function fit(mode){const b=new THREE.Box3();Object.values(meshes).forEach(m=>{if(m.visible)b.union(boxOf(m))});
+  if(mode==='top')frame(b,new THREE.Vector3(0,1,0.0001).normalize());else frame(b,new THREE.Vector3(-0.55,0.75,0.75).normalize());if(mode==='top')cam.position.y*=0.8}
+function fly(e){if(!hl)return;const b=boxOf(hl);b.expandByScalar(4);frame(b)}
+
+function pick(ev){
+  const r=canvas.getBoundingClientRect();const p=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(p,cam);const objs=Object.values(meshes).filter(m=>m.visible);if(terr.visible)objs.push(terr);
+  const xr=$('#xray').checked;
+  for(const h of ray.intersectObjects(objs,false)){if(clip.distanceToPoint(h.point)<0)continue;if(xr&&(h.object===meshes.TER||h.object===meshes.URB)&&!meas)continue;return h}
+  return null;
+}
+function worldToUTM(p){const l=root.worldToLocal(p.clone());return{e:l.x+META.origin[0],n:-l.z+META.origin[1],z:l.y}}
+let down=null;
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=pick(e);
+  if(meas){if(!h)return;addMeas(h.point);return}
+  if(!h||h.object===terr){clearSel();return}
+  const els=h.object.userData.els,v=h.faceIndex*3;let lo=0,hi=els.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(els[m].v0<=v)lo=m;else hi=m-1}
+  select(els[lo],worldToUTM(h.point));
+});
+
+function dot(p){const m=new THREE.Mesh(new THREE.SphereGeometry(.25,12,8),new THREE.MeshBasicMaterial({color:0xd6127e,depthTest:false}));m.position.copy(p);m.renderOrder=9;scene.add(m);mobj.push(m)}
+function addLabel(p,t){const d=document.createElement('div');d.className='lbl';d.textContent=t;view.appendChild(d);labels.push({p:p.clone(),d})}
+function placeLabels(){const w=view.clientWidth,h=view.clientHeight;for(const l of labels){const v=l.p.clone().project(cam);l.d.style.display=v.z>1?'none':'';l.d.style.left=(v.x+1)/2*w+'px';l.d.style.top=(1-v.y)/2*h+'px'}}
+function clearMeas(){mobj.forEach(o=>scene.remove(o));mobj=[];labels.forEach(l=>l.d.remove());labels=[];mpts=[]}
+function addMeas(p){if(mpts.length===2)clearMeas();mpts.push(p.clone());dot(p);
+  if(mpts.length===2){const a=worldToUTM(mpts[0]),b=worldToUTM(mpts[1]);const dh=Math.hypot(a.e-b.e,a.n-b.n),dz=b.z-a.z,d3=Math.hypot(dh,dz);
+    const g=new THREE.BufferGeometry().setFromPoints(mpts);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xd6127e,depthTest:false}));l.renderOrder=9;scene.add(l);mobj.push(l);
+    addLabel(mpts[0].clone().lerp(mpts[1],.5),fmt(d3)+' m');$('#tip').textContent=`Distância ${fmt(d3,3)} m · horizontal ${fmt(dh,3)} m · desnível ${fmt(dz,3)} m`}}
+
+function buildClash(){
+  const st={Active:'Ativo',Resolved:'Resolvido',New:'Novo',Approved:'Aprovado',Reviewed:'Revisado'};
+  const act=META.clash.reduce((s,t)=>s+t.sum.active+t.sum.new,0);
+  let h=`<p style="margin:0 0 10px">${act?`<b>${act} ponto em análise</b>, `:''}${META.clash.reduce((s,t)=>s+t.sum.resolved,0)} interferências resolvidas na compatibilização. Relatório do Navisworks de 07/12/2026.</p>`;
+  META.clash.forEach((t,ti)=>{h+=`<div class="test"><h3>${esc(t.n)}</h3><div class="chips"><span class="chip">${t.type==='hard'?'Choque físico':'Folga mínima '+fmt(t.tol,2)+' m'}</span>${t.sum.total?`<span class="chip ok">${t.sum.resolved} resolvidos</span>`:'<span class="chip ok">sem interferências</span>'}${t.sum.active+t.sum.new?`<span class="chip at">${t.sum.active+t.sum.new} ativo</span>`:''}</div>`;
+    const c=t.c.filter(x=>x.s!=='Resolved').concat(t.c.filter(x=>x.s==='Resolved'));
+    if(c.length)h+='<details style="margin-top:6px"'+(c.some(x=>x.s!=='Resolved')?' open':'')+'><summary style="cursor:pointer;font-size:13px">Ver pontos</summary>'+c.map((x,ci)=>`<button class="it" data-c="${ti}-${t.c.indexOf(x)}"><b>${esc(x.n)} · ${esc(st[x.s]||x.s)} · ${fmt(x.d,3)} m</b><span>${x.o.map(o=>esc(o.n)).join(' × ')}</span></button>`).join('')+'</details>';
+    if(t.c.some(x=>x.s==='Active'))h+='<p class="note">Tê C-36 × ramal R29: distância medida no modelo 0,179 m; folga real entre geratrizes 0,20 m, aceita no projeto.</p>';
+    h+='</div>'});
+  $('#clash').innerHTML=h;
+  $('#clash').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const [ti,ci]=b.dataset.c.split('-').map(Number);const c=META.clash[ti].c[ci];
+    clearMeas();const p=root.localToWorld(new THREE.Vector3(c.p[0],c.p[2],-c.p[1]));dot(p);addLabel(p,c.n);
+    const o=c.o.map(x=>byG[x.g]).find(Boolean);if(o){select(o)}
+    if(!$('#xray').checked){$('#xray').checked=true;$('#xray').dispatchEvent(new Event('change'))}
+    frame(new THREE.Box3().setFromCenterAndSize(p,new THREE.Vector3(10,10,10)))};
+}
+function buildProj(){
+  const L={},N={};for(const e of EL){const p=e.p.Essenza_Dados||{};const c=p['Comprimento (m)'];if(e.c==='Pipesegment'||e.c==='Cablesegment'){L[e.d]=(L[e.d]||0)+(+c||0)}N[e.d+e.c]=(N[e.d+e.c]||0)+1}
+  const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
+  $('#proj').innerHTML=`<p style="margin-top:0">Modelo federado com as seis disciplinas de infraestrutura, compatibilizadas no Navisworks. Cada elemento carrega os dados do projeto: diâmetro, material, cotas, trecho e rua.</p>
+  <dl class="kv">${row('Empreendimento','Condomínio Essenza')}${row('Local','Santarém/PA')}${row('Sistema de coordenadas','SIRGAS 2000 / UTM 21S')}${row('Elementos no modelo',EL.length.toLocaleString('pt-BR'))}</dl>
+  <div class="sub">Quantidades lidas do modelo</div><dl class="kv">
+  ${row('Drenagem: tubulação',fmt(L.DRE||0)+' m')}${row('Drenagem: PVs, caixas e BLs',N.DREDistributionchamberelement||0)}
+  ${row('Esgoto: coletores',fmt(L.RDE||0)+' m')}${row('Esgoto: PVs',N.RDEDistributionchamberelement||0)}
+  ${row('Água: tubulação',fmt(L.RDA||0)+' m')}${row('Água: trechos',N.RDAPipesegment||0)}
+  ${row('Energia: postes',N.ELEMember||0)}${row('Energia: transformadores',N.ELETransformer||0)}
+  ${row('Lotes e áreas',N.URBSlab||0)}${row('Viário: peças de corredor',(N.TERSlab||0)+(N.TERBuildingelementproxy||0))}</dl>
+  <div class="sub">Responsáveis</div><dl class="kv" style="grid-template-columns:1fr">
+  <dt>Projeto e modelagem BIM</dt><dd style="text-align:left">Office BIM · Eng. Civil Allan Dallen Almeida de Sousa · CREA-PA 151156943-3</dd>
+  <dt style="margin-top:6px">Execução</dt><dd style="text-align:left">Eng. Jordan Lobato · JL Engenharia</dd></dl>
+  <p class="note">Visualização para coordenação e apresentação. As cotas de execução valem pelas notas de serviço e pranchas emitidas. <a href="https://obim.com.br">obim.com.br</a></p>`;
+}
+
+const TOUR=[
+ {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:['TER','URB','DRE','RDE','RDA','ELE'],x:false,v:'iso'},
+ {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes.',on:['TER','URB'],x:false,v:'top'},
+ {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
+ {h:'Esgoto sanitário',p:'Coletores em PVC ocre DN 150 no leito das ruas, com poços de visita e ligações por lote, levando o esgoto até a estação de tratamento.',on:['TER','URB','RDE'],x:true,f:'RDE'},
+ {h:'Abastecimento de água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
+ {h:'Rede de energia elétrica',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
+ {h:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:['TER','URB','DRE','RDE','RDA','ELE'],x:true,v:'iso',tab:'p-cl'}];
+let ti=0;
+function tour(i){ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];
+  clearSel();clearMeas();
+  document.querySelectorAll('#discs input').forEach(c=>{c.checked=t.on.includes(c.dataset.d);meshes[c.dataset.d].visible=c.checked});
+  const xr=$('#xray');if(xr.checked!==t.x){xr.checked=t.x;xr.dispatchEvent(new Event('change'))}
+  if(t.f)frame(boxOf(meshes[t.f]),new THREE.Vector3(-0.45,0.8,0.6).normalize());else fit(t.v);
+  if(t.tab)document.querySelector(`.tabs button[data-t="${t.tab}"]`).click();
+  $('#tSt').textContent=`Apresentação · ${ti+1} de ${TOUR.length}`;$('#tH').textContent=t.h;$('#tP').textContent=t.p;
+  $('#tPrev').disabled=ti===0;$('#tNext').textContent=ti===TOUR.length-1?'Concluir':'Próximo';
+  $('#tDots').innerHTML=TOUR.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');$('#tour').classList.add('on');
+}
+function endTour(){$('#tour').classList.remove('on')}
+$('#tPrev').onclick=()=>tour(ti-1);$('#tNext').onclick=()=>ti===TOUR.length-1?endTour():tour(ti+1);$('#tExit').onclick=endTour;
+$('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();tour(0)};
+document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')$('#tNext').click();if(e.key==='ArrowLeft')$('#tPrev').click();if(e.key==='Escape')endTour()});
+
+{const site=/bimcursos/.test(location.hostname)?'bimcursos':'obim';const url=site==='bimcursos'?'https://bimcursos.com/modelos/essenza/':'https://obim.com.br/modelos/essenza/';
+$('#qri').src='qr_'+site+'.png';$('#qru').textContent=url;
+$('#bQR').onclick=()=>$('#qrd').classList.add('on');$('#qrx').onclick=()=>$('#qrd').classList.remove('on');$('#qrd').onclick=e=>{if(e.target.id==='qrd')$('#qrd').classList.remove('on')};
+$('#qrc').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#qrc').textContent='Link copiado',()=>$('#qrc').textContent='Copie o link acima')}
+init().catch(err=>{$('#lt').textContent='Não foi possível abrir o modelo: '+err.message});
+}
+</script>
+</body>
+</html>

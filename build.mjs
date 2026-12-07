@@ -1,5 +1,5 @@
 // Baixa o site da Office BIM guardado no Supabase Storage e monta a pasta dist para a Cloudflare Pages.
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, cp } from 'node:fs/promises';
 import { dirname } from 'node:path';
 const BASE = 'https://qjunaahcantfiscligvs.supabase.co/storage/v1/object/public/media/obim/';
 const { files } = await (await fetch(BASE + 'manifest.json?t=' + Date.now())).json();
@@ -32,6 +32,8 @@ for (const f of await (await import('node:fs/promises')).readdir('public/obras')
 import { readdir } from 'node:fs/promises';
 await mkdir('dist/portfolios', { recursive: true });
 for (const f of await readdir('public/portfolios')) await writeFile('dist/portfolios/' + f, await readFile('public/portfolios/' + f));
+// Modelos BIM 3D para clientes (ex.: /modelos/essenza/), copiados como estão
+await cp('public/modelos', 'dist/modelos', { recursive: true });
 // nomes novos para JS/CSS a cada publicação (navegador nunca usa versão velha)
 import { rename } from 'node:fs/promises';
 const tag = Date.now().toString(36);
