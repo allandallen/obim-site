@@ -273,7 +273,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
       <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Navisworks</b></div>
       <div class="nm"><div><b>119</b><span>lotes</span></div><div><b>6</b><span>disciplinas</span></div><div><b>1.266</b><span>elementos BIM</span></div><div><b>0</b><span>choques físicos</span></div></div>
       <div class="loc"><b>📍 Santarém/PA</b><span>2,4548° S · 54,6935° O · SIRGAS 2000 / UTM 21S</span><a href="/modelos/essenza/#local">Ver no mapa →</a></div>
-      <div class="ac"><a class="go pulse" href="/modelos/essenza/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/essenza/#entregaveis">Ver pranchas e memoriais</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>`;
+      <div class="ac"><a class="go pulse" href="/modelos/essenza/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/essenza/#entregaveis">Ver pranchas e memoriais</a><a class="go2" href="/condominios/">Projetos de condomínios</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>`;
     // ordem final
     const ordem = [s3d, hero, works, sobre, stat, portf, ess, proj, serv, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React

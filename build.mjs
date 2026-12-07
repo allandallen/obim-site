@@ -34,6 +34,7 @@ await mkdir('dist/portfolios', { recursive: true });
 for (const f of await readdir('public/portfolios')) await writeFile('dist/portfolios/' + f, await readFile('public/portfolios/' + f));
 // Modelos BIM 3D para clientes (ex.: /modelos/essenza/), copiados como estão
 await cp('public/modelos', 'dist/modelos', { recursive: true });
+await cp('public/condominios', 'dist/condominios', { recursive: true });
 // nomes novos para JS/CSS a cada publicação (navegador nunca usa versão velha)
 import { rename } from 'node:fs/promises';
 const tag = Date.now().toString(36);
