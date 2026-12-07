@@ -29,6 +29,7 @@ header .mark{width:42px;height:42px;border-radius:8px;background:linear-gradient
 header h1{font-size:clamp(20px,2.6vw,28px);line-height:1.05;margin:0;font-weight:800;letter-spacing:.02em;color:light-dark(#0E3A8C,#e7eef0)}
 .hb{display:flex;align-items:center;gap:10px;margin-left:auto}
 .tourbtn{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 18px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
+.thm{min-width:44px}
 .qrbtn{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 16px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
 #qrd{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:16px}#qrd.on{display:grid}
 #qrd>div{background:#fff;color:#13242e;border-radius:16px;padding:22px;text-align:center;width:min(380px,100%)}#qrd img{width:100%;max-width:300px;height:auto;image-rendering:pixelated}#qrd h3{margin:0;font-size:22px}#qrd p{margin:4px 0 10px;font-size:14px;color:#5b6b73}#qrd code{display:block;margin:8px 0 12px;font-size:14px}#qrd button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;cursor:pointer;font-weight:600;margin:0 4px}#qrd button.p{background:#d6127e;color:#fff;border-color:#d6127e}
@@ -44,7 +45,7 @@ header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
   <div class="mark" aria-hidden="true"></div>
   <div><h1>CONDOMÍNIO ESSENZA</h1>
   <p>Modelo BIM federado de infraestrutura · Santarém/PA</p></div>
-  <div class="hb"><button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button>
+  <div class="hb"><button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button><button id="bTheme" class="qrbtn thm" aria-label="Alternar modo claro e escuro">☾ Escuro</button>
   <div class="rev">Compatibilização 07/12/2026<br><b>Office BIM</b> · Projetos e Consultorias</div></div>
 </header>
 <style>
@@ -146,7 +147,8 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .tools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tools button:focus-visible,.it:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #load{position:fixed;inset:0;display:grid;place-items:center;z-index:30;overflow:auto;background:radial-gradient(120% 90% at 70% 10%,rgba(26,134,165,.5) 0,rgba(14,58,140,.72) 55%,rgba(8,31,77,.9) 100%);color:#fff;text-align:center;padding:24px}
-#load>div{width:min(620px,92%)}
+#load>.lc{width:min(620px,92%);position:relative;z-index:1}
+#load .cov{position:absolute;inset:0;z-index:0}#load .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}#load .cov img.on{opacity:1}#load .cov::after{content:'';position:absolute;inset:0;background:linear-gradient(#08142ecc,#08142e99 40%,#08142ee6)}
 #load .k{font-size:14px;opacity:.85;letter-spacing:.04em}
 #load h2{font-size:clamp(38px,7vw,76px);line-height:1;margin:10px 0 8px;font-weight:800;letter-spacing:.01em}
 #load h2 span{display:block;font-size:.42em;font-weight:600;letter-spacing:.18em;opacity:.9;margin-bottom:6px}
@@ -212,7 +214,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gMaps" href="#" target="_blank" rel="noopener">Google Maps</a><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button></div><div class="note" id="gDist"></div>
     <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
     <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a></details><div class="note" id="gNote" style="margin-top:4px"></div></div></div>
-  <div id="load"><div>
+  <div id="load"><div class="cov" id="cov"></div><div class="lc">
     <div class="k">Office BIM · Projetos e Consultorias</div>
     <h2><span>CONDOMÍNIO</span>ESSENZA</h2>
     <p>Projeto executivo de infraestrutura · modelo BIM federado e compatibilizado · Santarém/PA</p>
@@ -254,7 +256,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 <style>
 @media(max-width:760px){
 header{padding:8px 12px}header .mark{width:34px;height:34px}header h1{font-size:22px}
-.hb{width:100%;margin:0;gap:8px}.hb button{flex:1;height:40px;padding:0 10px;font-size:14px}
+.hb{width:100%;margin:0;gap:8px}.hb button{flex:1;height:40px;padding:0 10px;font-size:14px}.hb .thm{flex:0 0 auto}
 #view{height:68vh;height:68svh}
 .tools{flex-wrap:nowrap;overflow-x:auto;left:8px;top:8px;max-width:calc(100% - 16px);scrollbar-width:none}.tools button{flex:none;height:36px;padding:0 10px;font-size:12.5px}
 #tip{bottom:auto;top:52px;left:8px}
@@ -322,7 +324,7 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();initMini();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';{const L=$('#load');if(L){L.style.transition='opacity .6s';setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),650)},500)}}setTimeout(()=>ctl.autoRotate=false,9000);if(!/^#(entregaveis|local)$/.test(location.hash))setTimeout(()=>{ctl.autoRotate=false;tour(0)},700);
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();initMini();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';{const L=$('#load');if(L){L.style.transition='opacity .6s';setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),650)},Math.max(500,3200-performance.now()))}}setTimeout(()=>ctl.autoRotate=false,9000);if(!/^#(entregaveis|local)$/.test(location.hash))setTimeout(()=>{ctl.autoRotate=false;tour(0)},700);
 }
 function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
@@ -492,6 +494,16 @@ const TOUR=[
  {h:'Rede de energia elétrica',s:'Energia',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
  {h:'Compatibilização',s:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
 
+
+{const root=document.documentElement,b=$('#bTheme');let t=null;try{t=localStorage.getItem('obim-tema')}catch(e){}
+ const cur=()=>root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+ const show=()=>{b.textContent=cur()==='dark'?'☀ Claro':'☾ Escuro'};
+ if(t==='dark'||t==='light')root.dataset.theme=t;show();
+ b.onclick=()=>{const n=cur()==='dark'?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('obim-tema',n)}catch(e){}show()}}
+
+(async()=>{try{const d=await (await fetch('entregaveis.json')).json();if(!d.cover||!d.cover.length)return;const c=$('#cov');if(!c)return;
+  c.innerHTML=d.cover.map((u,i)=>`<img src="${esc(u)}" alt=""${i?'':' class="on"'}>`).join('');let k=0;const ims=c.querySelectorAll('img');
+  const t=setInterval(()=>{if(!document.getElementById('cov')){clearInterval(t);return}ims[k].classList.remove('on');k=(k+1)%ims.length;ims[k].classList.add('on')},2200)}catch(e){}})();
 let MAP=null,GEO=null;
 async function initMini(){try{if(!GEO)GEO=await (await fetch('geo.json')).json()}catch(e){return}
   if(!GEO.overlay){$('#mini').remove();return}

@@ -267,7 +267,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     // vitrine: modelo BIM interativo do Condomínio Essenza (/modelos/essenza/)
     const ess = document.createElement('section'); ess.className = 'ob-ess'; ess.id = 'essenza';
     ess.innerHTML = `<span class="ob-kick">PROJETOS EM BIM · APRESENTAÇÃO INTERATIVA</span>
-      <div class="bx"><a class="im" href="/modelos/essenza/"><img src="/modelos/essenza/preview.webp" alt="Planta do modelo BIM do Condomínio Essenza com os lotes numerados e as redes" loading="lazy"><span>▶ Abrir em 3D</span></a>
+      <div class="bx"><a class="im" href="/modelos/essenza/"><img src="/modelos/essenza/fachada_card.webp" alt="Portaria do Condomínio Essenza" loading="lazy" style="object-fit:cover;padding:0"><span>▶ Abrir em 3D</span></a>
       <div class="tx"><h2>Condomínio Essenza: infraestrutura completa em BIM</h2>
       <p>Viário, terraplenagem, drenagem, esgoto com ETE, água com reservatório e energia em um só modelo federado e compatibilizado. Gire, aproxime, faça cortes e clique em cada tubo, poço de visita, poste ou lote para ver as informações do projeto.</p>
       <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Navisworks</b></div>
