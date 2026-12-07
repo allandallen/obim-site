@@ -319,16 +319,18 @@ function txtTex(t,fg,bg,bd){const c=document.createElement('canvas'),x=c.getCont
 function flat(t,p,ang,h,fg,bg,bd){const {tx,ar}=txtTex(t,fg,bg,bd);const m=new THREE.Mesh(new THREE.PlaneGeometry(h*ar,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:CLIPS,polygonOffset:true,polygonOffsetFactor:-4}));
   m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,ang,0);m.position.copy(p);m.renderOrder=3;LBLG.add(m);return m}
 function axisOf(a){let x=0,z=0,n=a.length/3;for(let i=0;i<a.length;i+=3){x+=a[i];z+=a[i+2]}x/=n;z/=n;let sxx=0,szz=0,sxz=0,y=-1e9;for(let i=0;i<a.length;i+=3){const dx=a[i]-x,dz=a[i+2]-z;sxx+=dx*dx;szz+=dz*dz;sxz+=dx*dz;if(a[i+1]>y)y=a[i+1]}
-  let ang=0.5*Math.atan2(2*sxz,sxx-szz);return {c:new THREE.Vector3(x,y,z),ang}}
+  const ang=0.5*Math.atan2(2*sxz,sxx-szz),tr=(sxx+szz)/n,dt=Math.sqrt(((sxx-szz)/n)**2/4+(sxz/n)**2),l1=tr/2+dt,l2=Math.max(1e-6,tr/2-dt);return {c:new THREE.Vector3(x,y,z),ang,len:Math.sqrt(12*l1),el:Math.sqrt(l1/l2)}}
 function upright(ang){/* texto sempre legível olhando do sul */ang=-ang;while(ang>Math.PI/2)ang-=Math.PI;while(ang<-Math.PI/2)ang+=Math.PI;return ang}
 function buildMapLabels(){
   LBLG=new THREE.Group();root.add(LBLG);
   for(const e of EL.filter(e=>e.d==='URB')){const n=String(DADOS(e).Lote||e.n.replace(/\D+/g,''));const {c,ang}=axisOf(slice(e));
     c.y+=0.06;LBLM[e.i]=flat(n,c,upright(ang+Math.PI/2),2.2,'#1d3b12','rgba(255,255,255,0.92)','#4f8f35')}
   const ruas={};for(const e of EL.filter(e=>e.d==='TER'&&e.t==='Pavimento')){const r=DADOS(e).Rua;if(r&&!/Rotat/.test(r))(ruas[r]=ruas[r]||[]).push(e)}
-  for(const [r,els] of Object.entries(ruas)){const cs=els.map(e=>axisOf(slice(e)));const all=new Float32Array(cs.flatMap(o=>[o.c.x,o.c.y,o.c.z]));const g=axisOf(all);
-    let b=cs[0],bd=1e18;for(const o of cs){const d=(o.c.x-g.c.x)**2+(o.c.z-g.c.z)**2;if(d<bd){bd=d;b=o}}
-    const p=b.c.clone();p.y+=0.08;flat(r,p,upright(els.length>2?g.ang:b.ang),2.4,'#ffffff','rgba(19,36,46,0.88)','')}
+  for(const [r,els] of Object.entries(ruas)){const cs=els.map(e=>axisOf(slice(e))).filter(o=>o.el>2.5&&o.len>8);if(!cs.length)continue;
+    const all=new Float32Array(cs.flatMap(o=>[o.c.x,o.c.y,o.c.z]));const g=axisOf(all),ux=Math.cos(g.ang),uz=Math.sin(g.ang);
+    const pr=cs.map(o=>({o,t:(o.c.x-g.c.x)*ux+(o.c.z-g.c.z)*uz}));const t0=Math.min(...pr.map(p=>p.t)),t1=Math.max(...pr.map(p=>p.t)),L=t1-t0,nb=Math.max(1,Math.round(L/75));
+    for(let b=0;b<nb;b++){const tc=t0+L*(b+0.5)/nb;let best=null,bd=1e18;for(const p of pr){const d=Math.abs(p.t-tc)-p.o.len*0.02;if(d<bd){bd=d;best=p.o}}
+      const p=best.c.clone();p.y+=0.08;flat(r,p,upright(best.ang),2.2,'#ffffff','rgba(19,36,46,0.88)','')}}
 }
 function placeMapLabels(){if(!LBLG)return;const on=$('#nums').checked;LBLG.visible=on;if(!on)return;
   for(const k in LBLM){LBLM[k].visible=meshes.URB.visible&&!HID.has(+k)}}
