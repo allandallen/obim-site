@@ -215,15 +215,16 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
   @keyframes obpulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
   .ob-ec ul{margin:0;padding-left:18px;color:#cbd5e1;font-size:.9rem;line-height:1.6}
   @media(max-width:900px){.ob-eg{grid-template-columns:1fr}}
-  .ob-ess{max-width:1180px;margin:84px auto 10px;padding:0 20px;color:#e2e8f0}
+  .ob-ess{max-width:1180px;margin:40px auto 10px;padding:0 20px;color:#e2e8f0}
   .ob-ess .bx{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,#0f1d3d,#0b1220)}
-  .ob-ess .im{position:relative;display:block;min-height:320px;background:#0b1a33}.ob-ess .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ob-ess .im{position:relative;display:block;min-height:320px;background:#0b1a33}.ob-ess .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10px}
   .ob-ess .im span{position:absolute;left:16px;bottom:16px;background:#ff6a00;color:#fff;font-weight:800;padding:10px 16px;border-radius:999px;font-size:.9rem}
   .ob-ess .tx{padding:28px;display:flex;flex-direction:column;gap:12px}
   .ob-ess h2{margin:0;font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.08}.ob-ess p{margin:0;color:#cbd5e1;line-height:1.55}
   .ob-ess .ch{display:flex;flex-wrap:wrap;gap:6px}.ob-ess .ch b{font:600 .78rem Inter,sans-serif;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
   .ob-ess .nm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ob-ess .nm div{background:rgba(255,255,255,.05);border-radius:14px;padding:10px 6px;text-align:center}.ob-ess .nm b{display:block;font:800 1.3rem "Space Grotesk",Inter,sans-serif;color:#ffb36b}.ob-ess .nm span{font-size:.7rem;color:#94a3b8}
   .ob-ess .ac{display:flex;gap:14px;align-items:center;margin-top:auto;flex-wrap:wrap}.ob-ess .ac a.go{display:inline-flex;padding:14px 22px;border-radius:999px;background:#ff6a00;color:#fff;font-weight:800;text-decoration:none}
+  .ob-ess .go2{display:inline-flex;padding:13px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:700;text-decoration:none}
   .ob-ess .loc{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:.85rem;color:#cbd5e1}.ob-ess .loc a{color:#ffb36b;font-weight:700;text-decoration:none}
   .ob-ess .pulse{animation:obEssP 2.2s ease-in-out infinite}@keyframes obEssP{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.6)}50%{box-shadow:0 0 0 12px rgba(255,106,0,0)}}
   .ob-ess .im img{transition:transform 6s ease}.ob-ess .bx:hover .im img{transform:scale(1.08) rotate(-1deg)}
@@ -265,16 +266,16 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
       </div>`;
     // vitrine: modelo BIM interativo do Condomínio Essenza (/modelos/essenza/)
     const ess = document.createElement('section'); ess.className = 'ob-ess'; ess.id = 'essenza';
-    ess.innerHTML = `<span class="ob-kick">PROJETO EXECUTADO · MODELO BIM INTERATIVO</span>
+    ess.innerHTML = `<span class="ob-kick">PROJETOS EM BIM · APRESENTAÇÃO INTERATIVA</span>
       <div class="bx"><a class="im" href="/modelos/essenza/"><img src="/modelos/essenza/preview.webp" alt="Planta do modelo BIM do Condomínio Essenza com os lotes numerados e as redes" loading="lazy"><span>▶ Abrir em 3D</span></a>
       <div class="tx"><h2>Condomínio Essenza: infraestrutura completa em BIM</h2>
-      <p>Viário, terraplenagem, drenagem, esgoto, água e energia em um só modelo federado e compatibilizado. Gire, aproxime, faça cortes e clique em cada tubo, poço de visita, poste ou lote para ver as informações do projeto.</p>
+      <p>Viário, terraplenagem, drenagem, esgoto com ETE, água com reservatório e energia em um só modelo federado e compatibilizado. Gire, aproxime, faça cortes e clique em cada tubo, poço de visita, poste ou lote para ver as informações do projeto.</p>
       <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Navisworks</b></div>
-      <div class="nm"><div><b>119</b><span>lotes</span></div><div><b>6</b><span>disciplinas</span></div><div><b>1.242</b><span>elementos BIM</span></div><div><b>0</b><span>choques físicos</span></div></div>
+      <div class="nm"><div><b>119</b><span>lotes</span></div><div><b>6</b><span>disciplinas</span></div><div><b>1.266</b><span>elementos BIM</span></div><div><b>0</b><span>choques físicos</span></div></div>
       <div class="loc"><b>📍 Santarém/PA</b><span>2,4548° S · 54,6935° O · SIRGAS 2000 / UTM 21S</span><a href="/modelos/essenza/#local">Ver no mapa →</a></div>
-      <div class="ac"><a class="go pulse" href="/modelos/essenza/">Abrir o modelo 3D →</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>`;
+      <div class="ac"><a class="go pulse" href="/modelos/essenza/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/essenza/#entregaveis">Ver pranchas e memoriais</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>`;
     // ordem final
-    const ordem = [ess, s3d, hero, works, sobre, stat, portf, proj, serv, parc, eco, team].filter(Boolean);
+    const ordem = [s3d, hero, works, sobre, stat, portf, ess, proj, serv, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
     pai.append(ess, proj, eco); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });

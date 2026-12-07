@@ -47,6 +47,32 @@ header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
   <div class="hb"><button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button>
   <div class="rev">Compatibilização 07/12/2026<br><b>Office BIM</b> · Projetos e Consultorias</div></div>
 </header>
+<style>
+@media(min-width:761px){body.pres .main{grid-template-columns:minmax(0,1fr)}body.pres .main>aside,body.pres #props{display:none!important}body.pres .tools{opacity:.9}}
+.tools .ent{background:var(--brand);color:#fff;border-color:var(--brand)}
+#ent{position:fixed;inset:0;z-index:25;background:var(--bg);display:none;flex-direction:column}#ent.on{display:flex}
+#ent .eh{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+#ent .eh h2{margin:0;font-size:20px;line-height:1.1}#ent .eh p{margin:0;color:var(--mut);font-size:13px}
+#ent .eh button{margin-left:auto;height:42px;padding:0 18px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+#ent .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+#ent .chips button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:13px}
+#ent .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ent .eb{overflow:auto;padding:16px;flex:1}
+#ent h3{margin:18px 0 10px;font-size:16px}#ent h3:first-child{margin-top:0}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ec{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.ec button.im{border:0;padding:0;background:#fff;cursor:zoom-in;aspect-ratio:1.41;display:block}.ec button.im img{width:100%;height:100%;object-fit:contain;display:block}
+.ec .ct{padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:13px}.ec .ct b{font-size:13.5px}.ec .ct small{color:var(--mut);overflow-wrap:anywhere}
+.ec .ct a{color:var(--acc);font-weight:700;text-decoration:none;font-size:12.5px}
+.dl{display:grid;gap:8px}.dl a{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none}.dl a span{color:var(--mut);font-size:12.5px;white-space:nowrap}
+#lb{position:fixed;inset:0;z-index:40;background:#0b1220f2;display:none;flex-direction:column}#lb.on{display:flex}
+#lb .lt{display:flex;align-items:center;gap:8px;padding:10px 12px;color:#fff;flex-wrap:wrap}#lb .lt b{flex:1;min-width:0;font-size:14px}
+#lb .lt button,#lb .lt a{height:40px;min-width:40px;padding:0 12px;border-radius:99px;border:1px solid #ffffff44;background:#ffffff14;color:#fff;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+#lb .lv{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;display:grid;place-items:center}
+#lb .lv img{max-width:none;background:#fff;transform-origin:0 0}
+</style>
+<div id="ent" role="dialog" aria-label="Entregáveis do projeto"><div class="eh"><div><h2>Entregáveis do projeto</h2><p>Pranchas, detalhes e memoriais emitidos para execução</p></div><button id="entX">Voltar ao 3D</button></div><div class="chips" id="entC"></div><div class="eb" id="entB"></div></div>
+<div id="lb" role="dialog" aria-label="Prancha ampliada"><div class="lt"><button id="lbP" aria-label="Anterior">‹</button><b id="lbT"></b><button id="lbM" aria-label="Diminuir">−</button><button id="lbZ" aria-label="Aumentar">+</button><button id="lbF">Ajustar</button><a id="lbD" target="_blank" rel="noopener">PDF</a><button id="lbN" aria-label="Próxima">›</button><button id="lbX">Fechar</button></div><div class="lv" id="lbV"><img id="lbI" alt=""></div></div>
 <div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><h3>CONDOMÍNIO ESSENZA</h3><p>Aponte a câmera do celular para abrir o modelo 3D</p><img id="qri" alt="QR Code do modelo BIM do Condomínio Essenza"><code id="qru"></code><button class="p" id="qrc">Copiar link</button><button id="qrx">Fechar</button></div></div>
 <div class="main">
 <style>
@@ -153,6 +179,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <button id="bClr">Limpar</button>
     <button id="bAll" aria-pressed="false">Mostrar tudo</button>
     <button id="bMap" aria-pressed="false">Localização</button>
+    <button id="bEnt" class="ent">Entregáveis</button>
   </div>
   <div id="tip"></div>
   <style>
@@ -232,8 +259,8 @@ if(!window.THREE){document.getElementById('lt').textContent='Não foi possível 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const CLASSES={Pipesegment:'Tubulação',Distributionchamberelement:'Poço de visita / caixa',Cablesegment:'Cabo / vão de rede',Member:'Poste',Transformer:'Transformador',Slab:'Laje / pavimento',Buildingelementproxy:'Elemento',Pipefitting:'Conexão'};
-const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828'};
+const CLASSES={Tank:'Unidade / tanque',Site:'Área',Fence:'Cercamento',Footing:'Fundação',Building:'Edificação',Well:'Poço',Pipe:'Tubulação',Pipesegment:'Tubulação',Distributionchamberelement:'Poço de visita / caixa',Cablesegment:'Cabo / vão de rede',Member:'Poste',Transformer:'Transformador',Slab:'Laje / pavimento',Buildingelementproxy:'Elemento',Pipefitting:'Conexão'};
+const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828',ETE:'#2e9aa8',RES:'#7aa7d9'};
 let META,EL,byG={},meshes={},terr,sel=null,hl=null,meas=false,mpts=[],mobj=[],labels=[];
 const view=$('#view'),canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
@@ -281,7 +308,7 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
 }
 function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
@@ -357,7 +384,7 @@ function showProps(e,pt){
   const d=META.disc.find(x=>x.k===e.d);let h=`<button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(e.t||CLASSES[e.c]||e.c)}</div><div class="pa"><button class="copy" id="pHide">Ocultar</button><button class="copy" id="pIso">Isolar</button><button class="copy" id="pFly">Aproximar</button></div><div class="corel"><b>Cor do elemento</b><div class="corel-l">${['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#94a3b8','#ffffff'].map(c=>`<button class="mk" data-ce="${c}" style="background:${c}" aria-label="Pintar de ${c}"></button>`).join('')}<button class="copy" data-ce="">Cor do arquivo</button></div><label><input type="checkbox" id="ceAll"> aplicar em todos do mesmo tipo (${esc(e.t||CLASSES[e.c]||e.c)})</label></div>`;
   if(pt){h+=`<table><caption>Ponto clicado (SIRGAS 2000 / UTM 21S)</caption><tr><td>E</td><td>${fmt(pt.e,3)} m</td></tr><tr><td>N</td><td>${fmt(pt.n,3)} m</td></tr><tr><td>Cota</td><td>${fmt(pt.z,3)} m</td></tr></table>`}
   for(const [ps,props] of Object.entries(e.p)){h+=`<table><caption>${esc(/_Dados$/.test(ps)?'Dados do projeto':ps)}</caption>`+Object.entries(props).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(typeof v==='number'?v.toLocaleString('pt-BR',{maximumFractionDigits:3}):v)}</td></tr>`).join('')+'</table>'}
-  h+=`<table><caption>Identificação IFC</caption><tr><td>Classe IFC</td><td>Ifc${esc(({Distributionchamberelement:'DistributionChamberElement',Buildingelementproxy:'BuildingElementProxy',Cablesegment:'CableSegment',Pipesegment:'PipeSegment'})[e.c]||e.c)}</td></tr><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
+  h+=`<table><caption>Identificação IFC</caption><tr><td>Classe IFC</td><td>${/^(ETE|RES)$/.test(e.d)?'Volumetria (memorial + DXF)':'Ifc'+esc(({Distributionchamberelement:'DistributionChamberElement',Buildingelementproxy:'BuildingElementProxy',Cablesegment:'CableSegment',Pipesegment:'PipeSegment'})[e.c]||e.c)}</td></tr><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
   $('#pbody').innerHTML=h;$('#props').classList.remove('off');
   $('#px').onclick=clearSel;$('#pbody').querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>paint(e,b.dataset.ce,$('#ceAll').checked));$('#pHide').onclick=()=>hideEl(e);$('#pIso').onclick=()=>isolate(e);$('#pFly').onclick=()=>fly(e);$('#cp').onclick=()=>{navigator.clipboard.writeText(e.g).then(()=>$('#cp').textContent='Copiado',()=>$('#cp').textContent='Selecione e copie acima')};
 }
@@ -438,14 +465,16 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Onde fica: Santarém/PA',p:'O modelo é georreferenciado em SIRGAS 2000 / UTM 21S: cada lote, rua e rede está na posição real do terreno. Este é o condomínio sobre a imagem de satélite.',map:true,on:['TER','URB','DRE','RDE','RDA','ELE'],x:false,v:'iso'},
- {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:['TER','URB','DRE','RDE','RDA','ELE'],x:false,v:'iso'},
+ {h:'Onde fica: Santarém/PA',p:'O modelo é georreferenciado em SIRGAS 2000 / UTM 21S: cada lote, rua e rede está na posição real do terreno. Este é o condomínio sobre a imagem de satélite.',map:true,on:'ALL',x:false,v:'iso'},
+ {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
  {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
  {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
  {h:'Esgoto sanitário',p:'Coletores em PVC ocre DN 150 no leito das ruas, com poços de visita e ligações por lote, levando o esgoto até a estação de tratamento.',on:['TER','URB','RDE'],x:true,f:'RDE'},
+ {h:'Estação de tratamento de esgoto (ETE)',p:'Gradeamento, elevatória, reator UASB, biofiltro aerado, decantador, desinfecção e leitos de secagem no lote reservado. Clique em cada unidade para ver o dimensionamento.',on:['TER','URB','RDE','ETE'],x:false,f:'ETE',need:'ETE'},
  {h:'Abastecimento de água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
+ {h:'Produção e reservação de água',p:'Poço tubular, casa de química, cisterna, casa de bombas e o reservatório elevado metálico sobre bloco e estacas, no ponto mais alto do condomínio.',on:['TER','URB','RDA','RES'],x:false,f:'RES',need:'RES'},
  {h:'Rede de energia elétrica',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
- {h:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:['TER','URB','DRE','RDE','RDA','ELE'],x:true,v:'iso',tab:'p-cl'}];
+ {h:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
 
 let MAP=null,GEO=null;
 async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute('aria-pressed','true');
@@ -464,18 +493,42 @@ async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute(
 }
 function closeMap(){$('#map').classList.remove('on');$('#bMap').setAttribute('aria-pressed','false')}
 $('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
+
+let ENT=null,ENTF='ALL',LBL=[],LBI=0,LBS=1;
+const kb=b=>b>1048576?fmt(b/1048576,1)+' MB':Math.round(b/1024)+' kB';
+async function openEnt(){if(!ENT){try{ENT=await (await fetch('entregaveis.json')).json()}catch(e){ENT={groups:[],docs:[]}}}
+  $('#ent').classList.add('on');drawEnt()}
+function closeEnt(){$('#ent').classList.remove('on')}
+function drawEnt(){const gs=ENT.groups;
+  $('#entC').innerHTML=[['ALL','Tudo'],...gs.map(g=>[g.k,g.n]),...(ENT.docs.length?[['DOC','Memoriais e relatórios']]:[])].map(([k,n])=>`<button data-f="${esc(k)}" aria-pressed="${ENTF===k}">${esc(n)}</button>`).join('');
+  LBL=[];let h='';
+  for(const g of gs){if(ENTF!=='ALL'&&ENTF!==g.k)continue;h+=`<h3>${esc(g.n)} · ${g.items.length}</h3><div class="eg">`+g.items.map(it=>{const i=LBL.push(it)-1;return `<div class="ec"><button class="im" data-i="${i}" aria-label="Ampliar ${esc(it.t)}"><img src="${esc(it.th)}" alt="${esc(it.t)}" loading="lazy"></button><div class="ct"><b>${esc(it.t)}</b>${it.code?`<small>${esc(it.code)}</small>`:''}${it.pdf?`<a href="${esc(it.pdf)}" target="_blank" rel="noopener">Abrir PDF · ${kb(it.bytes)}</a>`:''}</div></div>`}).join('')+'</div>'}
+  if((ENTF==='ALL'||ENTF==='DOC')&&ENT.docs.length)h+='<h3>Memoriais e relatórios</h3><div class="dl">'+ENT.docs.map(d=>d.pdf?`<a href="${esc(d.pdf)}" target="_blank" rel="noopener"><b>${esc(d.t)}</b><span>PDF · ${kb(d.bytes)}</span></a>`:`<a><b>${esc(d.t)}</b><span>${esc(d.code||'')}</span></a>`).join('')+'</div>';
+  $('#entB').innerHTML=h||'<p class="note">Nenhum entregável publicado.</p>'}
+function lbOpen(i){LBI=(i+LBL.length)%LBL.length;const it=LBL[LBI];$('#lbT').textContent=it.t;$('#lbI').src=it.img;$('#lbI').alt=it.t;const d=$('#lbD');if(it.pdf){d.href=it.pdf;d.hidden=false}else d.hidden=true;$('#lb').classList.add('on');LBS=0;$('#lbI').onload=lbFit;if($('#lbI').complete)lbFit()}
+function lbFit(){const v=$('#lbV'),im=$('#lbI');const w=im.naturalWidth||1,h=im.naturalHeight||1;LBS=Math.min(v.clientWidth/w,v.clientHeight/h);lbSet()}
+function lbSet(){const im=$('#lbI');im.style.width=(im.naturalWidth*LBS)+'px';im.style.height=(im.naturalHeight*LBS)+'px'}
+function lbZoom(f){const v=$('#lbV'),cx=v.scrollLeft+v.clientWidth/2,cy=v.scrollTop+v.clientHeight/2,o=LBS;LBS=Math.max(0.05,Math.min(3,LBS*f));lbSet();v.scrollLeft=cx*LBS/o-v.clientWidth/2;v.scrollTop=cy*LBS/o-v.clientHeight/2}
+$('#bEnt').onclick=openEnt;$('#entX').onclick=closeEnt;
+$('#entC').onclick=e=>{const b=e.target.closest('[data-f]');if(b){ENTF=b.dataset.f;drawEnt()}};
+$('#entB').onclick=e=>{const b=e.target.closest('[data-i]');if(b)lbOpen(+b.dataset.i)};
+$('#lbX').onclick=()=>$('#lb').classList.remove('on');$('#lbN').onclick=()=>lbOpen(LBI+1);$('#lbP').onclick=()=>lbOpen(LBI-1);
+$('#lbZ').onclick=()=>lbZoom(1.4);$('#lbM').onclick=()=>lbZoom(1/1.4);$('#lbF').onclick=lbFit;
+$('#lbV').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||true){e.preventDefault();lbZoom(e.deltaY<0?1.15:1/1.15)}},{passive:false});
+{let dr=null;$('#lbV').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dr=[e.clientX,e.clientY,$('#lbV').scrollLeft,$('#lbV').scrollTop]}});addEventListener('pointermove',e=>{if(dr){$('#lbV').scrollLeft=dr[2]-(e.clientX-dr[0]);$('#lbV').scrollTop=dr[3]-(e.clientY-dr[1])}});addEventListener('pointerup',()=>dr=null)}
+document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='ArrowRight')lbOpen(LBI+1);if(e.key==='ArrowLeft')lbOpen(LBI-1);if(e.key==='Escape')$('#lb').classList.remove('on')});
 let ti=0;
-function tour(i){ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];
+function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!meshes[TOUR[k].need])TOUR.splice(k,1);tour.f=1}ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];document.body.classList.add('pres');closeEnt();
   clearSel();clearMeas();if(t.map)openMap();else closeMap();
-  document.querySelectorAll('#discs input').forEach(c=>{c.checked=t.on.includes(c.dataset.d);meshes[c.dataset.d].visible=c.checked});
+  document.querySelectorAll('#discs input[data-d]').forEach(c=>{c.checked=t.on==='ALL'||t.on.includes(c.dataset.d);meshes[c.dataset.d].visible=c.checked});
   const xr=$('#xray');if(xr.checked!==t.x){xr.checked=t.x;xr.dispatchEvent(new Event('change'))}
-  if(t.f)frame(boxOf(meshes[t.f]),new THREE.Vector3(-0.45,0.8,0.6).normalize());else fit(t.v);
+  if(t.f){const bb=boxOf(meshes[t.f]);if(t.f==='ETE'||t.f==='RES')bb.expandByScalar(14);frame(bb,new THREE.Vector3(-0.45,0.8,0.6).normalize())}else fit(t.v);
   if(t.tab)document.querySelector(`.tabs button[data-t="${t.tab}"]`).click();
   $('#tSt').textContent=`Apresentação · ${ti+1} de ${TOUR.length}`;$('#tH').textContent=t.h;$('#tP').textContent=t.p;
   $('#tPrev').disabled=ti===0;$('#tNext').textContent=ti===TOUR.length-1?'Concluir':'Próximo';
   $('#tDots').innerHTML=TOUR.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');$('#tour').classList.add('on');
 }
-function endTour(){$('#tour').classList.remove('on')}
+function endTour(){$('#tour').classList.remove('on');document.body.classList.remove('pres')}
 $('#tPrev').onclick=()=>tour(ti-1);$('#tNext').onclick=()=>ti===TOUR.length-1?endTour():tour(ti+1);$('#tExit').onclick=endTour;
 $('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();ctl.autoRotate=false;tour(0)};
 document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')$('#tNext').click();if(e.key==='ArrowLeft')$('#tPrev').click();if(e.key==='Escape')endTour()});
