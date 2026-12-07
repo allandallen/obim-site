@@ -24,33 +24,35 @@ button,input,select{font:inherit;color:inherit}
 <body>
 <style>
 .app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
-header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
 header .mark{width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,#0E3A8C 0 50%,#B5157F 50% 75%,#1A86A5 75%);flex:none}
 header h1{font-size:clamp(20px,2.6vw,28px);line-height:1.05;margin:0;font-weight:800;letter-spacing:.02em;color:light-dark(#0E3A8C,#e7eef0)}
-.tourbtn{margin-left:auto;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 18px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
-.tourbtn+.qrbtn{margin-left:0}.qrbtn{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 16px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}.qrbtn+.rev{margin-left:0}
+.hb{display:flex;align-items:center;gap:10px;margin-left:auto}
+.tourbtn{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 18px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
+.qrbtn{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 16px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
 #qrd{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:16px}#qrd.on{display:grid}
 #qrd>div{background:#fff;color:#13242e;border-radius:16px;padding:22px;text-align:center;width:min(380px,100%)}#qrd img{width:100%;max-width:300px;height:auto;image-rendering:pixelated}#qrd h3{margin:0;font-size:22px}#qrd p{margin:4px 0 10px;font-size:14px;color:#5b6b73}#qrd code{display:block;margin:8px 0 12px;font-size:14px}#qrd button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;cursor:pointer;font-weight:600;margin:0 4px}#qrd button.p{background:#d6127e;color:#fff;border-color:#d6127e}
 header p{margin:0;color:var(--mut);font-size:13px}
-header .rev{margin-left:auto;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
-.main{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;min-height:0}
+header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+.main{display:grid;grid-template-columns:320px minmax(0,1fr) 320px;min-height:0}
 @media(max-width:1100px){.main{grid-template-columns:280px minmax(0,1fr)}#props{position:absolute;right:10px;top:64px;bottom:10px;width:min(330px,calc(100% - 20px));z-index:5;box-shadow:0 8px 30px #0003;border-radius:12px}#props.off{display:none}}
 @media(max-width:760px){body{overflow:auto}.app{height:auto}.main{grid-template-columns:1fr}#view{height:62vh;order:-1}header .rev{display:none}header p{display:none}#props{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-height:60vh;border-radius:14px 14px 0 0}}
+
 </style>
 <div class="app">
 <header>
   <div class="mark" aria-hidden="true"></div>
   <div><h1>CONDOMÍNIO ESSENZA</h1>
   <p>Modelo BIM federado de infraestrutura · Santarém/PA</p></div>
-  <button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button>
-  <div class="rev">Compatibilização 07/12/2026<br><b>Office BIM</b> · Projetos e Consultorias</div>
+  <div class="hb"><button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button>
+  <div class="rev">Compatibilização 07/12/2026<br><b>Office BIM</b> · Projetos e Consultorias</div></div>
 </header>
 <div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><h3>CONDOMÍNIO ESSENZA</h3><p>Aponte a câmera do celular para abrir o modelo 3D</p><img id="qri" alt="QR Code do modelo BIM do Condomínio Essenza"><code id="qru"></code><button class="p" id="qrc">Copiar link</button><button id="qrx">Fechar</button></div></div>
 <div class="main">
 <style>
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;background:none;border:0;padding:12px 4px;cursor:pointer;color:var(--mut);font-weight:600;font-size:13px;border-bottom:3px solid transparent;min-height:44px}
+.tabs button{flex:1 1 auto;background:none;border:0;padding:12px 6px;cursor:pointer;color:var(--mut);font-weight:600;font-size:12.5px;white-space:nowrap;border-bottom:3px solid transparent;min-height:44px}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
 .pane{overflow:auto;padding:12px 14px;flex:1;display:none}.pane.on{display:block}
 .disc{display:grid;grid-template-columns:auto 18px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -106,7 +108,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .tools button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:40px;cursor:pointer;font-size:13.5px;font-weight:600;box-shadow:0 1px 3px #0001}
 .tools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tools button:focus-visible,.it:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#load{position:absolute;inset:0;display:grid;place-items:center;z-index:6;background:radial-gradient(120% 90% at 70% 10%,#1A86A5 0,#0E3A8C 55%,#081f4d 100%);color:#fff;text-align:center;padding:24px}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:30;overflow:auto;background:radial-gradient(120% 90% at 70% 10%,#1A86A5 0,#0E3A8C 55%,#081f4d 100%);color:#fff;text-align:center;padding:24px}
 #load>div{width:min(620px,92%)}
 #load .k{font-size:14px;opacity:.85;letter-spacing:.04em}
 #load h2{font-size:clamp(38px,7vw,76px);line-height:1;margin:10px 0 8px;font-weight:800;letter-spacing:.01em}
@@ -132,7 +134,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <button id="bTop">Planta</button>
     <button id="bIso">Perspectiva</button>
     <button id="bMeas" aria-pressed="false">Medir</button>
-    <button id="bClr">Limpar seleção</button>
+    <button id="bClr">Limpar</button>
   </div>
   <div id="tip"></div>
   <div id="load"><div>
@@ -175,6 +177,19 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 </div>
 </div>
 
+<style>
+@media(max-width:760px){
+header{padding:8px 12px}header .mark{width:34px;height:34px}header h1{font-size:22px}
+.hb{width:100%;margin:0;gap:8px}.hb button{flex:1;height:40px;padding:0 10px;font-size:14px}
+#view{height:68vh;height:68svh}
+.tools{flex-wrap:nowrap;overflow-x:auto;left:8px;top:8px;max-width:calc(100% - 16px);scrollbar-width:none}.tools button{flex:none;height:36px;padding:0 10px;font-size:12.5px}
+#tip{bottom:auto;top:52px;left:8px}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:12px 14px}#tour h3{font-size:17px}#tour p{font-size:13.5px;margin-bottom:8px}#tour .nav button{height:40px;padding:0 12px}#tour .dots{display:none}#tour .nav button:last-child{margin-left:auto}
+#props{z-index:12}
+#load h2{font-size:52px}#load p{font-size:15px}#load .row button{width:100%}
+.disc{grid-template-columns:auto 18px minmax(0,1fr)}.disc small{grid-column:3;margin-top:-6px}
+}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -251,7 +266,7 @@ function setCut(){const v=+$('#cut').value,ex=root.scale.y;if(v>=22){clip.consta
 function search(){
   const q=$('#q').value.trim().toLowerCase();const names=Object.fromEntries(META.disc.map(d=>[d.k,d.n]));
   const r=(q?EL.filter(e=>(e.n+' '+e.t+' '+JSON.stringify(e.p)).toLowerCase().includes(q)):EL.filter(e=>e.d!=='TER')).slice(0,250);
-  $('#res').innerHTML=(r.length?'':'<p class="note">Nada encontrado.</p>')+r.map(e=>`<button class="it" data-i="${e.i}"><b>${esc(e.n||e.t)}</b><span>${esc(names[e.d])} · ${esc(CLASSES[e.c]||e.c)}</span></button>`).join('')+(r.length===250?'<p class="note">Mostrando os 250 primeiros. Refine a busca.</p>':'');
+  $('#res').innerHTML=(r.length?'':'<p class="note">Nada encontrado.</p>')+r.map(e=>`<button class="it" data-i="${e.i}"><b>${esc(e.n||e.t)}</b><span>${esc(names[e.d])} · ${esc(e.t||CLASSES[e.c]||e.c)}</span></button>`).join('')+(r.length===250?'<p class="note">Mostrando os 250 primeiros. Refine a busca.</p>':'');
 }
 
 function slice(e){const a=meshes[e.d].geometry.attributes.position.array;return a.slice(e.v0*3,(e.v0+e.nv)*3)}
@@ -262,9 +277,9 @@ function select(e,pt){
 }
 function clearSel(){if(hl){root.remove(hl);hl.geometry.dispose();hl=null}sel=null;$('#props').classList.add('off');$('#pbody').innerHTML='<h2>Nenhum elemento selecionado</h2><p class="cls">Clique em um tubo, PV, poste, lote ou pavimento no modelo, ou use a aba Elementos.</p>'}
 function showProps(e,pt){
-  const d=META.disc.find(x=>x.k===e.d);let h=`<button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(CLASSES[e.c]||e.c)}${e.t?' · '+esc(e.t):''}</div>`;
+  const d=META.disc.find(x=>x.k===e.d);let h=`<button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(e.t||CLASSES[e.c]||e.c)}</div>`;
   if(pt){h+=`<table><caption>Ponto clicado (SIRGAS 2000 / UTM 21S)</caption><tr><td>E</td><td>${fmt(pt.e,3)} m</td></tr><tr><td>N</td><td>${fmt(pt.n,3)} m</td></tr><tr><td>Cota</td><td>${fmt(pt.z,3)} m</td></tr></table>`}
-  for(const [ps,props] of Object.entries(e.p)){h+=`<table><caption>${esc(ps==='Essenza_Dados'?'Dados do projeto':ps)}</caption>`+Object.entries(props).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(typeof v==='number'?fmt(v,v%1?3:0):v)}</td></tr>`).join('')+'</table>'}
+  for(const [ps,props] of Object.entries(e.p)){h+=`<table><caption>${esc(ps==='Essenza_Dados'?'Dados do projeto':ps)}</caption>`+Object.entries(props).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(typeof v==='number'?v.toLocaleString('pt-BR',{maximumFractionDigits:3}):v)}</td></tr>`).join('')+'</table>'}
   h+=`<table><caption>Identificação IFC</caption><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
   $('#pbody').innerHTML=h;$('#props').classList.remove('off');
   $('#px').onclick=clearSel;$('#cp').onclick=()=>{navigator.clipboard.writeText(e.g).then(()=>$('#cp').textContent='Copiado',()=>$('#cp').textContent='Selecione e copie acima')};
