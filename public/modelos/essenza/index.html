@@ -291,7 +291,7 @@ const view=$('#view'),canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
 const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root);
 const pcam=new THREE.PerspectiveCamera(40,1,0.3,6000),ocam=new THREE.OrthographicCamera(-1,1,1,-1,-6000,6000);let cam=pcam,ORTHO=false;
-const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.rotateSpeed=0.9;
+const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.rotateSpeed=0.9;ctl.zoomSpeed=1.2;ctl.minDistance=0.5;ctl.maxDistance=3000;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,0.85));
 const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(-200,400,150);scene.add(sun);
 const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),1e5),clipE=new THREE.Plane(new THREE.Vector3(-1,0,0),1e5),clipN=new THREE.Plane(new THREE.Vector3(0,0,1),1e5),CLIPS=[clip,clipE,clipN];let BB=null;
@@ -442,6 +442,15 @@ function pick(ev){
 function worldToUTM(p){const l=root.worldToLocal(p.clone());return{e:l.x+META.origin[0],n:-l.z+META.origin[1],z:l.y}}
 let down=null;
 canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+
+// zoom contínuo: perto do centro, o alvo avança junto (não trava)
+{let busy=false;ctl.addEventListener('change',()=>{if(busy||ORTHO)return;const d=cam.position.distanceTo(ctl.target);if(d<3){busy=true;const f=new THREE.Vector3().subVectors(ctl.target,cam.position).normalize();ctl.target.addScaledVector(f,6-d);busy=false}})}
+// toque duplo / duplo clique: centraliza e aproxima no ponto tocado
+function focusAt(ev){const h=pick(ev);if(!h)return;const p=h.point.clone(),d=Math.max(8,cam.position.distanceTo(p)*0.45),dir=new THREE.Vector3().subVectors(cam.position,ctl.target).normalize();
+  const t0=ctl.target.clone(),c0=cam.position.clone(),c1=p.clone().addScaledVector(dir,d),T=performance.now();
+  (function an(){const k=Math.min(1,(performance.now()-T)/450),e=k*(2-k);ctl.target.lerpVectors(t0,p,e);cam.position.lerpVectors(c0,c1,e);if(k<1)requestAnimationFrame(an)})()}
+canvas.addEventListener('dblclick',e=>{e.preventDefault();focusAt(e)});
+{let lt=0,lp=null;canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=performance.now();if(n-lt<320&&lp&&Math.hypot(e.clientX-lp[0],e.clientY-lp[1])<30){focusAt(e);lt=0;return}lt=n;lp=[e.clientX,e.clientY]})}
 canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=pick(e);
   if(meas){if(!h)return;addMeas(h.point);return}
   if(!h||h.object===terr){clearSel();return}
