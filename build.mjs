@@ -46,5 +46,5 @@ const idx = (await readFile('dist/index.html', 'utf8')).replace('</body>', '<scr
 await writeFile('dist/index.html', idx);
 // SPA: todas as rotas abrem o index.html
 await writeFile('dist/_redirects', '/* /index.html 200\n');
-await writeFile('dist/_headers', '/obras/*\n  Cache-Control: public, max-age=86400\n/cdn/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n');
+await writeFile('dist/_headers', '/modelos/*\n  Cache-Control: no-cache\n/obras/*\n  Cache-Control: public, max-age=86400\n/cdn/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n');
 console.log('ok', files.length, 'arquivos');
