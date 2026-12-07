@@ -204,24 +204,21 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <h2><span>CONDOMÍNIO</span>ESSENZA</h2>
     <p>Projeto executivo de infraestrutura · modelo BIM federado e compatibilizado · Santarém/PA</p>
     <div id="lt" class="note">Carregando o modelo</div><div class="bar"><i id="lb"></i></div>
-    <div class="row"><button class="p" id="cTour" disabled>▶ Iniciar apresentação</button><button id="cFree" disabled>Explorar o modelo</button></div>
+    
     <div class="stripe"></div>
   </div></div>
 <style>
-#tour{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;padding:14px 16px;z-index:5;display:none}
+#tour{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(980px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;padding:8px;z-index:5;display:none}
 #tour.on{display:block}
-#tour .st{font-size:12.5px;color:var(--acc);font-weight:700}
-#tour h3{margin:2px 0 4px;font-size:20px;line-height:1.15}
-#tour p{margin:0 0 10px;font-size:14.5px}
-#tour .nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#tour .nav button{height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
-#tour .nav button.tx{margin-left:auto;background:none;border:0;text-decoration:underline;color:var(--mut);padding:0 6px}
-#tour .nav button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
-#tour .dots{display:flex;gap:5px;margin-left:auto}
-#tour .dots i{width:8px;height:8px;border-radius:9px;background:var(--line)}#tour .dots i.on{background:var(--acc)}
+#tour .tr{display:flex;align-items:center;gap:6px}
+#tour .tr>button{flex:none;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+#tour #tPlay[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tour .ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-behavior:smooth}
+#tour .ch button{flex:none;height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+#tour .ch button[aria-current=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tour p{margin:8px 6px 2px;font-size:14px;line-height:1.45}
 </style>
-<div id="tour" aria-live="polite"><div class="st" id="tSt"></div><h3 id="tH"></h3><p id="tP"></p>
-  <div class="nav"><button id="tPrev">‹ Anterior</button><button class="p" id="tNext">Próximo ›</button><button id="tExit" class="tx">Explorar por conta própria</button><div class="dots" id="tDots"></div></div></div>
+<div id="tour" aria-live="polite"><div class="tr"><button id="tPlay" aria-label="Reproduzir">▶</button><div class="ch" id="tCh"></div><button id="tExit" aria-label="Fechar apresentação">✕</button></div><p id="tP"></p></div></div>
 </section>
 <style>
 #props{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 16px}
@@ -248,7 +245,7 @@ header{padding:8px 12px}header .mark{width:34px;height:34px}header h1{font-size:
 #view{height:68vh;height:68svh}
 .tools{flex-wrap:nowrap;overflow-x:auto;left:8px;top:8px;max-width:calc(100% - 16px);scrollbar-width:none}.tools button{flex:none;height:36px;padding:0 10px;font-size:12.5px}
 #tip{bottom:auto;top:52px;left:8px}
-#tour{position:fixed;left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:12px 14px}#tour h3{font-size:17px}#tour p{font-size:13.5px;margin-bottom:8px}#tour .nav button{height:40px;padding:0 12px}#tour .dots{display:none}#tour .nav button:last-child{margin-left:auto}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:6px}#tour p{font-size:13px}
 #props{z-index:12}
 #load h2{font-size:52px}#load p{font-size:15px}#load .row button{width:100%}
 .disc{grid-template-columns:auto 18px minmax(0,1fr)}.disc small{grid-column:3;margin-top:-6px}
@@ -312,7 +309,7 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#apresentacao'){setTimeout(()=>tour(0),1200)}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';{const L=$('#load');if(L){L.style.transition='opacity .6s';setTimeout(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),650)},500)}}setTimeout(()=>ctl.autoRotate=false,9000);
 }
 function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
@@ -471,16 +468,16 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Onde fica: Santarém/PA',p:'O modelo é georreferenciado em SIRGAS 2000 / UTM 21S: cada lote, rua e rede está na posição real do terreno. A planta do projeto aparece sobre o mapa, no lugar exato.',map:true,on:'ALL',x:false,v:'iso'},
- {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
- {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
- {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
- {h:'Esgoto sanitário',p:'Coletores em PVC ocre DN 150 no leito das ruas, com poços de visita e ligações por lote, levando o esgoto até a estação de tratamento.',on:['TER','URB','RDE'],x:true,f:'RDE'},
- {h:'Estação de tratamento de esgoto (ETE)',p:'Gradeamento, elevatória, reator UASB, biofiltro aerado, decantador, desinfecção e leitos de secagem no lote reservado. Clique em cada unidade para ver o dimensionamento.',on:['TER','URB','RDE','ETE'],x:false,f:'ETE',need:'ETE'},
- {h:'Abastecimento de água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
- {h:'Produção e reservação de água',p:'Poço tubular, casa de química, cisterna, casa de bombas e o reservatório elevado metálico sobre bloco e estacas, no ponto mais alto do condomínio.',on:['TER','URB','RDA','RES'],x:false,f:'RES',need:'RES'},
- {h:'Rede de energia elétrica',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
- {h:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
+ {h:'Onde fica: Santarém/PA',s:'Localização',p:'O modelo é georreferenciado em SIRGAS 2000 / UTM 21S: cada lote, rua e rede está na posição real do terreno. A planta do projeto aparece sobre o mapa, no lugar exato.',map:true,on:'ALL',x:false,v:'iso'},
+ {h:'Visão geral do condomínio',s:'Visão geral',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
+ {h:'Viário e lotes',s:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
+ {h:'Drenagem pluvial',s:'Drenagem',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
+ {h:'Esgoto sanitário',s:'Esgoto',p:'Coletores em PVC ocre DN 150 no leito das ruas, com poços de visita e ligações por lote, levando o esgoto até a estação de tratamento.',on:['TER','URB','RDE'],x:true,f:'RDE'},
+ {h:'Estação de tratamento de esgoto (ETE)',s:'ETE',p:'Gradeamento, elevatória, reator UASB, biofiltro aerado, decantador, desinfecção e leitos de secagem no lote reservado. Clique em cada unidade para ver o dimensionamento.',on:['TER','URB','RDE','ETE'],x:false,f:'ETE',need:'ETE'},
+ {h:'Abastecimento de água',s:'Água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
+ {h:'Produção e reservação de água',s:'Reservatório',p:'Poço tubular, casa de química, cisterna, casa de bombas e o reservatório elevado metálico sobre bloco e estacas, no ponto mais alto do condomínio.',on:['TER','URB','RDA','RES'],x:false,f:'RES',need:'RES'},
+ {h:'Rede de energia elétrica',s:'Energia',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
+ {h:'Compatibilização',s:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
 
 let MAP=null,GEO=null;
 async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute('aria-pressed','true');
@@ -534,14 +531,14 @@ function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!
   const xr=$('#xray');if(xr.checked!==t.x){xr.checked=t.x;xr.dispatchEvent(new Event('change'))}
   if(t.f){const bb=boxOf(meshes[t.f]);if(t.f==='ETE'||t.f==='RES')bb.expandByScalar(14);frame(bb,new THREE.Vector3(-0.45,0.8,0.6).normalize())}else fit(t.v);
   if(t.tab)document.querySelector(`.tabs button[data-t="${t.tab}"]`).click();
-  $('#tSt').textContent=`Apresentação · ${ti+1} de ${TOUR.length}`;$('#tH').textContent=t.h;$('#tP').textContent=t.p;
-  $('#tPrev').disabled=ti===0;$('#tNext').textContent=ti===TOUR.length-1?'Terminar e explorar':'Próximo ›';
-  $('#tDots').innerHTML=TOUR.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');$('#tour').classList.add('on');
+  $('#tCh').innerHTML=TOUR.map((x,k)=>`<button data-k="${k}" aria-current="${k===ti}">${esc(x.s||x.h)}</button>`).join('');$('#tP').textContent=t.p;const cb=$('#tCh').querySelector('[aria-current=true]');if(cb)cb.scrollIntoView({inline:'center',block:'nearest'});
+  $('#tour').classList.add('on');
 }
-function endTour(){$('#tour').classList.remove('on');document.body.classList.remove('pres')}
-$('#tPrev').onclick=()=>tour(ti-1);$('#tNext').onclick=()=>ti===TOUR.length-1?endTour():tour(ti+1);$('#tExit').onclick=endTour;
+function endTour(){$('#tour').classList.remove('on');document.body.classList.remove('pres');play(false)}
+let PT=null;function play(on){clearInterval(PT);PT=null;$('#tPlay').setAttribute('aria-pressed',!!on);$('#tPlay').textContent=on?'❚❚':'▶';if(on)PT=setInterval(()=>{if(ti>=TOUR.length-1){play(false);return}tour(ti+1)},7000)}
+$('#tCh').onclick=e=>{const b=e.target.closest('[data-k]');if(b){play(false);tour(+b.dataset.k)}};$('#tExit').onclick=endTour;$('#tPlay').onclick=()=>play(!PT);
 $('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();ctl.autoRotate=false;tour(0)};
-document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')$('#tNext').click();if(e.key==='ArrowLeft')$('#tPrev').click();if(e.key==='Escape')endTour()});
+document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')tour(ti+1);if(e.key==='ArrowLeft')tour(ti-1);if(e.key==='Escape')endTour()});
 
 {const site=/bimcursos/.test(location.hostname)?'bimcursos':'obim';const url=site==='bimcursos'?'https://bimcursos.com/modelos/essenza/':'https://obim.com.br/modelos/essenza/';
 $('#qri').src='qr_'+site+'.png';$('#qru').textContent=url;
