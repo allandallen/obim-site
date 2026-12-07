@@ -114,7 +114,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .tools button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;height:40px;cursor:pointer;font-size:13.5px;font-weight:600;box-shadow:0 1px 3px #0001}
 .tools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tools button:focus-visible,.it:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#load{position:fixed;inset:0;display:grid;place-items:center;z-index:30;overflow:auto;background:radial-gradient(120% 90% at 70% 10%,#1A86A5 0,#0E3A8C 55%,#081f4d 100%);color:#fff;text-align:center;padding:24px}
+#load{position:fixed;inset:0;display:grid;place-items:center;z-index:30;overflow:auto;background:radial-gradient(120% 90% at 70% 10%,rgba(26,134,165,.5) 0,rgba(14,58,140,.72) 55%,rgba(8,31,77,.9) 100%);color:#fff;text-align:center;padding:24px}
 #load>div{width:min(620px,92%)}
 #load .k{font-size:14px;opacity:.85;letter-spacing:.04em}
 #load h2{font-size:clamp(38px,7vw,76px);line-height:1;margin:10px 0 8px;font-weight:800;letter-spacing:.01em}
@@ -145,8 +145,23 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <button id="bMeas" aria-pressed="false">Medir</button>
     <button id="bClr">Limpar</button>
     <button id="bAll" aria-pressed="false">Mostrar tudo</button>
+    <button id="bMap" aria-pressed="false">Localização</button>
   </div>
   <div id="tip"></div>
+  <style>
+  #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
+  #map .lf{position:absolute;inset:0}
+  #map .card{position:absolute;left:12px;top:12px;z-index:500;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-width:min(360px,calc(100% - 24px));box-shadow:0 10px 30px #0004;font-size:13.5px}
+  #map .card h3{margin:0 0 4px;font-size:18px}#map .card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;font-variant-numeric:tabular-nums}#map .card dt{color:var(--mut)}#map .card dd{margin:0}
+  #map .card a{color:var(--acc);font-weight:700}
+  #map .x{position:absolute;right:12px;top:12px;z-index:500;height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
+  .lot-tip{background:#fff;border:0;color:#1d3b12;font-weight:800;padding:1px 5px;box-shadow:none}
+  @media(max-width:760px){#map .card{left:8px;right:8px;top:58px;max-width:none;padding:10px 12px;font-size:12.5px}#map .card dl{grid-template-columns:auto 1fr auto 1fr}#map .x{right:8px;top:8px}}
+  </style>
+  <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">Voltar ao 3D</button>
+    <div class="card"><h3>Condomínio Essenza</h3><div>Santarém/PA · modelo georreferenciado</div>
+    <dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM 21S</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
+    <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a><div class="note" id="gNote" style="margin-top:6px"></div></div></div>
   <div id="load"><div>
     <div class="k">Office BIM · Projetos e Consultorias</div>
     <h2><span>CONDOMÍNIO</span>ESSENZA</h2>
@@ -201,6 +216,8 @@ header{padding:8px 12px}header .mark{width:34px;height:34px}header h1{font-size:
 .disc{grid-template-columns:auto 18px minmax(0,1fr)}.disc small{grid-column:3;margin-top:-6px}
 }
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -253,30 +270,29 @@ async function init(){
   const tp=toYup(await getBin(META.terrain.bin,META.terrain.q,"terreno",n/(n+1)*100,100));
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();loop();$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();tour(0)};$('#cFree').onclick=()=>$('#load').remove();
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
 }
 function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
-let ML=[];
+let LBLG=null;const LBLM={};
+function txtTex(t,fg,bg,bd){const c=document.createElement('canvas'),x=c.getContext('2d'),f='800 88px Overpass, Arial, sans-serif';x.font=f;const w=Math.ceil(x.measureText(t).width)+70;c.width=w;c.height=128;
+  x.font=f;x.fillStyle=bg;x.strokeStyle=bd;x.lineWidth=8;const r=40;x.beginPath();x.moveTo(r,4);x.arcTo(w-4,4,w-4,124,r);x.arcTo(w-4,124,4,124,r);x.arcTo(4,124,4,4,r);x.arcTo(4,4,w-4,4,r);x.closePath();x.fill();if(bd)x.stroke();
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,70);const tx=new THREE.CanvasTexture(c);tx.anisotropy=8;return {tx,ar:w/128}}
+function flat(t,p,ang,h,fg,bg,bd){const {tx,ar}=txtTex(t,fg,bg,bd);const m=new THREE.Mesh(new THREE.PlaneGeometry(h*ar,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:CLIPS,polygonOffset:true,polygonOffsetFactor:-4}));
+  m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,ang,0);m.position.copy(p);m.renderOrder=3;LBLG.add(m);return m}
+function axisOf(a){let x=0,z=0,n=a.length/3;for(let i=0;i<a.length;i+=3){x+=a[i];z+=a[i+2]}x/=n;z/=n;let sxx=0,szz=0,sxz=0,y=-1e9;for(let i=0;i<a.length;i+=3){const dx=a[i]-x,dz=a[i+2]-z;sxx+=dx*dx;szz+=dz*dz;sxz+=dx*dz;if(a[i+1]>y)y=a[i+1]}
+  let ang=0.5*Math.atan2(2*sxz,sxx-szz);return {c:new THREE.Vector3(x,y,z),ang}}
+function upright(ang){/* texto sempre legível olhando do sul */ang=-ang;while(ang>Math.PI/2)ang-=Math.PI;while(ang<-Math.PI/2)ang+=Math.PI;return ang}
 function buildMapLabels(){
-  const mk=(t,c,p,d,ei)=>{const el=document.createElement('div');el.className='ml '+c;el.textContent=t;view.appendChild(el);ML.push({el,p,d,ei,w:0,h:0})};
-  const cen=(e)=>{const a=slice(e);let x=0,z=0,y=-1e9,n=a.length/3;for(let i=0;i<a.length;i+=3){x+=a[i];z+=a[i+2];if(a[i+1]>y)y=a[i+1]}return new THREE.Vector3(x/n,y+0.3,z/n)};
-  for(const e of EL.filter(e=>e.d==='URB')){const n=(e.p.Essenza_Dados||{}).Lote||e.n.replace(/\D+/g,'');mk(n,'lt',cen(e),'URB',e.i)}
-  const ruas={};for(const e of EL.filter(e=>e.d==='TER'&&e.t==='Pavimento')){const r=(e.p.Essenza_Dados||{}).Rua;if(r&&!/Rotat/.test(r))(ruas[r]=ruas[r]||[]).push(cen(e))}
-  for(const [r,ps] of Object.entries(ruas)){const m=ps.reduce((a,p)=>a.add(p),new THREE.Vector3()).multiplyScalar(1/ps.length);let best=ps[0],bd=1e18;for(const p of ps){const d=p.distanceToSquared(m);if(d<bd){bd=d;best=p}}mk(r,'st',best.clone().add(new THREE.Vector3(0,0.6,0)),'TER')}
-  ML.sort((a,b)=>(b.el.className.includes('st'))-(a.el.className.includes('st')));
+  LBLG=new THREE.Group();root.add(LBLG);
+  for(const e of EL.filter(e=>e.d==='URB')){const n=String((e.p.Essenza_Dados||{}).Lote||e.n.replace(/\D+/g,''));const {c,ang}=axisOf(slice(e));
+    c.y+=0.06;LBLM[e.i]=flat(n,c,upright(ang+Math.PI/2),2.2,'#1d3b12','rgba(255,255,255,0.92)','#4f8f35')}
+  const ruas={};for(const e of EL.filter(e=>e.d==='TER'&&e.t==='Pavimento')){const r=(e.p.Essenza_Dados||{}).Rua;if(r&&!/Rotat/.test(r))(ruas[r]=ruas[r]||[]).push(e)}
+  for(const [r,els] of Object.entries(ruas)){const cs=els.map(e=>axisOf(slice(e)));const all=new Float32Array(cs.flatMap(o=>[o.c.x,o.c.y,o.c.z]));const g=axisOf(all);
+    let b=cs[0],bd=1e18;for(const o of cs){const d=(o.c.x-g.c.x)**2+(o.c.z-g.c.z)**2;if(d<bd){bd=d;b=o}}
+    const p=b.c.clone();p.y+=0.08;flat(r,p,upright(els.length>2?g.ang:b.ang),2.4,'#ffffff','rgba(19,36,46,0.88)','')}
 }
-function placeMapLabels(){
-  const on=$('#nums')&&$('#nums').checked,w=view.clientWidth,h=view.clientHeight,boxes=[];
-  for(const l of ML){
-    if(!on||!meshes[l.d]||!meshes[l.d].visible||HID.has(l.ei)||CLIPS.some(c=>c.distanceToPoint(root.localToWorld(l.p.clone()))<0)){l.el.style.display='none';continue}
-    const v=root.localToWorld(l.p.clone()).project(cam);
-    if(v.z>1||v.x<-1.05||v.x>1.05||v.y<-1.05||v.y>1.05){l.el.style.display='none';continue}
-    if(!l.w){l.el.style.display='';l.w=l.el.offsetWidth||24;l.h=l.el.offsetHeight||16}
-    const x=(v.x+1)/2*w-l.w/2,y=(1-v.y)/2*h-l.h/2,b=[x-2,y-2,x+l.w+2,y+l.h+2];
-    if(boxes.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])){l.el.style.display='none';continue}
-    boxes.push(b);l.el.style.display='';l.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-  }
-}
+function placeMapLabels(){if(!LBLG)return;const on=$('#nums').checked;LBLG.visible=on;if(!on)return;
+  for(const k in LBLM){LBLM[k].visible=meshes.URB.visible&&!HID.has(+k)}}
 
 
 function buildUI(){
@@ -397,6 +413,7 @@ function buildProj(){
 }
 
 const TOUR=[
+ {h:'Onde fica: Santarém/PA',p:'O modelo é georreferenciado em SIRGAS 2000 / UTM 21S: cada lote, rua e rede está na posição real do terreno. Este é o condomínio sobre a imagem de satélite.',map:true,on:['TER','URB','DRE','RDE','RDA','ELE'],x:false,v:'iso'},
  {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:['TER','URB','DRE','RDE','RDA','ELE'],x:false,v:'iso'},
  {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os 119 lotes numerados.',on:['TER','URB'],x:false,v:'top'},
  {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
@@ -404,9 +421,27 @@ const TOUR=[
  {h:'Abastecimento de água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
  {h:'Rede de energia elétrica',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
  {h:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:['TER','URB','DRE','RDE','RDA','ELE'],x:true,v:'iso',tab:'p-cl'}];
+
+let MAP=null,GEO=null;
+async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute('aria-pressed','true');
+  if(!GEO)GEO=await (await fetch('geo.json')).json();
+  const [la,lo]=GEO.c;$('#gLat').textContent=fmt(Math.abs(la),6)+'° S';$('#gLon').textContent=fmt(Math.abs(lo),6)+'° O';
+  $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+  if(MAP||!window.L){if(!window.L)$('#gNote').textContent='O mapa não carregou nesta conexão; use o link acima.';else MAP.invalidateSize();return}
+  MAP=L.map('lf',{zoomControl:true,attributionControl:true}).setView([la,lo],13);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagem © Esri'}).addTo(MAP);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(MAP);
+  L.polygon(GEO.hull,{color:'#d6127e',weight:3,fill:false}).addTo(MAP);
+  const lots=L.layerGroup().addTo(MAP);
+  for(const p of GEO.lots){L.polygon(p.ll,{color:'#ffffff',weight:1,fillColor:'#6fb253',fillOpacity:.55}).bindTooltip('Lote '+p.n,{className:'lot-tip'}).addTo(lots)}
+  L.marker([la,lo]).addTo(MAP).bindPopup('<b>Condomínio Essenza</b><br>Santarém/PA');
+  setTimeout(()=>MAP.flyToBounds(L.polygon(GEO.hull).getBounds(),{padding:[40,40],duration:2.2}),700);
+}
+function closeMap(){$('#map').classList.remove('on');$('#bMap').setAttribute('aria-pressed','false')}
+$('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
 let ti=0;
 function tour(i){ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];
-  clearSel();clearMeas();
+  clearSel();clearMeas();if(t.map)openMap();else closeMap();
   document.querySelectorAll('#discs input').forEach(c=>{c.checked=t.on.includes(c.dataset.d);meshes[c.dataset.d].visible=c.checked});
   const xr=$('#xray');if(xr.checked!==t.x){xr.checked=t.x;xr.dispatchEvent(new Event('change'))}
   if(t.f)frame(boxOf(meshes[t.f]),new THREE.Vector3(-0.45,0.8,0.6).normalize());else fit(t.v);
@@ -417,7 +452,7 @@ function tour(i){ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];
 }
 function endTour(){$('#tour').classList.remove('on')}
 $('#tPrev').onclick=()=>tour(ti-1);$('#tNext').onclick=()=>ti===TOUR.length-1?endTour():tour(ti+1);$('#tExit').onclick=endTour;
-$('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();tour(0)};
+$('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();ctl.autoRotate=false;tour(0)};
 document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')$('#tNext').click();if(e.key==='ArrowLeft')$('#tPrev').click();if(e.key==='Escape')endTour()});
 
 {const site=/bimcursos/.test(location.hostname)?'bimcursos':'obim';const url=site==='bimcursos'?'https://bimcursos.com/modelos/essenza/':'https://obim.com.br/modelos/essenza/';
