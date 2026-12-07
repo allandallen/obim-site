@@ -190,12 +190,15 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   #map .card a{color:var(--acc);font-weight:700}
   #map .x{position:absolute;right:12px;top:12px;z-index:500;height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
   .lot-tip{background:#fff;border:0;color:#1d3b12;font-weight:800;padding:1px 5px;box-shadow:none}
-  @media(max-width:760px){#map .card{left:8px;right:8px;top:58px;max-width:none;padding:10px 12px;font-size:12.5px}#map .card dl{grid-template-columns:auto 1fr auto 1fr}#map .x{right:8px;top:8px}}
+  #map .gl{font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}#map details summary{cursor:pointer;color:var(--mut);margin-top:4px}
+  #map .leaflet-container{background:#e9ede4}
+  @media(max-width:760px){#map .card{left:8px;right:auto;top:8px;max-width:calc(100% - 150px);padding:8px 10px;font-size:12px}#map .card h3{font-size:15px}#map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom{display:none}}
   </style>
   <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">Voltar ao 3D</button>
     <div class="card"><h3>Condomínio Essenza</h3><div>Santarém/PA · modelo georreferenciado</div>
-    <dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM 21S</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
-    <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a><div class="note" id="gNote" style="margin-top:6px"></div></div></div>
+    <div class="gl" id="gLL"></div>
+    <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
+    <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a></details><div class="note" id="gNote" style="margin-top:4px"></div></div></div>
   <div id="load"><div>
     <div class="k">Office BIM · Projetos e Consultorias</div>
     <h2><span>CONDOMÍNIO</span>ESSENZA</h2>
@@ -467,7 +470,7 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Onde fica: Santarém/PA',p:'O modelo é georreferenciado em SIRGAS 2000 / UTM 21S: cada lote, rua e rede está na posição real do terreno. Este é o condomínio sobre a imagem de satélite.',map:true,on:'ALL',x:false,v:'iso'},
+ {h:'Onde fica: Santarém/PA',p:'O modelo é georreferenciado em SIRGAS 2000 / UTM 21S: cada lote, rua e rede está na posição real do terreno. A planta do projeto aparece sobre o mapa, no lugar exato.',map:true,on:'ALL',x:false,v:'iso'},
  {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
  {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
  {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
@@ -481,17 +484,20 @@ const TOUR=[
 let MAP=null,GEO=null;
 async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute('aria-pressed','true');
   if(!GEO)GEO=await (await fetch('geo.json')).json();
-  const [la,lo]=GEO.c;$('#gLat').textContent=fmt(Math.abs(la),6)+'° S';$('#gLon').textContent=fmt(Math.abs(lo),6)+'° O';
+  const [la,lo]=GEO.c;$('#gLat').textContent=fmt(Math.abs(la),6)+'° S';$('#gLon').textContent=fmt(Math.abs(lo),6)+'° O';$('#gLL').textContent=fmt(Math.abs(la),4)+'° S · '+fmt(Math.abs(lo),4)+'° O';
   $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
   if(MAP||!window.L){if(!window.L)$('#gNote').textContent='O mapa não carregou nesta conexão; use o link acima.';else MAP.invalidateSize();return}
-  MAP=L.map('lf',{zoomControl:true,attributionControl:true}).setView([la,lo],13);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagem © Esri'}).addTo(MAP);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(MAP);
-  L.polygon(GEO.hull,{color:'#d6127e',weight:3,fill:false}).addTo(MAP);
+  MAP=L.map('lf',{zoomControl:false,attributionControl:true}).setView([la,lo],15);L.control.zoom({position:'bottomleft'}).addTo(MAP);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'Imagem © Esri'}).addTo(MAP);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19}).addTo(MAP);
+  let bnds=null;
+  if(GEO.overlay){bnds=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,bnds,{opacity:1,interactive:false}).addTo(MAP)}
   const lots=L.layerGroup().addTo(MAP);
-  for(const p of GEO.lots){L.polygon(p.ll,{color:'#ffffff',weight:1,fillColor:'#6fb253',fillOpacity:.55}).bindTooltip('Lote '+p.n,{className:'lot-tip'}).addTo(lots)}
+  for(const p of GEO.lots){L.polygon(p.ll,{color:'#ffffff',weight:0,fillOpacity:0,opacity:0}).bindTooltip('Lote '+p.n,{className:'lot-tip',sticky:true}).addTo(lots)}
+  if(!bnds)bnds=L.polygon(GEO.hull).getBounds();
   L.marker([la,lo]).addTo(MAP).bindPopup('<b>Condomínio Essenza</b><br>Santarém/PA');
-  setTimeout(()=>MAP.flyToBounds(L.polygon(GEO.hull).getBounds(),{padding:[40,40],duration:2.2}),700);
+  MAP.fitBounds(bnds,{padding:[20,20]});setTimeout(()=>MAP.invalidateSize(),300);
+  if(/claude|claudeusercontent/.test(location.hostname))$('#gNote').textContent='A imagem de satélite aparece no site oficial; aqui mostra a planta do projeto.';
 }
 function closeMap(){$('#map').classList.remove('on');$('#bMap').setAttribute('aria-pressed','false')}
 $('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
