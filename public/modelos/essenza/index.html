@@ -203,19 +203,24 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   #map .card a{color:var(--acc);font-weight:700}
   #map .x{position:absolute;right:12px;top:12px;z-index:500;height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
   .lot-tip{background:#fff;border:0;color:#1d3b12;font-weight:800;padding:1px 5px;box-shadow:none}
+  #map .x .sm,#map .gb .more{display:none}
   #map .addr{line-height:1.35}#map .gb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#map .gb a,#map .gb button{height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}#map .gb .p{background:var(--acc);color:#fff;border-color:var(--acc)}
   #map .gl{font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}#map details summary{cursor:pointer;color:var(--mut);margin-top:4px}
   #map .leaflet-container{background:#e9ede4}
-  @media(max-width:760px){#map .card{top:auto;left:8px;right:8px;bottom:8px;max-width:none;padding:10px 12px;font-size:12.5px;border-radius:16px}
-  #map .card h3{font-size:15px;margin:0}#map .addr{font-size:12px;color:var(--mut)}#map .addr b{color:var(--ink)}
-  #map .gl,#map details,#map #gDist:empty{display:none}#map .gb{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -12px 0;padding:0 12px}#map .gb>*{flex:none;height:34px;font-size:12.5px}
-  #map .x{right:8px;top:8px;height:38px;padding:0 12px}#map .leaflet-control-zoom,#map .leaflet-control-attribution{display:none}
+  @media(max-width:760px){#map .x .lg{display:none}#map .x .sm{display:inline}#map .x{right:8px;top:8px;height:36px;padding:0 12px;font-size:13px}
+  #map .card{top:auto;left:8px;right:8px;bottom:8px;max-width:none;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+  #map .card>*:not(.gb){display:none}#map .gb{margin:0;flex-wrap:nowrap}#map .gb>*{flex:1;height:36px;justify-content:center;font-size:13px}
+  #map .gb #gMe,#map .gb #gEarth,#map .gb #gKml,#map .gb #gCopy{display:none}#map .gb .more{display:inline-flex}
+  #map .card.open{border-radius:16px;padding:10px 12px}#map .card.open>h3,#map .card.open>.addr{display:block}#map .card.open>#gDist:not(:empty){display:block}
+  #map .card.open .gb{flex-wrap:wrap;margin-top:8px}#map .card.open .gb>*{display:inline-flex!important;flex:0 0 auto;padding:0 12px}
+  #map .card h3{font-size:15px;margin:0}#map .addr{font-size:12px;color:var(--mut)}
+  #map .leaflet-control-zoom,#map .leaflet-control-attribution{display:none}
   body.mapon #tour p{display:none}body.mapon #tour{padding:6px}}
   </style>
-  <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">◧ Ver modelo 3D</button>
+  <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX"><span class="lg">◧ Ver modelo 3D</span><span class="sm">◧ 3D</span></button>
     <div class="card"><h3>Condomínio Essenza</h3><div class="addr">Av. Dom Frederico Costa, 3871<br><b>Bairro Jutaí</b> · Santarém/PA</div>
     <div class="gl" id="gLL"></div>
-    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button></div><div class="note" id="gDist"></div>
+    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button><button id="gMore" class="more">Mais</button></div><div class="note" id="gDist"></div>
     <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
     <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a></details><div class="note" id="gNote" style="margin-top:4px"></div></div></div>
   <div id="load"><div class="cov" id="cov"></div><div class="lc">
@@ -533,7 +538,7 @@ async function openMap(){ $('#map').classList.add('on');document.body.classList.
   for(const p of GEO.lots){L.polygon(p.ll,{color:'#ffffff',weight:0,fillOpacity:0,opacity:0}).bindTooltip('Lote '+p.n,{className:'lot-tip',sticky:true}).addTo(lots)}
   if(!bnds)bnds=L.polygon(GEO.hull).getBounds();
   L.marker([la,lo]).addTo(MAP).bindPopup(`<b>Condomínio Essenza</b><br>Av. Dom Frederico Costa, 3871<br>Bairro Jutaí · Santarém/PA<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">Como chegar →</a>`);
-  MAP.fitBounds(bnds,{padding:[20,20]});setTimeout(()=>MAP.invalidateSize(),300);
+  MAP.fitBounds(bnds,innerWidth<=760?{paddingTopLeft:[12,56],paddingBottomRight:[12,64]}:{padding:[20,20]});setTimeout(()=>MAP.invalidateSize(),300);
   if(/claude|claudeusercontent/.test(location.hostname))$('#gNote').textContent='A imagem de satélite aparece no site oficial; aqui mostra a planta do projeto.';
 }
 
@@ -544,6 +549,7 @@ $('#gMe').onclick=()=>{if(!navigator.geolocation){$('#gDist').textContent='Seu n
     $('#gDist').textContent=`Você está a ${km<1?Math.round(km*1000)+' m':fmt(km,1)+' km'} do condomínio (em linha reta).`;
     if(window.L&&MAP){if(MEM)MEM.forEach(x=>MAP.removeLayer(x));MEM=[L.circleMarker(a,{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(MAP).bindTooltip('Você está aqui'),L.polyline([a,[la,lo]],{color:'#d6127e',weight:3,dashArray:'6 6'}).addTo(MAP)];MAP.fitBounds(L.latLngBounds([a,[la,lo]]).pad(0.2))}
   },()=>{$('#gDist').textContent='Não foi possível obter sua localização (permissão negada).'},{enableHighAccuracy:true,timeout:12000})};
+$('#gMore').onclick=()=>{const c=$('#map .card');c.classList.toggle('open');$('#gMore').textContent=c.classList.contains('open')?'Menos':'Mais'};
 function closeMap(){$('#map').classList.remove('on');document.body.classList.remove('mapon');$('#bMap').setAttribute('aria-pressed','false')}
 $('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
 
