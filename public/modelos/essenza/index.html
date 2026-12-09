@@ -285,7 +285,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const CLASSES={Tank:'Unidade / tanque',Site:'Área',Fence:'Cercamento',Footing:'Fundação',Building:'Edificação',Well:'Poço',Pipe:'Tubulação',Pipesegment:'Tubulação',Distributionchamberelement:'Poço de visita / caixa',Cablesegment:'Cabo / vão de rede',Member:'Poste',Transformer:'Transformador',Slab:'Laje / pavimento',Buildingelementproxy:'Elemento',Pipefitting:'Conexão'};
-const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828',ETE:'#2e9aa8',RES:'#7aa7d9'};
+const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828',ETE:'#2e9aa8',RES:'#7aa7d9',ARQ:'#e0a84a'};
 let META,EL,byG={},meshes={},terr,sel=null,hl=null,meas=false,mpts=[],mobj=[],labels=[];
 const view=$('#view'),canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
