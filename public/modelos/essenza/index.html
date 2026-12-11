@@ -470,7 +470,7 @@ function addMeas(p){if(mpts.length===2)clearMeas();mpts.push(p.clone());dot(p);
 function buildClash(){
   const st={Active:'Ativo',Resolved:'Resolvido',New:'Novo',Approved:'Aprovado',Reviewed:'Revisado'};
   const act=META.clash.reduce((s,t)=>s+t.sum.active+t.sum.new,0);
-  let h=`<p style="margin:0 0 10px">${act?`<b>${act} ${act>1?'pontos':'ponto'} em análise</b>, `:''}${META.clash.reduce((s,t)=>s+t.sum.resolved,0)} interferências resolvidas na compatibilização. Relatório do Navisworks de 07/12/2026 e verificação do Revit na plataforma em 09/12/2026.</p>`;
+  let h=`<p style="margin:0 0 10px">${act?`<b>${act} ${act>1?'pontos':'ponto'} em análise</b>, `:''}${META.clash.reduce((s,t)=>s+t.sum.resolved,0)} interferências resolvidas na compatibilização. Relatório do Navisworks de 07/12/2026.</p>`;
   META.clash.forEach((t,ti)=>{h+=`<div class="test"><h3>${esc(t.n)}</h3>${t.obs?`<p style="margin:2px 0 6px;font-size:12px;color:var(--mut)">${esc(t.obs)}</p>`:''}<div class="chips"><span class="chip">${t.type==='hard'?'Choque físico':'Folga mínima '+fmt(t.tol,2)+' m'}</span>${t.sum.total?`<span class="chip ok">${t.sum.resolved} resolvidos</span>`:'<span class="chip ok">sem interferências</span>'}${t.sum.active+t.sum.new?`<span class="chip at">${t.sum.active+t.sum.new} ativo</span>`:''}</div>`;
     const c=t.c.filter(x=>x.s!=='Resolved').concat(t.c.filter(x=>x.s==='Resolved'));
     if(c.length)h+='<details style="margin-top:6px"'+(c.some(x=>x.s!=='Resolved')?' open':'')+'><summary style="cursor:pointer;font-size:13px">Ver pontos</summary>'+c.map((x,ci)=>`<button class="it" data-c="${ti}-${t.c.indexOf(x)}"><b>${esc(x.n)} · ${esc(st[x.s]||x.s)} · ${fmt(x.d,3)} m</b><span>${x.o.map(o=>esc(o.n)).join(' × ')}</span></button>`).join('')+'</details>';
@@ -510,7 +510,6 @@ const TOUR=[
  {h:'Abastecimento de água',s:'Água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
  {h:'Produção e reservação de água',s:'Reservatório',p:'Poço tubular, casa de química, cisterna, casa de bombas e o reservatório elevado metálico sobre bloco e estacas, no ponto mais alto do condomínio.',on:['TER','URB','RDA','RES'],x:false,f:'RES',need:'RES'},
  {h:'Rede de energia elétrica',s:'Energia',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
- {h:'Arquitetura e lazer (Revit)',s:'Arquitetura',p:'Guarita, academia, churrasqueira, piscina e quadra do projeto executivo em Revit, encaixados na coordenada arbitrada da infraestrutura. Os pontos em que a edificação avança sobre a pista estão na aba Conflitos.',on:['TER','URB','ARQ'],x:false,f:'ARQ',need:'ARQ'},
  {h:'Compatibilização',s:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
 
 
