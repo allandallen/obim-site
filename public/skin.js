@@ -200,7 +200,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
       u.searchParams.set('text', t); a.href = u.toString(); } catch {} }, true);
 })();
 
-// Página inicial organizada: 1) modelo BIM 3D interativo  2) BIM + IA  3) obras executadas (tour)  4) números  5) projetos  6) serviços
+// Página inicial organizada: 1) 3D de abertura  2) modelo interativo do Essenza (com o que o cliente ganha)  3) apresentação  4) obras executadas  5) projetos  6) serviços  7) BIM + IA e números
 // 7) ecossistema (BIM CURSOS ao vivo, app Uhull, franquia)  8) equipe  9) convite. Sem números repetidos.
 (() => { if (window.__obOrdem) return; window.__obOrdem = 1;
   const css = document.createElement('style');
@@ -229,6 +229,11 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
   .ob-ess .pulse{animation:obEssP 2.2s ease-in-out infinite}@keyframes obEssP{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.6)}50%{box-shadow:0 0 0 12px rgba(255,106,0,0)}}
   .ob-ess .im img{transition:transform 6s ease}.ob-ess .bx:hover .im img{transform:scale(1.08) rotate(-1deg)}
   @media (prefers-reduced-motion:reduce){.ob-ess .pulse{animation:none}}
+  .ob-ess{margin-top:10px!important}.ob-ess-t{margin:26px 0 12px;font-size:clamp(1.2rem,2.4vw,1.6rem)}
+  .ob-ess-ed{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.ob-ess-ed div{border-radius:18px;padding:18px;background:linear-gradient(160deg,#111a33,#0b1220);border:1px solid rgba(255,255,255,.1)}
+  .ob-ess-ed span{font-size:1.7rem}.ob-ess-ed b{display:block;margin:8px 0 6px;font-size:1rem}.ob-ess-ed p{margin:0;color:#cbd5e1;font-size:.9rem;line-height:1.5}
+  .ob-ess-how{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:rgba(255,106,0,.1);border:1px solid rgba(255,106,0,.35);color:#e2e8f0;font-size:.92rem}.ob-ess-how a{color:#ffb36b;font-weight:700}
+  @media(max-width:900px){.ob-ess-ed{grid-template-columns:1fr 1fr}}@media(max-width:520px){.ob-ess-ed{grid-template-columns:1fr}}
   .ob-ess .qr{display:flex;align-items:center;gap:10px;font-size:.78rem;color:#94a3b8;max-width:220px}.ob-ess .qr img{width:76px;height:76px;border-radius:8px;background:#fff;padding:4px}
   @media(max-width:900px){.ob-ess .bx{grid-template-columns:1fr}.ob-ess .im{min-height:240px}.ob-ess .nm{grid-template-columns:repeat(2,1fr)}.ob-ess .qr{display:none}}`;
   document.head.append(css);
@@ -273,9 +278,18 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
       <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Navisworks</b></div>
       <div class="nm"><div><b>119</b><span>lotes</span></div><div><b>6</b><span>disciplinas</span></div><div><b>1.266</b><span>elementos BIM</span></div><div><b>0</b><span>choques físicos</span></div></div>
       <div class="loc"><b>📍 Santarém/PA</b><span>2,4548° S · 54,6935° O · SIRGAS 2000 / UTM 21S</span><a href="/modelos/essenza/#local">Ver no mapa →</a></div>
-      <div class="ac"><a class="go pulse" href="/modelos/essenza/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/essenza/#entregaveis">Ver pranchas e memoriais</a><a class="go2" href="/condominios/">Projetos de condomínios</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>`;
+      <div class="ac"><a class="go pulse" href="/modelos/essenza/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/essenza/#entregaveis">Ver pranchas e memoriais</a><a class="go2" href="/condominios/">Projetos de condomínios</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>
+      <h3 class="ob-ess-t">Por que um modelo BIM interativo faz diferença na sua obra</h3>
+      <div class="ob-ess-ed">
+        <div><span>👀</span><b>Veja a obra antes de construir</b><p>Passeie pelo empreendimento rua por rua e lote por lote, no computador ou no celular, antes de gastar com a obra.</p></div>
+        <div><span>👆</span><b>Toque e descubra</b><p>Cada tubo, poço de visita, poste e lote mostra as informações do projeto: dimensões, cotas, materiais e quantidades.</p></div>
+        <div><span>🧩</span><b>Conflito resolvido no projeto, não na obra</b><p>As redes são cruzadas no modelo federado e os choques são resolvidos antes. No Essenza: zero choques físicos.</p></div>
+        <div><span>💰</span><b>Orçamento que confere com a obra</b><p>Os quantitativos saem direto do modelo, o que reduz erro de orçamento, aditivo e desperdício de material.</p></div>
+      </div>
+      <p class="ob-ess-how"><b>Como usar:</b> 1) toque em <a href="/modelos/essenza/">Abrir o modelo 3D</a> · 2) gire e aproxime com o dedo ou o mouse · 3) toque em qualquer elemento para ver as informações · 4) ligue e desligue as disciplinas.</p>`;
     // ordem final
-    const ordem = [s3d, hero, works, sobre, stat, portf, ess, proj, serv, parc, eco, team].filter(Boolean);
+    // o modelo interativo do Essenza vem logo depois do 3D de abertura (antes ficava no meio/fim da página)
+    const ordem = [s3d, ess, hero, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
     pai.append(ess, proj, eco); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
