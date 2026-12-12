@@ -287,9 +287,18 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
         <div><span>💰</span><b>Orçamento que confere com a obra</b><p>Os quantitativos saem direto do modelo, o que reduz erro de orçamento, aditivo e desperdício de material.</p></div>
       </div>
       <p class="ob-ess-how"><b>Como usar:</b> 1) toque em <a href="/modelos/essenza/">Abrir o modelo 3D</a> · 2) gire e aproxime com o dedo ou o mouse · 3) toque em qualquer elemento para ver as informações · 4) ligue e desligue as disciplinas.</p>`;
+    // vitrine 2: Condomínio Rios Village Marina (Villagran) (/modelos/villagran/)
+    const vg = document.createElement('section'); vg.className = 'ob-ess'; vg.id = 'villagran';
+    vg.innerHTML = `<div class="bx"><a class="im" href="/modelos/villagran/"><img src="/modelos/villagran/preview.webp" alt="Modelo BIM do Condomínio Rios Village Marina" loading="lazy"><span>▶ Abrir em 3D</span></a>
+      <div class="tx"><h2>Condomínio Rios Village Marina: compatibilização em andamento</h2>
+      <p>Viário, lotes, drenagem, esgoto com ETE, água e energia federados no mesmo modelo. A aba Conflitos mostra cada interferência entre as redes, o que já foi resolvido e o que está em ajuste, e leva direto ao ponto no 3D.</p>
+      <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Compatibilização</b></div>
+      <div class="nm"><div><b>205</b><span>lotes</span></div><div><b>6</b><span>disciplinas</span></div><div><b>1.684</b><span>elementos BIM</span></div><div><b>151</b><span>cruzamentos verificados</span></div></div>
+      <div class="loc"><b>📍 Ananindeua/PA</b><span>1,3152° S · 48,3968° O · SIRGAS 2000 / UTM 22S</span><a href="/modelos/villagran/#local">Ver no mapa →</a></div>
+      <div class="ac"><a class="go pulse" href="/modelos/villagran/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/villagran/#entregaveis">Ver pranchas e memoriais</a><span class="qr"><img src="/modelos/villagran/qr_obim.png" alt="QR Code do modelo Villagran">Aponte a câmera do celular para abrir</span></div></div></div>`;
     // ordem final
     // o modelo interativo do Essenza vem logo depois do 3D de abertura (antes ficava no meio/fim da página)
-    const ordem = [s3d, ess, hero, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
+    const ordem = [s3d, ess, vg, hero, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
     pai.append(ess, proj, eco); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
