@@ -194,7 +194,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   </style>
   <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">Voltar ao 3D</button>
     <div class="card"><h3>Condomínio Rios Village Marina</h3><div>Ananindeua/PA · modelo georreferenciado</div>
-    <dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM 21S</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
+    <dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM 22S</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
     <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a><div class="note" id="gNote" style="margin-top:6px"></div></div></div>
   <div id="load"><div>
     <div class="k">Office BIM · Projetos e Consultorias</div>
@@ -237,6 +237,18 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 </div>
 </div>
 
+<style>
+/* celular: propriedades em painel baixo, sem cobrir o modelo; arrasta/toca a alça para expandir */
+#props .grab{display:none}
+@media(max-width:760px){
+#props{max-height:34vh;max-height:34svh;padding:6px 14px 12px;overscroll-behavior:contain;transition:max-height .2s}
+#props.big{max-height:78svh}
+#props .grab{display:block;width:100%;height:22px;border:0;background:none;cursor:pointer;padding:0;margin:0 0 2px}
+#props .grab::before{content:"";display:block;width:46px;height:5px;border-radius:3px;background:var(--mut);opacity:.6;margin:6px auto}
+#props h2{font-size:15px}#props .cls{font-size:12px;margin-bottom:6px}#props .x{width:40px;height:40px}
+#props .corel{display:none}#props.big .corel{display:block}
+}
+</style>
 <style>
 @media(max-width:760px){
 header{padding:8px 12px}header .mark{width:34px;height:34px}header h1{font-size:22px}
@@ -379,13 +391,20 @@ function select(e,pt){
   const g=geo(slice(e));hl=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xd6127e,transparent:true,opacity:.9,depthTest:false,side:THREE.DoubleSide,clippingPlanes:CLIPS}));hl.renderOrder=5;root.add(hl);
   showProps(e,pt);
 }
-function clearSel(){if(hl){root.remove(hl);hl.geometry.dispose();hl=null}sel=null;$('#props').classList.add('off');$('#pbody').innerHTML='<h2>Nenhum elemento selecionado</h2><p class="cls">Clique em um tubo, PV, poste, lote ou pavimento no modelo, ou use a aba Elementos.</p>'}
+function mobView(){const P=$('#props');for(const c of [pcam,ocam]){if(c.clearViewOffset)c.clearViewOffset()}
+  if(innerWidth<=760&&P&&!P.classList.contains('off')){const r=canvas.getBoundingClientRect(),top=P.getBoundingClientRect().top,cov=Math.max(0,r.bottom-top);
+    if(cov>0){const oy=Math.min(cov,r.height*0.6)/2;for(const c of [pcam,ocam]){if(c.setViewOffset)c.setViewOffset(r.width,r.height,0,oy,r.width,r.height)}}}
+  for(const c of [pcam,ocam])c.updateProjectionMatrix()}
+function clearSel(){if(hl){root.remove(hl);hl.geometry.dispose();hl=null}sel=null;$('#props').classList.add('off');$('#props').classList.remove('big');setTimeout(mobView,0);$('#pbody').innerHTML='<h2>Nenhum elemento selecionado</h2><p class="cls">Clique em um tubo, PV, poste, lote ou pavimento no modelo, ou use a aba Elementos.</p>'}
 function showProps(e,pt){
-  const d=META.disc.find(x=>x.k===e.d);let h=`<button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(e.t||CLASSES[e.c]||e.c)}</div><div class="pa"><button class="copy" id="pHide">Ocultar</button><button class="copy" id="pIso">Isolar</button><button class="copy" id="pFly">Aproximar</button></div><div class="corel"><b>Cor do elemento</b><div class="corel-l">${['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#94a3b8','#ffffff'].map(c=>`<button class="mk" data-ce="${c}" style="background:${c}" aria-label="Pintar de ${c}"></button>`).join('')}<button class="copy" data-ce="">Cor do arquivo</button></div><label><input type="checkbox" id="ceAll"> aplicar em todos do mesmo tipo (${esc(e.t||CLASSES[e.c]||e.c)})</label></div>`;
-  if(pt){h+=`<table><caption>Ponto clicado (SIRGAS 2000 / UTM 21S)</caption><tr><td>E</td><td>${fmt(pt.e,3)} m</td></tr><tr><td>N</td><td>${fmt(pt.n,3)} m</td></tr><tr><td>Cota</td><td>${fmt(pt.z,3)} m</td></tr></table>`}
+  const d=META.disc.find(x=>x.k===e.d);let h=`<button class="grab" id="pgrab" aria-label="Expandir ou recolher as propriedades"></button><button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(e.t||CLASSES[e.c]||e.c)}</div><div class="pa"><button class="copy" id="pHide">Ocultar</button><button class="copy" id="pIso">Isolar</button><button class="copy" id="pFly">Aproximar</button></div><div class="corel"><b>Cor do elemento</b><div class="corel-l">${['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#94a3b8','#ffffff'].map(c=>`<button class="mk" data-ce="${c}" style="background:${c}" aria-label="Pintar de ${c}"></button>`).join('')}<button class="copy" data-ce="">Cor do arquivo</button></div><label><input type="checkbox" id="ceAll"> aplicar em todos do mesmo tipo (${esc(e.t||CLASSES[e.c]||e.c)})</label></div>`;
+  if(pt){h+=`<table><caption>Ponto clicado (SIRGAS 2000 / UTM 22S)</caption><tr><td>E</td><td>${fmt(pt.e,3)} m</td></tr><tr><td>N</td><td>${fmt(pt.n,3)} m</td></tr><tr><td>Cota</td><td>${fmt(pt.z,3)} m</td></tr></table>`}
   for(const [ps,props] of Object.entries(e.p)){h+=`<table><caption>${esc(/_Dados$/.test(ps)?'Dados do projeto':ps)}</caption>`+Object.entries(props).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(typeof v==='number'?v.toLocaleString('pt-BR',{maximumFractionDigits:3}):v)}</td></tr>`).join('')+'</table>'}
   h+=`<table><caption>Identificação IFC</caption><tr><td>Classe IFC</td><td>${/^(ETE|RES)$/.test(e.d)?'Volumetria (memorial + DXF)':'Ifc'+esc(({Distributionchamberelement:'DistributionChamberElement',Buildingelementproxy:'BuildingElementProxy',Cablesegment:'CableSegment',Pipesegment:'PipeSegment'})[e.c]||e.c)}</td></tr><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
   $('#pbody').innerHTML=h;$('#props').classList.remove('off');
+  $('#pgrab').onclick=()=>{$('#props').classList.toggle('big');setTimeout(mobView,220)};
+  {let y0=null;const g=$('#pgrab');g.addEventListener('touchstart',ev=>{y0=ev.touches[0].clientY},{passive:true});g.addEventListener('touchend',ev=>{if(y0==null)return;const dy=ev.changedTouches[0].clientY-y0;if(dy<-25)$('#props').classList.add('big');if(dy>25)$('#props').classList.remove('big');y0=null;setTimeout(mobView,220)},{passive:true})}
+  if(innerWidth<=760){$('#props').classList.remove('big');if(hl){const c=boxOf(hl).getCenter(new THREE.Vector3()),d=c.clone().sub(ctl.target);cam.position.add(d);ctl.target.copy(c);ctl.update()}setTimeout(mobView,60)}
   $('#px').onclick=clearSel;$('#pbody').querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>paint(e,b.dataset.ce,$('#ceAll').checked));$('#pHide').onclick=()=>hideEl(e);$('#pIso').onclick=()=>isolate(e);$('#pFly').onclick=()=>fly(e);$('#cp').onclick=()=>{navigator.clipboard.writeText(e.g).then(()=>$('#cp').textContent='Copiado',()=>$('#cp').textContent='Selecione e copie acima')};
 }
 
