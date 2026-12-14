@@ -271,36 +271,23 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
       </div>`;
     // vitrine: modelo BIM interativo do Condomínio Essenza (/modelos/essenza/)
     const ess = document.createElement('section'); ess.className = 'ob-ess'; ess.id = 'essenza';
-    ess.innerHTML = `<span class="ob-kick">PROJETOS EM BIM · APRESENTAÇÃO INTERATIVA</span>
-      <div class="bx"><a class="im" href="/modelos/essenza/"><img src="/modelos/essenza/fachada_card.webp" alt="Portaria do Condomínio Essenza" loading="lazy" style="object-fit:cover;padding:0"><span>▶ Abrir em 3D</span></a>
-      <div class="tx"><h2>Condomínio Essenza: infraestrutura completa em BIM</h2>
-      <p>Viário, terraplenagem, drenagem, esgoto com ETE, água com reservatório e energia em um só modelo federado e compatibilizado. Gire, aproxime, faça cortes e clique em cada tubo, poço de visita, poste ou lote para ver as informações do projeto.</p>
-      <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Navisworks</b></div>
-      <div class="nm"><div><b>119</b><span>lotes</span></div><div><b>6</b><span>disciplinas</span></div><div><b>1.266</b><span>elementos BIM</span></div><div><b>0</b><span>choques físicos</span></div></div>
-      <div class="loc"><b>📍 Santarém/PA</b><span>2,4548° S · 54,6935° O · SIRGAS 2000 / UTM 21S</span><a href="/modelos/essenza/#local">Ver no mapa →</a></div>
-      <div class="ac"><a class="go pulse" href="/modelos/essenza/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/essenza/#entregaveis">Ver pranchas e memoriais</a><a class="go2" href="/condominios/">Projetos de condomínios</a><span class="qr"><img src="/modelos/essenza/qr_obim.png" alt="QR Code do modelo Essenza">Aponte a câmera do celular para abrir</span></div></div></div>
+    ess.innerHTML = `<span class="ob-kick">MODELOS BIM INTERATIVOS</span>
       <h3 class="ob-ess-t">Por que um modelo BIM interativo faz diferença na sua obra</h3>
       <div class="ob-ess-ed">
         <div><span>👀</span><b>Veja a obra antes de construir</b><p>Passeie pelo empreendimento rua por rua e lote por lote, no computador ou no celular, antes de gastar com a obra.</p></div>
         <div><span>👆</span><b>Toque e descubra</b><p>Cada tubo, poço de visita, poste e lote mostra as informações do projeto: dimensões, cotas, materiais e quantidades.</p></div>
-        <div><span>🧩</span><b>Conflito resolvido no projeto, não na obra</b><p>As redes são cruzadas no modelo federado e os choques são resolvidos antes. No Essenza: zero choques físicos.</p></div>
+        <div><span>🧩</span><b>Conflito resolvido no projeto, não na obra</b><p>As redes são cruzadas no modelo federado e os choques são resolvidos antes. No Villagran e no Essenza: zero interferências pendentes.</p></div>
         <div><span>💰</span><b>Orçamento que confere com a obra</b><p>Os quantitativos saem direto do modelo, o que reduz erro de orçamento, aditivo e desperdício de material.</p></div>
       </div>
-      <p class="ob-ess-how"><b>Como usar:</b> 1) toque em <a href="/modelos/essenza/">Abrir o modelo 3D</a> · 2) gire e aproxime com o dedo ou o mouse · 3) toque em qualquer elemento para ver as informações · 4) ligue e desligue as disciplinas.</p>`;
-    // vitrine 2: Condomínio Rios Village Marina (Villagran) (/modelos/villagran/)
-    const vg = document.createElement('section'); vg.className = 'ob-ess'; vg.id = 'villagran';
-    vg.innerHTML = `<div class="bx"><a class="im" href="/modelos/villagran/"><img src="/modelos/villagran/preview.webp" alt="Modelo BIM do Condomínio Rios Village Marina" loading="lazy"><span>▶ Abrir em 3D</span></a>
-      <div class="tx"><h2>Condomínio Rios Village Marina: infraestrutura compatibilizada em BIM</h2>
-      <p>Viário, lotes, drenagem, esgoto com ETE, água e energia federados no mesmo modelo. A aba Conflitos mostra as 58 interferências encontradas e resolvidas entre as redes, com o ponto exato no 3D. Inclui ETE e reservatório elevado.</p>
-      <div class="ch"><b>Viário</b><b>Lotes</b><b>Drenagem</b><b>Esgoto</b><b>Água</b><b>Energia</b><b>Compatibilização</b></div>
-      <div class="nm"><div><b>207</b><span>lotes</span></div><div><b>8</b><span>disciplinas</span></div><div><b>2.389</b><span>elementos BIM</span></div><div><b>0</b><span>interferências pendentes</span></div></div>
-      <div class="loc"><b>📍 Ananindeua/PA</b><span>1,3152° S · 48,3968° O · SIRGAS 2000 / UTM 22S</span><a href="/modelos/villagran/#local">Ver no mapa →</a></div>
-      <div class="ac"><a class="go pulse" href="/modelos/villagran/">Abrir o modelo 3D →</a><a class="go2" href="/modelos/villagran/#entregaveis">Ver pranchas e memoriais</a><span class="qr"><img src="/modelos/villagran/qr_obim.png" alt="QR Code do modelo Villagran">Aponte a câmera do celular para abrir</span></div></div></div>`;
+      <p class="ob-ess-how"><b>Como usar:</b> 1) abra o <a href="/modelos/villagran/#apresentacao">Villagran</a> ou o <a href="/modelos/essenza/#apresentacao">Essenza</a> · 2) gire e aproxime com o dedo ou o mouse · 3) toque em qualquer elemento para ver as informações · 4) ligue e desligue as disciplinas.</p>`;
+    // vitrine no topo: Villagran e Essenza (script compartilhado com a BIM CURSOS: /modelos/vitrine.js)
+    const vit = document.createElement('section'); vit.id = 'ob-vitrine';
+    if (!document.querySelector('script[data-ob-vit]')) { const sc = document.createElement('script'); sc.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); sc.dataset.obVit = '1'; sc.onload = () => window.obVitrine && window.obVitrine(vit); document.head.append(sc); }
     // ordem final
     // o modelo interativo do Essenza vem logo depois do 3D de abertura (antes ficava no meio/fim da página)
-    const ordem = [s3d, ess, vg, hero, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
+    const ordem = [vit, s3d, hero, ess, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
-    pai.append(ess, proj, eco); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
+    pai.append(vit, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
     pai.dataset.obOrd = '1'; getStats().then(pinta); setInterval(() => getStats().then(pinta), 60000);
     // rodapé: bloco da BIM CURSOS com o símbolo dela e números ao vivo

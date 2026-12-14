@@ -1,0 +1,74 @@
+/* Vitrine dos modelos BIM 3D da Office BIM.
+   O mesmo arquivo é publicado em obim.com.br/modelos/vitrine.js e bimcursos.com/modelos/vitrine.js
+   (fonte única: os dois sites mostram sempre os mesmos modelos). Uso: <section id="ob-vitrine"></section> + este script. */
+(function () {
+  var M = [
+    { slug: 'villagran', novo: true, nome: 'Condomínio Rios Village Marina', curto: 'Villagran', cidade: 'Ananindeua/PA',
+      img: '/modelos/villagran/capa_aerea.webp', img2: '/modelos/villagran/capa_rua.webp',
+      txt: 'Viário com interseções e rotatórias, 207 lotes, drenagem, esgoto com ETE, água com reservatório elevado e rede elétrica, tudo compatibilizado no mesmo modelo.',
+      nums: [['207', 'lotes'], ['8', 'disciplinas'], ['2.365', 'elementos BIM'], ['0', 'interferências']] },
+    { slug: 'essenza', nome: 'Condomínio Essenza', curto: 'Essenza', cidade: 'Santarém/PA',
+      img: '/modelos/essenza/fachada_card.webp', img2: '/modelos/essenza/preview.webp',
+      txt: 'Arquitetura da portaria, viário, terraplenagem, drenagem, esgoto com ETE, água e energia federados e compatibilizados.',
+      nums: [['119', 'lotes'], ['6', 'disciplinas'], ['1.266', 'elementos BIM'], ['0', 'choques físicos']] }
+  ];
+  var css = '\
+#ob-vitrine{--o:#ff6a00;--o2:#ffb36b;position:relative;color:#e2e8f0;background:radial-gradient(1200px 500px at 15% -10%,rgba(255,106,0,.18),transparent 60%),linear-gradient(180deg,#0b1220,#0f1d3d);padding:34px 18px 40px;font-family:Inter,system-ui,sans-serif;overflow:hidden}\
+#ob-vitrine *{box-sizing:border-box}\
+#ob-vitrine .in{max-width:1220px;margin:0 auto}\
+#ob-vitrine .kk{display:inline-flex;align-items:center;gap:8px;font:700 .78rem Inter,sans-serif;letter-spacing:.08em;color:var(--o2);text-transform:uppercase}\
+#ob-vitrine .kk i{width:8px;height:8px;border-radius:9px;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:obvP 1.8s infinite}\
+#ob-vitrine h2{margin:8px 0 6px;font:800 clamp(1.7rem,3.8vw,2.8rem)/1.06 "Space Grotesk",Inter,sans-serif;color:#fff}\
+#ob-vitrine h2 em{font-style:normal;color:var(--o)}\
+#ob-vitrine .sub{margin:0 0 22px;color:#cbd5e1;max-width:760px;line-height:1.55;font-size:1.02rem}\
+#ob-vitrine .gr{display:grid;grid-template-columns:1.12fr 1fr;gap:18px}\
+#ob-vitrine .cd{position:relative;border-radius:22px;overflow:hidden;background:#0b1a33;border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;min-height:520px;box-shadow:0 20px 60px rgba(0,0,0,.35)}\
+#ob-vitrine .im{position:relative;display:block;flex:1;min-height:260px;overflow:hidden;background:#0b1a33}\
+#ob-vitrine .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 7s ease,opacity .8s}\
+#ob-vitrine .im img.b{opacity:0}#ob-vitrine .cd:hover .im img.a{transform:scale(1.07)}#ob-vitrine .cd.alt .im img.b{opacity:1}#ob-vitrine .cd.alt .im img.a{opacity:0}\
+#ob-vitrine .im:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,18,32,0) 45%,rgba(11,18,32,.92))}\
+#ob-vitrine .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;width:78px;height:78px;border-radius:99px;background:var(--o);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(255,106,0,.6);animation:obvP 2.2s infinite;transition:transform .2s}\
+#ob-vitrine .play:before{content:"";margin-left:6px;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent}\
+#ob-vitrine .im:hover .play{transform:translate(-50%,-50%) scale(1.08)}\
+#ob-vitrine .bd{position:absolute;left:16px;top:16px;z-index:2;display:flex;gap:6px;flex-wrap:wrap}\
+#ob-vitrine .bd b{color:#fff;font:800 .74rem Inter,sans-serif;padding:6px 11px;border-radius:99px;background:rgba(11,18,32,.75);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(4px)}\
+#ob-vitrine .bd b.n{background:var(--o);border-color:var(--o)}\
+#ob-vitrine .tt{position:absolute;left:18px;right:18px;bottom:14px;z-index:2}\
+#ob-vitrine .tt h3{margin:0;font:800 clamp(1.25rem,2.4vw,1.75rem)/1.1 "Space Grotesk",Inter,sans-serif;color:#fff}\
+#ob-vitrine .tt p{margin:4px 0 0;color:#cbd5e1;font-size:.9rem}\
+#ob-vitrine .tx{padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px}\
+#ob-vitrine .tx>p{margin:0;color:#cbd5e1;line-height:1.5;font-size:.95rem}\
+#ob-vitrine .nm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}\
+#ob-vitrine .nm div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 4px;text-align:center}\
+#ob-vitrine .nm b{display:block;font:800 1.25rem "Space Grotesk",Inter,sans-serif;color:var(--o2)}#ob-vitrine .nm span{font-size:.68rem;color:#94a3b8}\
+#ob-vitrine .ac{display:flex;gap:8px;flex-wrap:wrap}\
+#ob-vitrine .ac a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:99px;font-weight:800;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.28)}\
+#ob-vitrine .ac a.p{background:var(--o);border-color:var(--o);flex:1 1 220px}#ob-vitrine .ac a:hover{filter:brightness(1.1)}\
+#ob-vitrine .how{margin:18px 0 0;display:flex;gap:10px 22px;flex-wrap:wrap;color:#94a3b8;font-size:.88rem}#ob-vitrine .how b{color:#e2e8f0}\
+@keyframes obvP{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.55)}50%{box-shadow:0 0 0 14px rgba(255,106,0,0)}}\
+@media(prefers-reduced-motion:reduce){#ob-vitrine .play,#ob-vitrine .kk i{animation:none}}\
+@media(max-width:900px){#ob-vitrine .gr{grid-template-columns:1fr}#ob-vitrine .cd{min-height:0}#ob-vitrine .im{min-height:230px;flex:none;height:56vw;max-height:340px}#ob-vitrine .nm{grid-template-columns:repeat(2,1fr)}#ob-vitrine{padding:26px 12px 30px}#ob-vitrine .ac a{flex:1 1 45%}#ob-vitrine .ac a.p{flex:1 1 100%}}';
+  function card(m) {
+    var u = '/modelos/' + m.slug + '/';
+    return '<article class="cd" data-s="' + m.slug + '"><a class="im" href="' + u + '#apresentacao" aria-label="Assistir a apresentação do ' + m.nome + '">' +
+      '<img class="a" src="' + m.img + '" alt="Modelo BIM 3D do ' + m.nome + '" loading="eager"><img class="b" src="' + m.img2 + '" alt="" loading="lazy">' +
+      '<span class="bd">' + (m.novo ? '<b class="n">NOVO</b>' : '') + '<b>Modelo BIM interativo</b></span><span class="play" aria-hidden="true"></span>' +
+      '<span class="tt"><h3>' + m.nome + '</h3><p>📍 ' + m.cidade + ' · infraestrutura completa em BIM</p></span></a>' +
+      '<div class="tx"><p>' + m.txt + '</p><div class="nm">' + m.nums.map(function (n) { return '<div><b>' + n[0] + '</b><span>' + n[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="ac"><a class="p" href="' + u + '#apresentacao">▶ Assistir a apresentação</a><a href="' + u + '">Explorar em 3D</a><a href="' + u + '#entregaveis">Pranchas e memoriais</a><a href="' + u + '#local">Ver no mapa</a></div></div></article>';
+  }
+  function render(el) {
+    if (!el || el.dataset.ok) return; el.dataset.ok = '1';
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    el.innerHTML = '<div class="in"><span class="kk"><i></i>Projetos reais · abra e explore agora</span>' +
+      '<h2>Veja nossos condomínios em <em>BIM 3D</em>, do viário à última ligação</h2>' +
+      '<p class="sub">Clique em um projeto: a apresentação começa sozinha. Gire, aproxime e toque em qualquer tubo, poste, poço de visita ou lote para ver as informações. Funciona no celular e no computador, sem instalar nada.</p>' +
+      '<div class="gr">' + M.map(card).join('') + '</div>' +
+      '<div class="how"><span><b>1.</b> Toque em “Assistir a apresentação”</span><span><b>2.</b> Gire e aproxime com o dedo ou o mouse</span><span><b>3.</b> Toque em um elemento para ver as propriedades</span><span><b>4.</b> Veja as pranchas, os memoriais e a compatibilização</span></div></div>';
+    var cards = el.querySelectorAll('.cd'); var k = 0;
+    setInterval(function () { k++; cards.forEach(function (c, i) { c.classList.toggle('alt', (k + i) % 2 === 1); }); }, 4500);
+  }
+  window.obVitrine = render;
+  function boot() { render(document.getElementById('ob-vitrine')); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
