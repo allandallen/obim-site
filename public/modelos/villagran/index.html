@@ -278,7 +278,7 @@ const view=$('#view'),canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
 const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root);
 const pcam=new THREE.PerspectiveCamera(40,1,0.3,6000),ocam=new THREE.OrthographicCamera(-1,1,1,-1,-6000,6000);let cam=pcam,ORTHO=false;
-const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.rotateSpeed=0.9;
+const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.PAN};ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.rotateSpeed=0.9;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,0.85));
 const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(-200,400,150);scene.add(sun);
 const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),1e5),clipE=new THREE.Plane(new THREE.Vector3(-1,0,0),1e5),clipN=new THREE.Plane(new THREE.Vector3(0,0,1),1e5),CLIPS=[clip,clipE,clipN];let BB=null;
