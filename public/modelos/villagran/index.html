@@ -373,13 +373,14 @@ function utm2ll(E,N){const a=6378137,f=1/298.257222101,k0=0.9996,e2=f*(2-f),ep=e
 const tX=(lon,z)=>(lon+180)/360*2**z,tY=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
 function img(u){return new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u})}
 function blank(i){try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(i,0,0,32,32);const d=g.getImageData(0,0,32,32).data;let s=0;for(let k=0;k<d.length;k+=4)s+=Math.abs(d[k]-d[k+1])+Math.abs(d[k+1]-d[k+2]);return s/1024<3.5}catch(e){return false}}
-async function tile(url,z,x,y,lv,chk){const i=await img(url(z,x,y));if(i&&!(chk&&blank(i)))return{i,sx:0,sy:0,sw:256};if(lv<=0||!chk)return null;
+async function tile(url,z,x,y,lv,chk){const us=Array.isArray(url)?url:[url];for(const u of us){const i=await img(u(z,x,y));if(i&&!(chk&&blank(i)))return{i,sx:0,sy:0,sw:256}}if(lv<=0||!chk)return null;
  const p=await tile(url,z-1,x>>1,y>>1,lv-1,chk);if(!p)return null;const h=p.sw/2;return{i:p.i,sx:p.sx+(x&1)*h,sy:p.sy+(y&1)*h,sw:h}}
 async function mosaic(z,box,url,fill,chk){const x0=Math.floor(tX(box[1],z)),x1=Math.floor(tX(box[3],z)),y0=Math.floor(tY(box[2],z)),y1=Math.floor(tY(box[0],z));
  const c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const g=c.getContext('2d');g.fillStyle=fill;g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';
  const jobs=[];let ok=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(tile(url,z,x,y,4,chk).then(t=>{if(t){g.drawImage(t.i,t.sx,t.sy,t.sw,t.sw,(x-x0)*256,(y-y0)*256,256,256);ok++}}));
  await Promise.all(jobs);let clean=true;try{g.getImageData(0,0,1,1)}catch(e){clean=false}return{c,g,z,x0,y0,ok:ok>0&&clean}}
 const ESRI=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+const CLARITY=(z,x,y)=>`https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,SAT=[CLARITY,ESRI];
 const TERRA=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 function boxLL(cx,cz,h){let a=90,b=180,c=-90,d=-180;for(const[dx,dz]of[[-h,-h],[h,-h],[h,h],[-h,h]]){const[la,lo]=utm2ll(cx+dx+META.origin[0],-(cz+dz)+META.origin[1]);a=Math.min(a,la);b=Math.min(b,lo);c=Math.max(c,la);d=Math.max(d,lo)}const m=0.002;return[a-m,b-m,c+m,d+m]}
 /* altura do projeto (topo de viário e lotes) numa grade de GIN m */
@@ -429,7 +430,7 @@ async function buildSite(){const tip=$('#tip');tip.textContent='Carregando relev
   const PG=projGrid(cx,cz);
   let floor=1e9;for(const k of['DRE','RDE','RDA']){const a=ORIG[k];if(a)for(let i=1;i<a.length;i+=3)if(a[i]<floor)floor=a[i]}if(floor>1e8)floor=PG.zmed-3;floor-=0.6;SITE.floor=floor;
   const bOut=boxLL(cx,cz,SITE.ROUT+SITE.GOUT),bIn=boxLL(cx,cz,SITE.RIN+10),small=innerWidth<760;
-  const[EL13,IMo,IMi]=await Promise.all([mosaic(13,bOut,TERRA,'#808080'),mosaic(small?14:15,bOut,ESRI,'#7d8a6a',1),mosaic(small?17:18,bIn,ESRI,'#7d8a6a',1)]);
+  const[EL13,IMo,IMi]=await Promise.all([mosaic(13,bOut,TERRA,'#808080'),mosaic(small?14:15,bOut,SAT,'#7d8a6a',1),mosaic(small?17:18,bIn,SAT,'#7d8a6a',1)]);
   const elev=sampler(EL13);
   /* ajuste de nível: relevo SRTM x cota do projeto na borda */
   let off=0;if(elev){const a=[];for(let o=0;o<PG.n*PG.n;o+=3)if(PG.D[o]>40&&PG.D[o]<140){const i=o%PG.n,j=(o-i)/PG.n,[la,lo]=utm2ll(PG.x0+i*SITE.GIN+META.origin[0],-(PG.z0+j*SITE.GIN)+META.origin[1]);a.push(PG.Z[o]-elev(la,lo))}a.sort((p,q)=>p-q);off=a.length?a[a.length>>1]:0}
