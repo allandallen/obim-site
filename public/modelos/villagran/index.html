@@ -106,15 +106,14 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:13.5px}
 .kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:12.5px;color:var(--mut);margin-top:12px}
-#qp{position:absolute;right:10px;bottom:10px;z-index:3;width:230px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 6px;font-size:12.5px;box-shadow:0 6px 20px #0002}
-#qp .qs{display:flex;gap:6px;align-items:center;font-weight:600;cursor:pointer}#qp .qr{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut)}#qp .qr b{color:var(--ink);font-weight:600}
-#qMode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}#qMode button{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);color:var(--ink);font-weight:700;font-size:13.5px;cursor:pointer}#qMode button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-#qp input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0 0}
-#tip{max-width:calc(100% - 270px)!important}
+#qp{position:absolute;right:10px;bottom:10px;z-index:3;background:color-mix(in srgb,var(--panel) 80%,transparent);border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 4px 14px #0002}
+#qMode{display:flex;gap:3px}#qMode button{min-height:32px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}#qMode button[aria-pressed=true]{background:var(--acc);color:#fff}
+#qMap{border-left:1px solid var(--line)!important;border-radius:0 7px 7px 0!important}#qMap[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#tip{max-width:calc(100% - 230px)!important}
 #cleanX{display:none;position:absolute;right:10px;top:10px;z-index:9;border:0;border-radius:99px;padding:8px 14px;background:#0008;color:#fff;font-size:12.5px;opacity:.35;cursor:pointer}#cleanX:hover{opacity:1}
 body.clean header,body.clean .main>aside,body.clean #props,body.clean .tools,body.clean #tip,body.clean #qp,body.clean #tour{display:none!important}
 body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!important}body.clean #cleanX{display:block}
-@media(max-width:760px){#qp{width:190px;padding:6px 10px}#tip{max-width:calc(100% - 220px)!important}body.pres #qp{display:none}}
+@media(max-width:760px){#tip{max-width:calc(100% - 210px)!important}body.pres #qp{display:none}}
 </style>
 <aside>
   <div class="tabs" role="tablist">
@@ -192,9 +191,8 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
     <button id="bEnt" class="ent">Entregáveis</button>
   </div>
   <div id="tip"></div>
-  <div id="qp" aria-label="Controles rápidos"><div id="qMode"><button data-m="2d" aria-pressed="true">Planta</button><button data-m="3d" aria-pressed="false">3D</button></div><label class="qs"><input type="checkbox" id="qSite" checked> Satélite do entorno</label>
-   <div class="qr"><span>Pavimento e lotes</span><b id="qpv">opaco</b></div>
-   <input type="range" id="qPav" min="0" max="95" step="1" value="0" aria-label="Transparência do pavimento e dos lotes"><b id="qexv" hidden></b><input type="range" id="qEx" hidden value="1"></div>
+  <div id="qp" aria-label="Planta, 3D e mapa"><div id="qMode"><button data-m="2d" aria-pressed="true">Planta</button><button data-m="3d" aria-pressed="false">3D</button><button id="qMap" aria-pressed="true" title="Mostrar ou ocultar o mapa de satélite">Mapa</button></div>
+   <input type="checkbox" id="qSite" checked hidden><b id="qpv" hidden></b><input type="range" id="qPav" hidden value="0"><b id="qexv" hidden></b><input type="range" id="qEx" hidden value="1"></div>
   <button id="cleanX" aria-label="Sair da tela limpa">Sair da tela limpa</button>
   <style>
   #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
@@ -442,7 +440,7 @@ async function buildSite(){const tip=$('#tip');tip.textContent='Carregando o sat
   SITE.ok=true;setSite($('#siteOn').checked);
   tip.textContent=IMi.ok?'Satélite do entorno carregado':'Não foi possível carregar o satélite agora';setTimeout(()=>{if(tip.textContent.startsWith('Sat'))tip.textContent=''},5000);
  }catch(e){console.warn(e);tip.textContent='Entorno indisponível nesta conexão'}}
-function setSite(on){SITE.meshes.forEach(m=>m.visible=on);scene.background=on&&SITE.ok?SITE.sky:null;scene.fog.near=on?2600:1e6;scene.fog.far=on?8200:2e6;$('#siteOn').checked=on;$('#qSite').checked=on}
+function setSite(on){SITE.meshes.forEach(m=>m.visible=on);scene.background=on&&SITE.ok?SITE.sky:null;scene.fog.near=on?2600:1e6;scene.fog.far=on?8200:2e6;$('#siteOn').checked=on;$('#qSite').checked=on;$('#qMap').setAttribute('aria-pressed',on)}
 function setPav(v){v=+v;SITE.pav=v;for(const k of['TER','URB'])if(DSET[k]){DSET[k].op=Math.max(0.05,1-v/100);const s=$(`#discs [data-o="${k}"]`);if(s)s.value=Math.round(DSET[k].op*100);applyMat(k)}
  $('#qPav').value=v;$('#pav').value=v;const t=v<=0?'opaco':v>=95?'quase invisível':v+'% transparente';$('#qpv').textContent=t;$('#pavv').textContent=t}
 function siteView(mode){const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();
@@ -460,7 +458,7 @@ let ANI=null;SITE.ex=1;SITE.mode='3d';
 function setEx(v){v=Math.round(v*100)/100;root.scale.y=v;$('#ex').value=v;$('#exv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';$('#qEx').value=v;$('#qexv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';setCut()}
 function tweenTo(pos,tgt,ex,ms){if(ORTHO)setOrtho(false);ctl.autoRotate=false;const p0=cam.position.clone(),t0=ctl.target.clone(),e0=root.scale.y,s=performance.now();
  ANI=()=>{let k=Math.min(1,(performance.now()-s)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,pos,e);ctl.target.lerpVectors(t0,tgt,e);setEx(e0+(ex-e0)*e);cam.lookAt(ctl.target);if(k>=1)ANI=null}}
-function setMode(m){SITE.mode=m;document.querySelectorAll('#qMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+function setMode(m){SITE.mode=m;document.querySelectorAll('#qMode button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
  const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();
  if(m==='2d'){tweenTo(new THREE.Vector3(c.x,c.y+s*1.35,c.z+0.01),c.clone(),1,1400)}
  else{tweenTo(new THREE.Vector3(c.x-0.5*s*1.05,c.y+0.42*s*1.05,c.z+0.78*s*1.05),c.clone(),SITE.ex,1600)}}
@@ -497,7 +495,7 @@ function buildUI(){
   $('#discs').addEventListener('click',e=>{if(e.target.id==='rstC'){ECOL.clear();META.disc.forEach(d=>{DSET[d.k]={orig:true,color:DCOL[d.k],op:OPD(d.k)};recolor(d.k);applyMat(d.k)});$('#discs').querySelectorAll('[data-o]').forEach(i=>i.value=OPD(i.dataset.o)*100);$('#discs').querySelectorAll('[data-f]').forEach(i=>i.checked=true)}});
   $('#discs').addEventListener('change',e=>{const k=e.target.dataset.d;if(k){meshes[k].visible=e.target.checked;if(sel&&sel.d===k&&!e.target.checked)clearSel()}});
   $('#terr').onchange=e=>terr.visible=e.target.checked;
-  $('#xray').onchange=()=>{for(const k in meshes)applyMat(k)};$('#siteOn').onchange=e=>setSite(e.target.checked);$('#qSite').onchange=e=>setSite(e.target.checked);$('#pav').oninput=e=>setPav(e.target.value);$('#qEx').oninput=e=>{SITE.ex=+e.target.value;setEx(SITE.ex)};$('#ex').addEventListener('input',e=>{SITE.ex=+e.target.value;$('#qEx').value=SITE.ex;$('#qexv').textContent=e.target.value.replace('.',',')+'×'});document.querySelectorAll('#qMode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('#qPav').oninput=e=>setPav(e.target.value);$('#bF4').onclick=foto4k;$('#bRot').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=0.6;$('#bRot').setAttribute('aria-pressed',ctl.autoRotate)};$('#bClean').onclick=()=>document.body.classList.add('clean');$('#cleanX').onclick=()=>document.body.classList.remove('clean');document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});
+  $('#xray').onchange=()=>{for(const k in meshes)applyMat(k)};$('#siteOn').onchange=e=>setSite(e.target.checked);$('#qSite').onchange=e=>setSite(e.target.checked);$('#pav').oninput=e=>setPav(e.target.value);$('#qEx').oninput=e=>{SITE.ex=+e.target.value;setEx(SITE.ex)};$('#ex').addEventListener('input',e=>{SITE.ex=+e.target.value;$('#qEx').value=SITE.ex;$('#qexv').textContent=e.target.value.replace('.',',')+'×'});document.querySelectorAll('#qMode button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('#qMap').onclick=()=>setSite(!$('#siteOn').checked);$('#qPav').oninput=e=>setPav(e.target.value);$('#bF4').onclick=foto4k;$('#bRot').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=0.6;$('#bRot').setAttribute('aria-pressed',ctl.autoRotate)};$('#bClean').onclick=()=>document.body.classList.add('clean');$('#cleanX').onclick=()=>document.body.classList.remove('clean');document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});
   $('#ex').oninput=e=>{root.scale.y=+e.target.value;$('#exv').textContent=e.target.value.replace('.',',')+'×';setCut()};
   $('#cut').oninput=setCut;$('#cutE').oninput=setCut;$('#cutN').oninput=setCut;$('#cutOff').onclick=()=>{$('#cut').value=22;$('#cutE').value=100;$('#cutN').value=100;setCut()};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
@@ -640,8 +638,7 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Implantação no local',p:'O condomínio no lugar exato onde será construído: imagem de satélite do entorno, com todos os projetos em SIRGAS 2000 / UTM 22S. Use o controle Pavimento e lotes para ver as redes enterradas.',on:'ALL',x:false,v:'imp'},
- {h:'O entorno',p:'Vista do bairro e das vias de acesso ao condomínio.',on:'ALL',x:false,v:'ent'},
+ {h:'Onde fica: Ananindeua/PA',p:'O modelo está em SIRGAS 2000 / UTM 22S: cada lote, rua e rede está na posição real do terreno. Este é o condomínio sobre a imagem de satélite.',map:true,on:'ALL',x:false,v:'iso'},
  {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Rios Village Marina reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
  {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
  {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
