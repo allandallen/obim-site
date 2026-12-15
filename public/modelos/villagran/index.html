@@ -115,6 +115,12 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 body.clean header,body.clean .main>aside,body.clean #props,body.clean .tools,body.clean #tip,body.clean #qp,body.clean #tour{display:none!important}
 body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!important}body.clean #cleanX{display:block}
 @media(max-width:760px){#tip{max-width:calc(100% - 210px)!important}body.pres #qp{display:none}}
+@media(max-width:760px){
+#map .card{top:8px!important;bottom:auto!important;left:auto!important;right:62px!important;padding:3px!important;max-width:calc(100% - 120px)!important;border-radius:99px!important}
+#map .card:not(.open) .gb>*:not(.more){display:none!important}#map .card:not(.open) .gb .more{flex:0 0 auto!important;padding:0 14px!important}
+#map .card.open{left:8px!important;right:8px!important;top:52px!important;max-width:none!important;border-radius:16px!important;padding:10px 12px!important;max-height:calc(100% - 64px);overflow:auto}
+#map .card.open .gb .more{order:9}
+body.touron #map .card{display:none!important}}
 </style>
 <aside>
   <div class="tabs" role="tablist">
@@ -232,7 +238,7 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
   <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX"><span class="lg">◧ Ver modelo 3D</span><span class="sm">◧ 3D</span></button>
     <div class="card"><h3>Condomínio Rios Village Marina</h3><div class="addr">Ananindeua/PA</div>
     <div class="gl" id="gLL"></div>
-    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button><button id="gMore" class="more">Mais</button></div><div class="note" id="gDist"></div>
+    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button><button id="gMore" class="more">Como chegar ▾</button></div><div class="note" id="gDist"></div>
     <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
     <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a></details><div class="note" id="gNote" style="margin-top:4px"></div></div></div>
   <div id="load"><div class="cov" id="cov"></div><div class="lc">
@@ -731,7 +737,7 @@ $('#gMe').onclick=()=>{if(!navigator.geolocation){$('#gDist').textContent='Seu n
     $('#gDist').textContent=`Você está a ${km<1?Math.round(km*1000)+' m':fmt(km,1)+' km'} do condomínio (em linha reta).`;
     if(window.L&&MAP){if(MEM)MEM.forEach(x=>MAP.removeLayer(x));MEM=[L.circleMarker(a,{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(MAP).bindTooltip('Você está aqui'),L.polyline([a,[la,lo]],{color:'#d6127e',weight:3,dashArray:'6 6'}).addTo(MAP)];MAP.fitBounds(L.latLngBounds([a,[la,lo]]).pad(0.2))}
   },()=>{$('#gDist').textContent='Não foi possível obter sua localização (permissão negada).'},{enableHighAccuracy:true,timeout:12000})};
-$('#gMore').onclick=()=>{const c=$('#map .card');c.classList.toggle('open');$('#gMore').textContent=c.classList.contains('open')?'Menos':'Mais'};
+$('#gMore').onclick=()=>{const c=$('#map .card');c.classList.toggle('open');$('#gMore').textContent=c.classList.contains('open')?'Fechar ✕':'Como chegar ▾'};
 function miniFix(){if(window.MINI)setTimeout(()=>{MINI.m.invalidateSize();MINI.m.fitBounds(MINI.b.pad(0.25))},80)}
 function closeMap(){miniFix();$('#map').classList.remove('on');document.body.classList.remove('mapon');$('#bMap').setAttribute('aria-pressed','false')}
 $('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
