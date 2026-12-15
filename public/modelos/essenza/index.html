@@ -700,10 +700,10 @@ async function initMini(){try{if(!GEO)GEO=await (await fetch('geo.json')).json()
   if(!GEO.overlay){$('#mini').remove();return}
   if(!window.L){$('#miniM').innerHTML=`<img class="fb" src="${esc(GEO.overlay.img)}" alt="Planta de situação">`;return}
   const m=L.map('miniM',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,tap:false});
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17}).addTo(m);
-  const b=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,b).addTo(m);m.fitBounds(b.pad(0.25));setTimeout(()=>{m.invalidateSize();m.fitBounds(b.pad(0.25))},400);if(innerWidth<=760){$('#mini').style.display='none';$('#miniOpen').style.display='block'}}
+  L.tileLayer('https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17}).addTo(m);
+  const b=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,b).addTo(m);window.MINI={m,b};m.fitBounds(b.pad(0.25));setTimeout(()=>{m.invalidateSize();m.fitBounds(b.pad(0.25))},400);if(innerWidth<=760){$('#mini').style.display='none';$('#miniOpen').style.display='block'}}
 $('#mini').addEventListener('click',e=>{if(e.target.id==='miniX'){e.stopPropagation();$('#mini').style.display='none';$('#miniOpen').style.display='block';return}openMap()});
-$('#miniOpen').onclick=()=>{$('#mini').style.display='';$('#miniOpen').style.display='none'};
+$('#miniOpen').onclick=()=>{miniFix();$('#mini').style.display='';$('#miniOpen').style.display='none'};
 
 async function openMap(){ $('#map').classList.add('on');document.body.classList.add('mapon');$('#bMap').setAttribute('aria-pressed','true');
   if(!GEO)GEO=await (await fetch('geo.json')).json();
@@ -711,7 +711,7 @@ async function openMap(){ $('#map').classList.add('on');document.body.classList.
   $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;$('#gGo').href=`https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;$('#gWaze').href=`https://waze.com/ul?ll=${la},${lo}&navigate=yes`;$('#gEarth').href=`https://earth.google.com/web/search/${la},${lo}`;if(GEO.kml)$('#gKml').href=GEO.kml;else $('#gKml').remove();$('#gCopy').onclick=()=>navigator.clipboard.writeText(`${la}, ${lo}`).then(()=>$('#gCopy').textContent='Coordenadas copiadas',()=>$('#gCopy').textContent=`${fmt(la,6)}, ${fmt(lo,6)}`);
   if(MAP||!window.L){if(!window.L)$('#gNote').textContent='O mapa não carregou nesta conexão; use o link acima.';else MAP.invalidateSize();return}
   MAP=L.map('lf',{zoomControl:false,attributionControl:true}).setView([la,lo],15);L.control.zoom({position:'bottomleft'}).addTo(MAP);
-  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Imagem © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17})]).addTo(MAP);
+  const sat=L.layerGroup([L.tileLayer('https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Imagem © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17})]).addTo(MAP);
   const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
   L.control.layers({'Satélite':sat,'Mapa de ruas':ruas},null,{position:'topleft',collapsed:true}).addTo(MAP);
   let bnds=null;
@@ -732,7 +732,8 @@ $('#gMe').onclick=()=>{if(!navigator.geolocation){$('#gDist').textContent='Seu n
     if(window.L&&MAP){if(MEM)MEM.forEach(x=>MAP.removeLayer(x));MEM=[L.circleMarker(a,{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(MAP).bindTooltip('Você está aqui'),L.polyline([a,[la,lo]],{color:'#d6127e',weight:3,dashArray:'6 6'}).addTo(MAP)];MAP.fitBounds(L.latLngBounds([a,[la,lo]]).pad(0.2))}
   },()=>{$('#gDist').textContent='Não foi possível obter sua localização (permissão negada).'},{enableHighAccuracy:true,timeout:12000})};
 $('#gMore').onclick=()=>{const c=$('#map .card');c.classList.toggle('open');$('#gMore').textContent=c.classList.contains('open')?'Menos':'Mais'};
-function closeMap(){$('#map').classList.remove('on');document.body.classList.remove('mapon');$('#bMap').setAttribute('aria-pressed','false')}
+function miniFix(){if(window.MINI)setTimeout(()=>{MINI.m.invalidateSize();MINI.m.fitBounds(MINI.b.pad(0.25))},80)}
+function closeMap(){miniFix();$('#map').classList.remove('on');document.body.classList.remove('mapon');$('#bMap').setAttribute('aria-pressed','false')}
 $('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
 
 let ENT=null,ENTF='ALL',LBL=[],LBI=0,LBS=1;
