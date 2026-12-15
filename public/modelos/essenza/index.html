@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Condomínio Essenza – Modelo BIM 3D · Office BIM</title>
+<meta name="claude:search" content="Visualizador 3D de um condomínio com todos os projetos de infraestrutura implantados no local, sobre relevo e imagem de satélite. Gira, corta, deixa o pavimento transparente para ver drenagem, esgoto, água e energia, e mostra as propriedades BIM de cada elemento. Parecido com uma maquete eletrônica ou um modelo federado do Navisworks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -106,6 +107,15 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:13.5px}
 .kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:12.5px;color:var(--mut);margin-top:12px}
+#qp{position:absolute;right:10px;bottom:10px;z-index:3;width:230px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 6px;font-size:12.5px;box-shadow:0 6px 20px #0002}
+#qp .qs{display:flex;gap:6px;align-items:center;font-weight:600;cursor:pointer}#qp .qr{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut)}#qp .qr b{color:var(--ink);font-weight:600}
+#qMode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}#qMode button{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);color:var(--ink);font-weight:700;font-size:13.5px;cursor:pointer}#qMode button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#qp input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0 0}
+#tip{max-width:calc(100% - 270px)!important}
+#cleanX{display:none;position:absolute;right:10px;top:10px;z-index:9;border:0;border-radius:99px;padding:8px 14px;background:#0008;color:#fff;font-size:12.5px;opacity:.35;cursor:pointer}#cleanX:hover{opacity:1}
+body.clean header,body.clean .main>aside,body.clean #props,body.clean .tools,body.clean #tip,body.clean #qp,body.clean #tour{display:none!important}
+body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!important}body.clean #cleanX{display:block}
+@media(max-width:760px){#qp{width:190px;padding:6px 10px}#tip{max-width:calc(100% - 220px)!important}body.pres #qp{display:none}}
 </style>
 <aside>
   <div class="tabs" role="tablist">
@@ -117,7 +127,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   <div class="pane on" id="p-disc">
     <div id="discs"></div>
     <label class="disc"><input type="checkbox" id="nums" checked><span class="sw" style="background:#fff;border-color:#6fb253"></span><span>Números dos lotes e nomes das ruas</span><small>rótulos</small></label>
-    <label class="disc"><input type="checkbox" id="terr"><span class="sw" style="background:#b9a37a"></span><span>Terreno (superfície MDT)</span><small>contexto</small></label>
+    <label class="disc"><input type="checkbox" id="siteOn" checked><span class="sw" style="background:linear-gradient(135deg,#5d7a3a,#a39a73)"></span><span>Entorno: relevo e satélite</span><small>implantação</small></label><input type="checkbox" id="terr" hidden><div class="sub">Transparência do pavimento e dos lotes: <span id="pavv">opaco</span></div><input type="range" id="pav" min="0" max="95" step="1" value="0" style="width:100%;accent-color:var(--acc)" aria-label="Transparência do pavimento e dos lotes">
     <div class="sub">Visualização</div>
     <label class="disc"><input type="checkbox" id="xray"><span class="sw" style="background:linear-gradient(#fff8,#0001)"></span><span>Raio-X do viário e dos lotes</span><small>vê as redes</small></label>
     <div class="sub">Exagero vertical: <span id="exv">1×</span></div>
@@ -173,10 +183,10 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   <canvas id="c"></canvas>
   <div class="tools">
     <button id="bFit">Enquadrar</button>
-    <select id="vsel" aria-label="Vistas"><option value="">Vistas</option><option value="iso">Isométrica</option><option value="top">Planta (de cima)</option><option value="S">Frontal (sul)</option><option value="N">Posterior (norte)</option><option value="E">Lateral leste</option><option value="W">Lateral oeste</option><option value="B">Por baixo</option></select>
+    <select id="vsel" aria-label="Vistas"><option value="">Vistas</option><option value="imp">Implantação no local</option><option value="ent">Entorno (bairro)</option><option value="iso">Isométrica</option><option value="top">Planta (de cima)</option><option value="S">Frontal (sul)</option><option value="N">Posterior (norte)</option><option value="E">Lateral leste</option><option value="W">Lateral oeste</option><option value="B">Por baixo</option></select>
     <button id="bOrt" aria-pressed="false">Perspectiva</button>
     <button id="bTop" hidden>Planta</button><button id="bIso" hidden>Iso</button>
-    <button id="bFoto">Foto</button>
+    <button id="bFoto">Foto</button><button id="bF4">Foto 4K</button><button id="bRot" aria-pressed="false">Girar</button><button id="bClean">Tela limpa</button>
     <button id="bMeas" aria-pressed="false">Medir</button>
     <button id="bClr">Limpar</button>
     <button id="bAll" aria-pressed="false">Mostrar tudo</button>
@@ -184,6 +194,12 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <button id="bEnt" class="ent">Entregáveis</button>
   </div>
   <div id="tip"></div>
+  <div id="qp" aria-label="Controles rápidos"><div id="qMode"><button data-m="2d" aria-pressed="false">Planta</button><button data-m="3d" aria-pressed="true">3D</button></div><label class="qs"><input type="checkbox" id="qSite" checked> Relevo e satélite</label>
+   <div class="qr"><span>Pavimento e lotes</span><b id="qpv">opaco</b></div>
+   <input type="range" id="qPav" min="0" max="95" step="1" value="0" aria-label="Transparência do pavimento e dos lotes">
+   <div class="qr"><span>Exagero do relevo</span><b id="qexv">1×</b></div>
+   <input type="range" id="qEx" min="1" max="5" step="0.25" value="1" aria-label="Exagero vertical do relevo"></div>
+  <button id="cleanX" aria-label="Sair da tela limpa">Sair da tela limpa</button>
   <style>
   #mini{position:absolute;right:10px;top:10px;width:270px;height:200px;z-index:3;border-radius:12px;overflow:hidden;border:2px solid #fff;box-shadow:0 6px 20px #0004;background:#e9ede4;cursor:pointer}
   #mini .mm{position:absolute;inset:0}#mini .mm img.fb{width:100%;height:100%;object-fit:contain}
@@ -306,7 +322,7 @@ let META,EL,byG={},meshes={},terr,sel=null,hl=null,meas=false,mpts=[],mobj=[],la
 const view=$('#view'),canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
 const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root);
-const pcam=new THREE.PerspectiveCamera(40,1,0.3,6000),ocam=new THREE.OrthographicCamera(-1,1,1,-1,-6000,6000);let cam=pcam,ORTHO=false;
+const pcam=new THREE.PerspectiveCamera(40,1,0.3,30000),ocam=new THREE.OrthographicCamera(-1,1,1,-1,-30000,30000);let cam=pcam,ORTHO=false;
 const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.PAN};ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.rotateSpeed=0.9;
 ctl.enableZoom=false;ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}; // dois dedos arrastam (pan); a pinça aproxima pelo zAt
 // Shift segurado: botão esquerdo também desloca (como Shift + roda pressionada no Navisworks/Civil 3D)
@@ -369,9 +385,110 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();initMini();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';if($('#cTour')){$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)}}
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();initMini();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null;const b=$('#bRot');if(b)b.setAttribute('aria-pressed',false)});loop();buildSite();if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;siteView('imp')}if(location.hash==='#planta'){$('#load')?.remove();ctl.autoRotate=false;setMode('2d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';if($('#cTour')){$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)}}
 }
-function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
+/* ===== Implantação no local: relevo (SRTM/Terrarium) + satélite (Esri) carregados no navegador ===== */
+const SITE={zone:21,south:true,RIN:700,GIN:5,ROUT:4200,GOUT:50,meshes:[],ok:false,pav:0,sky:new THREE.Color(0xdbe6ee)};
+scene.fog=new THREE.Fog(0xdbe6ee,1e6,2e6);
+function utm2ll(E,N){const a=6378137,f=1/298.257222101,k0=0.9996,e2=f*(2-f),ep=e2/(1-e2),x=E-500000,y=SITE.south?N-1e7:N,mu=y/k0/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)),r=Math.sqrt(1-e2),e1=(1-r)/(1+r);
+ const p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const s=Math.sin(p),c=Math.cos(p),t=Math.tan(p),N1=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep*c*c,R1=a*(1-e2)/Math.pow(1-e2*s*s,1.5),D=x/(N1*k0);
+ const lat=p-(N1*t/R1)*(D*D/2-(5+3*T+10*C-4*C*C-9*ep)*D**4/24+(61+90*T+298*C+45*T*T-252*ep-3*C*C)*D**6/720);
+ const lon=(D-(1+2*T+C)*D**3/6+(5-2*C+28*T-3*C*C+8*ep+24*T*T)*D**5/120)/c;return[lat*180/Math.PI,SITE.zone*6-183+lon*180/Math.PI]}
+const tX=(lon,z)=>(lon+180)/360*2**z,tY=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+function img(u){return new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u})}
+async function mosaic(z,box,url,fill){const x0=Math.floor(tX(box[1],z)),x1=Math.floor(tX(box[3],z)),y0=Math.floor(tY(box[2],z)),y1=Math.floor(tY(box[0],z));
+ const c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const g=c.getContext('2d');g.fillStyle=fill;g.fillRect(0,0,c.width,c.height);
+ const jobs=[];let ok=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(img(url(z,x,y)).then(i=>{if(i){g.drawImage(i,(x-x0)*256,(y-y0)*256);ok++}}));
+ await Promise.all(jobs);let clean=true;try{g.getImageData(0,0,1,1)}catch(e){clean=false}return{c,g,z,x0,y0,ok:ok>0&&clean}}
+const ESRI=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+const TERRA=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+function boxLL(cx,cz,h){let a=90,b=180,c=-90,d=-180;for(const[dx,dz]of[[-h,-h],[h,-h],[h,h],[-h,h]]){const[la,lo]=utm2ll(cx+dx+META.origin[0],-(cz+dz)+META.origin[1]);a=Math.min(a,la);b=Math.min(b,lo);c=Math.max(c,la);d=Math.max(d,lo)}const m=0.002;return[a-m,b-m,c+m,d+m]}
+/* altura do projeto (topo de viário e lotes) numa grade de GIN m */
+function projGrid(cx,cz){const g=SITE.GIN,h=SITE.RIN,n=Math.round(2*h/g)+1,x0=cx-h,z0=cz-h,hf=new Float32Array(n*n).fill(-1e9);
+ for(const k of['TER','URB']){const a=ORIG[k];if(!a)continue;for(let i=0;i<a.length;i+=9){const ax=(a[i]-x0)/g,az=(a[i+2]-z0)/g,bx=(a[i+3]-x0)/g,bz=(a[i+5]-z0)/g,qx=(a[i+6]-x0)/g,qz=(a[i+8]-z0)/g;
+  const i0=Math.max(0,Math.floor(Math.min(ax,bx,qx))),i1=Math.min(n-1,Math.ceil(Math.max(ax,bx,qx))),j0=Math.max(0,Math.floor(Math.min(az,bz,qz))),j1=Math.min(n-1,Math.ceil(Math.max(az,bz,qz)));
+  const det=(bz-qz)*(ax-qx)+(qx-bx)*(az-qz);
+  for(const[vx,vz,vy]of[[ax,az,a[i+1]],[bx,bz,a[i+4]],[qx,qz,a[i+7]]]){const ii=Math.round(vx),jj=Math.round(vz);if(ii>=0&&jj>=0&&ii<n&&jj<n){const o=jj*n+ii;if(vy>hf[o])hf[o]=vy}}
+  if(Math.abs(det)<1e-9)continue;
+  for(let j=j0;j<=j1;j++)for(let ii=i0;ii<=i1;ii++){const l1=((bz-qz)*(ii-qx)+(qx-bx)*(j-qz))/det,l2=((qz-az)*(ii-qx)+(ax-qx)*(j-qz))/det,l3=1-l1-l2;
+   if(l1<-1e-6||l2<-1e-6||l3<-1e-6)continue;const y=l1*a[i+1]+l2*a[i+4]+l3*a[i+7],o=j*n+ii;if(y>hf[o])hf[o]=y}}}
+ let occ=new Uint8Array(n*n);for(let o=0;o<n*n;o++)occ[o]=hf[o]>-1e8?1:0;
+ const morph=(src,v)=>{const d=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){let r=v?0:1;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=Math.min(n-1,Math.max(0,i+di)),jj=Math.min(n-1,Math.max(0,j+dj));if(v)r|=src[jj*n+ii];else r&=src[jj*n+ii]}d[j*n+i]=r}return d};
+ occ=morph(morph(morph(morph(occ,1),1),0),0);
+ const out=new Uint8Array(n*n),st=[];for(let i=0;i<n;i++){st.push(i,(n-1)*n+i,i*n,i*n+n-1)}while(st.length){const o=st.pop();if(out[o]||occ[o])continue;out[o]=1;const i=o%n,j=(o-i)/n;if(i>0)st.push(o-1);if(i<n-1)st.push(o+1);if(j>0)st.push(o-n);if(j<n-1)st.push(o+n)}
+ for(let o=0;o<n*n;o++)occ[o]=out[o]?0:1;
+ /* distância até o projeto e cota da borda mais próxima (chanfro 2 passadas) */
+ const D=new Float32Array(n*n),Z=new Float32Array(n*n),bz=[];
+ for(let o=0;o<n*n;o++){D[o]=occ[o]?0:1e9}
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=j*n+i;if(occ[o]&&hf[o]>-1e8){const edge=(i>0&&!occ[o-1])||(i<n-1&&!occ[o+1])||(j>0&&!occ[o-n])||(j<n-1&&!occ[o+n]);if(edge)bz.push(hf[o])}}
+ bz.sort((p,q)=>p-q);const zmed=bz.length?bz[bz.length>>1]:0;
+ for(let o=0;o<n*n;o++)Z[o]=occ[o]?(hf[o]>-1e8?hf[o]:zmed):zmed;
+ const rel=(o,p,w)=>{if(D[p]+w<D[o]){D[o]=D[p]+w;Z[o]=Z[p]}};
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=j*n+i;if(i>0)rel(o,o-1,g);if(j>0){rel(o,o-n,g);if(i>0)rel(o,o-n-1,g*1.414);if(i<n-1)rel(o,o-n+1,g*1.414)}}
+ for(let j=n-1;j>=0;j--)for(let i=n-1;i>=0;i--){const o=j*n+i;if(i<n-1)rel(o,o+1,g);if(j<n-1){rel(o,o+n,g);if(i<n-1)rel(o,o+n+1,g*1.414);if(i>0)rel(o,o+n-1,g*1.414)}}
+ return{n,x0,z0,hf,occ,D,Z,zmed}}
+function smooth(e0,e1,x){const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)}
+function sampler(M){if(!M||!M.ok)return null;const W=M.c.width,H=M.c.height,d=M.g.getImageData(0,0,W,H).data,E=new Float32Array(W*H);
+ for(let k=0;k<W*H;k++)E[k]=d[k*4]*256+d[k*4+1]+d[k*4+2]/256-32768;
+ return(la,lo)=>{const px=(tX(lo,M.z)-M.x0)*256-.5,py=(tY(la,M.z)-M.y0)*256-.5,i=Math.max(0,Math.min(W-2,Math.floor(px))),j=Math.max(0,Math.min(H-2,Math.floor(py))),fx=Math.min(1,Math.max(0,px-i)),fy=Math.min(1,Math.max(0,py-j));
+  return(E[j*W+i]*(1-fx)+E[j*W+i+1]*fx)*(1-fy)+(E[(j+1)*W+i]*(1-fx)+E[(j+1)*W+i+1]*fx)*fy}}
+function uvOf(M,la,lo){return[(tX(lo,M.z)-M.x0)*256/M.c.width,1-(tY(la,M.z)-M.y0)*256/M.c.height]}
+function terrMesh(nx,x0,z0,g,hfun,tex,skip,tint){const P=new Float32Array(nx*nx*3),U=new Float32Array(nx*nx*2),C=new Float32Array(nx*nx*3),T=new Uint8Array(nx*nx);
+ for(let j=0;j<nx;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=x0+i*g,z=z0+j*g,[la,lo]=utm2ll(x+META.origin[0],-z+META.origin[1]),r=hfun(i,j,la,lo);
+  P[k*3]=x;P[k*3+1]=r.y;P[k*3+2]=z;T[k]=r.pit?1:0;const uv=uvOf(tex,la,lo);U[k*2]=uv[0];U[k*2+1]=uv[1]}
+ const I=[];for(let j=0;j<nx-1;j++)for(let i=0;i<nx-1;i++){if(skip&&skip(i,j))continue;const a=j*nx+i,b=a+1,c=a+nx,d=c+1;I.push(a,c,b,b,c,d)}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));G.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));G.computeVertexNormals();
+ const Nn=G.attributes.normal.array,L=new THREE.Vector3(-0.45,0.75,0.5).normalize();
+ for(let k=0;k<nx*nx;k++){const s=Math.min(1.12,Math.max(0.55,0.5+0.62*(Nn[k*3]*L.x+Nn[k*3+1]*L.y+Nn[k*3+2]*L.z)));
+  if(T[k]){C[k*3]=0.62*s;C[k*3+1]=0.47*s;C[k*3+2]=0.33*s}else{C[k*3]=s*tint;C[k*3+1]=s*tint;C[k*3+2]=s*tint}}
+ G.setAttribute('color',new THREE.BufferAttribute(C,3));G.computeBoundingSphere();
+ const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,color:tex.ok?0xffffff:0x9fae86});
+ if(tex.ok){const t=new THREE.CanvasTexture(tex.c);t.anisotropy=R.capabilities.getMaxAnisotropy();m.map=t}
+ const me=new THREE.Mesh(G,m);me.userData.site=1;me.renderOrder=-1;return me}
+async function buildSite(){const tip=$('#tip');tip.textContent='Carregando relevo e satélite do entorno…';
+ try{const c=BB.getCenter(new THREE.Vector3()),cx=Math.round(c.x/SITE.GOUT)*SITE.GOUT,cz=Math.round(c.z/SITE.GOUT)*SITE.GOUT;SITE.c=[cx,cz];
+  const PG=projGrid(cx,cz);
+  let floor=1e9;for(const k of['DRE','RDE','RDA']){const a=ORIG[k];if(a)for(let i=1;i<a.length;i+=3)if(a[i]<floor)floor=a[i]}if(floor>1e8)floor=PG.zmed-3;floor-=0.6;SITE.floor=floor;
+  const bOut=boxLL(cx,cz,SITE.ROUT+SITE.GOUT),bIn=boxLL(cx,cz,SITE.RIN+10),small=innerWidth<760;
+  const[EL13,IMo,IMi]=await Promise.all([mosaic(13,bOut,TERRA,'#808080'),mosaic(small?14:15,bOut,ESRI,'#7d8a6a'),mosaic(small?17:18,bIn,ESRI,'#7d8a6a')]);
+  const elev=sampler(EL13);
+  /* ajuste de nível: relevo SRTM x cota do projeto na borda */
+  let off=0;if(elev){const a=[];for(let o=0;o<PG.n*PG.n;o+=3)if(PG.D[o]>40&&PG.D[o]<140){const i=o%PG.n,j=(o-i)/PG.n,[la,lo]=utm2ll(PG.x0+i*SITE.GIN+META.origin[0],-(PG.z0+j*SITE.GIN)+META.origin[1]);a.push(PG.Z[o]-elev(la,lo))}a.sort((p,q)=>p-q);off=a.length?a[a.length>>1]:0}
+  const H=(la,lo,fb)=>elev?elev(la,lo)+off:fb;
+  const n=PG.n,inner=terrMesh(n,PG.x0,PG.z0,SITE.GIN,(i,j,la,lo)=>{const o=j*n+i;
+    if(PG.occ[o]){const edge=(i>0&&!PG.occ[o-1])||(i<n-1&&!PG.occ[o+1])||(j>0&&!PG.occ[o-n])||(j<n-1&&!PG.occ[o+n]);return edge?{y:PG.Z[o]-0.35,pit:0}:{y:floor,pit:1}}
+    const zb=PG.Z[o]-0.35,s=smooth(0,240,PG.D[o]);return{y:zb+(H(la,lo,zb)-zb)*s,pit:0}},IMi,null,1);
+  const g=SITE.GOUT,no=Math.round(2*SITE.ROUT/g)+1,ox=cx-SITE.ROUT,oz=cz-SITE.ROUT,lim=SITE.RIN-g;
+  const outer=terrMesh(no,ox,oz,g,(i,j,la,lo)=>({y:H(la,lo,PG.zmed)-1.2,pit:0}),IMo,(i,j)=>{const x=ox+i*g-cx,z=oz+j*g-cz;return x>=-lim&&x+g<=lim&&z>=-lim&&z+g<=lim},0.97);
+  for(const m of[outer,inner]){root.add(m);SITE.meshes.push(m)}
+  SITE.ok=true;setSite($('#siteOn').checked);
+  tip.textContent=IMi.ok?(elev?'Entorno carregado: relevo e satélite':'Satélite carregado (relevo indisponível)'):'Não foi possível carregar o satélite agora';setTimeout(()=>{if(tip.textContent.startsWith('Entorno')||tip.textContent.startsWith('Sat'))tip.textContent=''},5000);
+ }catch(e){console.warn(e);tip.textContent='Entorno indisponível nesta conexão'}}
+function setSite(on){SITE.meshes.forEach(m=>m.visible=on);scene.background=on&&SITE.ok?SITE.sky:null;scene.fog.near=on?2600:1e6;scene.fog.far=on?8200:2e6;$('#siteOn').checked=on;$('#qSite').checked=on}
+function setPav(v){v=+v;SITE.pav=v;for(const k of['TER','URB'])if(DSET[k]){DSET[k].op=Math.max(0.05,1-v/100);const s=$(`#discs [data-o="${k}"]`);if(s)s.value=Math.round(DSET[k].op*100);applyMat(k)}
+ $('#qPav').value=v;$('#pav').value=v;const t=v<=0?'opaco':v>=95?'quase invisível':v+'% transparente';$('#qpv').textContent=t;$('#pavv').textContent=t}
+function siteView(mode){const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();
+ if(mode==='ent'){ctl.target.copy(c);cam.position.set(c.x-0.42*s*4.2,c.y+0.62*s*4.2,c.z+0.66*s*4.2)}
+ else{ctl.target.copy(c);cam.position.set(c.x-0.5*s*1.05,c.y+0.42*s*1.05,c.z+0.78*s*1.05)}
+ if(ORTHO)orthoSize(cam.position.distanceTo(c));cam.lookAt(c)}
+function foto4k(){const W=3840,Hh=2160,pr=R.getPixelRatio(),w=view.clientWidth,h=view.clientHeight;
+ try{R.setPixelRatio(1);R.setSize(W,Hh,false);pcam.aspect=W/Hh;pcam.updateProjectionMatrix();if(ORTHO){const a=W/Hh;ocam.left=ocam.bottom*a;ocam.right=ocam.top*a;ocam.updateProjectionMatrix()}
+  R.render(scene,cam);const a=document.createElement('a');a.href=canvas.toDataURL('image/jpeg',0.93);a.download='essenza-4k.jpg';document.body.appendChild(a);a.click();a.remove();$('#tip').textContent='Imagem 4K salva (3840 × 2160).'}
+ catch(e){$('#tip').textContent='Este aparelho não conseguiu gerar a imagem 4K.'}
+ R.setPixelRatio(pr);R.setSize(w,h,false);size()}
+function nearFar(){const d=cam.position.distanceTo(ctl.target),nn=Math.min(4,Math.max(0.05,d/900));if(Math.abs(pcam.near-nn)>nn*0.2){pcam.near=nn;pcam.far=30000;pcam.updateProjectionMatrix()}}
+/* Planta <-> 3D com transição animada e exagero do relevo */
+let ANI=null;SITE.ex=2;SITE.mode='3d';
+function setEx(v){v=Math.round(v*100)/100;root.scale.y=v;$('#ex').value=v;$('#exv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';$('#qEx').value=v;$('#qexv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';setCut()}
+function tweenTo(pos,tgt,ex,ms){if(ORTHO)setOrtho(false);ctl.autoRotate=false;const p0=cam.position.clone(),t0=ctl.target.clone(),e0=root.scale.y,s=performance.now();
+ ANI=()=>{let k=Math.min(1,(performance.now()-s)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,pos,e);ctl.target.lerpVectors(t0,tgt,e);setEx(e0+(ex-e0)*e);cam.lookAt(ctl.target);if(k>=1)ANI=null}}
+function setMode(m){SITE.mode=m;document.querySelectorAll('#qMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();
+ if(m==='2d'){tweenTo(new THREE.Vector3(c.x,c.y+s*1.35,c.z+0.01),c.clone(),1,1400)}
+ else{tweenTo(new THREE.Vector3(c.x-0.5*s*1.05,c.y+0.42*s*1.05,c.z+0.78*s*1.05),c.clone(),SITE.ex,1600)}}
+
+function loop(){requestAnimationFrame(loop);if(ANI)ANI();ctl.update();nearFar();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
 let LBLG=null;const LBLM={};
 function txtTex(t,fg,bg,bd){const c=document.createElement('canvas'),x=c.getContext('2d'),f='800 88px Overpass, Arial, sans-serif';x.font=f;const w=Math.ceil(x.measureText(t).width)+70;c.width=w;c.height=128;
@@ -405,7 +522,7 @@ function buildUI(){
   $('#discs').addEventListener('click',e=>{if(e.target.id==='rstC'){ECOL.clear();META.disc.forEach(d=>{DSET[d.k]={orig:true,color:DCOL[d.k],op:OPD(d.k)};recolor(d.k);applyMat(d.k)});$('#discs').querySelectorAll('[data-o]').forEach(i=>i.value=OPD(i.dataset.o)*100);$('#discs').querySelectorAll('[data-f]').forEach(i=>i.checked=true)}});
   $('#discs').addEventListener('change',e=>{const k=e.target.dataset.d;if(k){meshes[k].visible=e.target.checked;if(sel&&sel.d===k&&!e.target.checked)clearSel()}});
   $('#terr').onchange=e=>terr.visible=e.target.checked;
-  $('#xray').onchange=()=>{for(const k in meshes)applyMat(k)};
+  $('#xray').onchange=()=>{for(const k in meshes)applyMat(k)};$('#siteOn').onchange=e=>setSite(e.target.checked);$('#qSite').onchange=e=>setSite(e.target.checked);$('#pav').oninput=e=>setPav(e.target.value);$('#qEx').oninput=e=>{SITE.ex=+e.target.value;setEx(SITE.ex)};$('#ex').addEventListener('input',e=>{SITE.ex=+e.target.value;$('#qEx').value=SITE.ex;$('#qexv').textContent=e.target.value.replace('.',',')+'×'});document.querySelectorAll('#qMode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('#qPav').oninput=e=>setPav(e.target.value);$('#bF4').onclick=foto4k;$('#bRot').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=0.6;$('#bRot').setAttribute('aria-pressed',ctl.autoRotate)};$('#bClean').onclick=()=>document.body.classList.add('clean');$('#cleanX').onclick=()=>document.body.classList.remove('clean');document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});
   $('#ex').oninput=e=>{root.scale.y=+e.target.value;$('#exv').textContent=e.target.value.replace('.',',')+'×';setCut()};
   $('#cut').oninput=setCut;$('#cutE').oninput=setCut;$('#cutN').oninput=setCut;$('#cutOff').onclick=()=>{$('#cut').value=22;$('#cutE').value=100;$('#cutN').value=100;setCut()};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
@@ -466,12 +583,12 @@ function recolor(d){const m=meshes[d];if(!m)return;const a=m.geometry.attributes
   for(const e of m.userData.els){const c=ECOL.get(e.i)||(st.orig?e.rgb:dc);for(let v=e.v0;v<e.v0+e.nv;v++){a[v*3]=c[0];a[v*3+1]=c[1];a[v*3+2]=c[2]}}m.geometry.attributes.color.needsUpdate=true}
 function applyMat(d){const st=DSET[d]||{op:1};let op=st.op;if($('#xray').checked&&(d==='TER'||d==='URB'))op=Math.min(op,d==='TER'?0.06:0.14);const M=meshes[d];M.material=M.geometry.groups.length?[mat(op),mat(Math.min(op,BASEOP))]:mat(op)}
 function paint(e,hex,all){const t=all?EL.filter(x=>x.d===e.d&&x.t===e.t&&x.c===e.c):[e];for(const x of t){if(hex)ECOL.set(x.i,hex2(hex));else ECOL.delete(x.i)}recolor(e.d)}
-function view3(v){if(!v)return;if(v==='iso'||v==='top')return fit(v);const D={S:[0,0.18,1],N:[0,0.18,-1],E:[1,0.18,0],W:[-1,0.18,0],B:[0.0001,-1,0.0001]}[v];const b=new THREE.Box3();Object.values(meshes).forEach(m=>{if(m.visible)b.union(boxOf(m))});frame(b,new THREE.Vector3(...D).normalize())}
+function view3(v){if(!v)return;if(v==='imp'||v==='ent')return siteView(v);if(v==='iso'||v==='top')return fit(v);const D={S:[0,0.18,1],N:[0,0.18,-1],E:[1,0.18,0],W:[-1,0.18,0],B:[0.0001,-1,0.0001]}[v];const b=new THREE.Box3();Object.values(meshes).forEach(m=>{if(m.visible)b.union(boxOf(m))});frame(b,new THREE.Vector3(...D).normalize())}
 function foto(){try{R.render(scene,cam);const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='modelo-bim.png';document.body.appendChild(a);a.click();a.remove();$('#tip').textContent='Imagem salva (se o navegador permitir o download).'}catch(err){$('#tip').textContent='Não foi possível salvar a imagem aqui.'}}
 function boxOf(obj){return new THREE.Box3().setFromObject(obj)}
 function frame(box,dir){const c=box.getCenter(new THREE.Vector3()),s=Math.max(box.getSize(new THREE.Vector3()).length(),6);
   const d=dir||new THREE.Vector3().subVectors(cam.position,ctl.target).normalize();ctl.target.copy(c);cam.position.copy(c).addScaledVector(d,s*0.95);pcam.near=Math.max(.05,s/800);pcam.updateProjectionMatrix();if(ORTHO)orthoSize(s*0.95);cam.lookAt(c)}
-function fit(mode){const b=new THREE.Box3();Object.values(meshes).forEach(m=>{if(m.visible)b.union(boxOf(m))});
+function fit(mode){if(mode==='imp'||mode==='ent')return siteView(mode);const b=new THREE.Box3();Object.values(meshes).forEach(m=>{if(m.visible)b.union(boxOf(m))});
   if(mode==='top')frame(b,new THREE.Vector3(0,1,0.0001).normalize());else frame(b,new THREE.Vector3(-0.55,0.75,0.75).normalize());if(mode==='top')cam.position.y*=0.8}
 function fly(e){if(!hl)return;const b=boxOf(hl);b.expandByScalar(4);frame(b)}
 
@@ -557,7 +674,8 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Onde fica: Santarém/PA',s:'Localização',p:'O modelo está em coordenadas geodésicas (SIRGAS 2000 / UTM 21S): cada lote, rua e rede está na posição real do terreno. A planta do projeto aparece sobre o mapa, no lugar exato.',map:true,on:'ALL',x:false,v:'iso'},
+ {h:'Implantação no local',p:'O condomínio no lugar exato onde será construído: relevo e imagem de satélite do entorno, com todos os projetos em SIRGAS 2000 / UTM 21S. Use o controle Pavimento e lotes para ver as redes enterradas.',on:'ALL',x:false,v:'imp'},
+ {h:'O entorno',p:'Vista do bairro, com o relevo do terreno e as vias de acesso ao condomínio.',on:'ALL',x:false,v:'ent'},
  {h:'Visão geral do condomínio',s:'Visão geral',p:'Todas as disciplinas de infraestrutura do Condomínio Essenza reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
  {h:'Viário e lotes',s:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
  {h:'Drenagem pluvial',s:'Drenagem',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},

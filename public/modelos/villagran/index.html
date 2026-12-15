@@ -108,6 +108,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .note{font-size:12.5px;color:var(--mut);margin-top:12px}
 #qp{position:absolute;right:10px;bottom:10px;z-index:3;width:230px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px 6px;font-size:12.5px;box-shadow:0 6px 20px #0002}
 #qp .qs{display:flex;gap:6px;align-items:center;font-weight:600;cursor:pointer}#qp .qr{display:flex;justify-content:space-between;margin-top:6px;color:var(--mut)}#qp .qr b{color:var(--ink);font-weight:600}
+#qMode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px}#qMode button{min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg,#fff);color:var(--ink);font-weight:700;font-size:13.5px;cursor:pointer}#qMode button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 #qp input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0 0}
 #tip{max-width:calc(100% - 270px)!important}
 #cleanX{display:none;position:absolute;right:10px;top:10px;z-index:9;border:0;border-radius:99px;padding:8px 14px;background:#0008;color:#fff;font-size:12.5px;opacity:.35;cursor:pointer}#cleanX:hover{opacity:1}
@@ -191,9 +192,11 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
     <button id="bEnt" class="ent">Entregáveis</button>
   </div>
   <div id="tip"></div>
-  <div id="qp" aria-label="Controles rápidos"><label class="qs"><input type="checkbox" id="qSite" checked> Relevo e satélite</label>
+  <div id="qp" aria-label="Controles rápidos"><div id="qMode"><button data-m="2d" aria-pressed="false">Planta</button><button data-m="3d" aria-pressed="true">3D</button></div><label class="qs"><input type="checkbox" id="qSite" checked> Relevo e satélite</label>
    <div class="qr"><span>Pavimento e lotes</span><b id="qpv">opaco</b></div>
-   <input type="range" id="qPav" min="0" max="95" step="1" value="0" aria-label="Transparência do pavimento e dos lotes"></div>
+   <input type="range" id="qPav" min="0" max="95" step="1" value="0" aria-label="Transparência do pavimento e dos lotes">
+   <div class="qr"><span>Exagero do relevo</span><b id="qexv">1×</b></div>
+   <input type="range" id="qEx" min="1" max="5" step="0.25" value="1" aria-label="Exagero vertical do relevo"></div>
   <button id="cleanX" aria-label="Sair da tela limpa">Sair da tela limpa</button>
   <style>
   #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
@@ -357,7 +360,7 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;const b=$('#bRot');if(b)b.setAttribute('aria-pressed',false)});loop();buildSite();if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;siteView('imp')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null;const b=$('#bRot');if(b)b.setAttribute('aria-pressed',false)});loop();buildSite();if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;siteView('imp')}if(location.hash==='#planta'){$('#load')?.remove();ctl.autoRotate=false;setMode('2d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
 }
 /* ===== Implantação no local: relevo (SRTM/Terrarium) + satélite (Esri) carregados no navegador ===== */
 const SITE={zone:22,south:true,RIN:700,GIN:5,ROUT:4200,GOUT:50,meshes:[],ok:false,pav:0,sky:new THREE.Color(0xdbe6ee)};
@@ -450,8 +453,17 @@ function foto4k(){const W=3840,Hh=2160,pr=R.getPixelRatio(),w=view.clientWidth,h
  catch(e){$('#tip').textContent='Este aparelho não conseguiu gerar a imagem 4K.'}
  R.setPixelRatio(pr);R.setSize(w,h,false);size()}
 function nearFar(){const d=cam.position.distanceTo(ctl.target),nn=Math.min(4,Math.max(0.05,d/900));if(Math.abs(pcam.near-nn)>nn*0.2){pcam.near=nn;pcam.far=30000;pcam.updateProjectionMatrix()}}
+/* Planta <-> 3D com transição animada e exagero do relevo */
+let ANI=null;SITE.ex=2;SITE.mode='3d';
+function setEx(v){v=Math.round(v*100)/100;root.scale.y=v;$('#ex').value=v;$('#exv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';$('#qEx').value=v;$('#qexv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';setCut()}
+function tweenTo(pos,tgt,ex,ms){if(ORTHO)setOrtho(false);ctl.autoRotate=false;const p0=cam.position.clone(),t0=ctl.target.clone(),e0=root.scale.y,s=performance.now();
+ ANI=()=>{let k=Math.min(1,(performance.now()-s)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,pos,e);ctl.target.lerpVectors(t0,tgt,e);setEx(e0+(ex-e0)*e);cam.lookAt(ctl.target);if(k>=1)ANI=null}}
+function setMode(m){SITE.mode=m;document.querySelectorAll('#qMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();
+ if(m==='2d'){tweenTo(new THREE.Vector3(c.x,c.y+s*1.35,c.z+0.01),c.clone(),1,1400)}
+ else{tweenTo(new THREE.Vector3(c.x-0.5*s*1.05,c.y+0.42*s*1.05,c.z+0.78*s*1.05),c.clone(),SITE.ex,1600)}}
 
-function loop(){requestAnimationFrame(loop);ctl.update();nearFar();R.render(scene,cam);placeLabels();placeMapLabels()}
+function loop(){requestAnimationFrame(loop);if(ANI)ANI();ctl.update();nearFar();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
 let LBLG=null;const LBLM={};
 function txtTex(t,fg,bg,bd){const c=document.createElement('canvas'),x=c.getContext('2d'),f='800 88px Overpass, Arial, sans-serif';x.font=f;const w=Math.ceil(x.measureText(t).width)+70;c.width=w;c.height=128;
@@ -483,7 +495,7 @@ function buildUI(){
   $('#discs').addEventListener('click',e=>{if(e.target.id==='rstC'){ECOL.clear();META.disc.forEach(d=>{DSET[d.k]={orig:true,color:DCOL[d.k],op:OPD(d.k)};recolor(d.k);applyMat(d.k)});$('#discs').querySelectorAll('[data-o]').forEach(i=>i.value=OPD(i.dataset.o)*100);$('#discs').querySelectorAll('[data-f]').forEach(i=>i.checked=true)}});
   $('#discs').addEventListener('change',e=>{const k=e.target.dataset.d;if(k){meshes[k].visible=e.target.checked;if(sel&&sel.d===k&&!e.target.checked)clearSel()}});
   $('#terr').onchange=e=>terr.visible=e.target.checked;
-  $('#xray').onchange=()=>{for(const k in meshes)applyMat(k)};$('#siteOn').onchange=e=>setSite(e.target.checked);$('#qSite').onchange=e=>setSite(e.target.checked);$('#pav').oninput=e=>setPav(e.target.value);$('#qPav').oninput=e=>setPav(e.target.value);$('#bF4').onclick=foto4k;$('#bRot').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=0.6;$('#bRot').setAttribute('aria-pressed',ctl.autoRotate)};$('#bClean').onclick=()=>document.body.classList.add('clean');$('#cleanX').onclick=()=>document.body.classList.remove('clean');document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});
+  $('#xray').onchange=()=>{for(const k in meshes)applyMat(k)};$('#siteOn').onchange=e=>setSite(e.target.checked);$('#qSite').onchange=e=>setSite(e.target.checked);$('#pav').oninput=e=>setPav(e.target.value);$('#qEx').oninput=e=>{SITE.ex=+e.target.value;setEx(SITE.ex)};$('#ex').addEventListener('input',e=>{SITE.ex=+e.target.value;$('#qEx').value=SITE.ex;$('#qexv').textContent=e.target.value.replace('.',',')+'×'});document.querySelectorAll('#qMode button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('#qPav').oninput=e=>setPav(e.target.value);$('#bF4').onclick=foto4k;$('#bRot').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;ctl.autoRotateSpeed=0.6;$('#bRot').setAttribute('aria-pressed',ctl.autoRotate)};$('#bClean').onclick=()=>document.body.classList.add('clean');$('#cleanX').onclick=()=>document.body.classList.remove('clean');document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('clean')});
   $('#ex').oninput=e=>{root.scale.y=+e.target.value;$('#exv').textContent=e.target.value.replace('.',',')+'×';setCut()};
   $('#cut').oninput=setCut;$('#cutE').oninput=setCut;$('#cutN').oninput=setCut;$('#cutOff').onclick=()=>{$('#cut').value=22;$('#cutE').value=100;$('#cutN').value=100;setCut()};
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
