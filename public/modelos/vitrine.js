@@ -9,7 +9,7 @@
       nums: [['207', 'lotes'], ['8', 'disciplinas'], ['2.365', 'elementos BIM'], ['0', 'interferências']] },
     { slug: 'essenza', nome: 'Condomínio Essenza', curto: 'Essenza', cidade: 'Santarém/PA',
       img: '/modelos/essenza/fachada_card.webp', img2: '/modelos/essenza/preview.webp',
-      txt: 'Arquitetura da portaria, viário, terraplenagem, drenagem, esgoto com ETE, água e energia federados e compatibilizados.',
+      txt: 'Viário com terraplenagem, 119 lotes, drenagem, esgoto com ETE, água com reservatório e energia, tudo compatibilizado no mesmo modelo.',
       nums: [['119', 'lotes'], ['8', 'disciplinas'], ['1.266', 'elementos BIM'], ['0', 'choques físicos']] }
   ];
   var css = '\
