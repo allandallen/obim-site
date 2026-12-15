@@ -11,6 +11,11 @@ for (const f of files) {
   let buf = Buffer.from(await r.arrayBuffer());
   // imagens servidas pelo próprio site (nada mais da Hostinger)
   if (/\.(js|css|html)$/.test(f)) buf = Buffer.from(buf.toString('utf8').split('https://horizons-cdn.hostinger.com/03404b42-3ed1-43b5-9ee2-d7aa3e65abf9').join('/cdn'));
+  // Apresentação da BSO (MT-020): entra o projeto geométrico e a foto aérea da obra pronta antes das fotos que já existiam
+  if (/^assets\/index-[^/]+\.js$/.test(f)) { const t = buf.toString('utf8'); const re = /\{src:`\$\{\w+\}\/91fcf669543b23317359c1efe8d88fef\.jpg`,title:"Vista aérea do complexo BSO/;
+    if (re.test(t)) buf = Buffer.from(t.replace(re, (m) => JSON.stringify({ src: '/obras/bso-projeto.webp', title: 'Projeto: implantação da BSO na MT-020', caption: 'Planta do projeto geométrico da Base de Serviço Operacional (BSO): faixas de desaceleração e de aceleração com tapers de 70 m, baias de caminhões, estacionamento de veículos pesados, abrigo de veículos da BSO e barreira rígida, dimensionados por quadro de velocidades (rodovia a 80 km/h).' })
+      + ',' + JSON.stringify({ src: '/obras/bso-aerea.webp', title: 'Obra executada: a BSO pronta, vista de cima', caption: 'Foto aérea da base concluída: coberturas metálicas, pátio, estacionamento com vaga acessível, faixas de mudança de velocidade e zebrado executados conforme o projeto da Office BIM.' }) + ',' + m));
+    else console.log('aviso: galeria da BSO não encontrada no pacote do site'); }
   await writeFile(out, buf);
 }
 // Assistente virtual (orbe) em todas as páginas
