@@ -448,6 +448,19 @@ function fit(mode){const b=new THREE.Box3();Object.values(meshes).forEach(m=>{if
   if(mode==='top')frame(b,new THREE.Vector3(0,1,0.0001).normalize());else frame(b,new THREE.Vector3(-0.55,0.75,0.75).normalize());if(mode==='top')cam.position.y*=0.8}
 function fly(e){if(!hl)return;const b=boxOf(hl);b.expandByScalar(4);frame(b)}
 
+// órbita de precisão: 1,2 s depois de aproximar ou deslocar, o centro do giro passa a ser o ponto do modelo no meio da tela
+// (a câmera não se mexe; só o pivô muda), então o giro acontece em torno do que está sendo olhado e não do condomínio inteiro
+let PIVT=0,PIVM=null;
+function pivoCentro(){if(document.body.classList.contains('touron'))return;const r=canvas.getBoundingClientRect();if(!r.width)return;
+  const h=pick({clientX:r.left+r.width/2,clientY:r.top+r.height/2});let P=h?h.point.clone():null;
+  if(!P){const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-(BB?BB.getCenter(new THREE.Vector3()).y:0));ray.setFromCamera(new THREE.Vector2(0,0),cam);P=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,P))return}
+  if(P.distanceTo(ctl.target)<0.05)return;ctl.target.copy(P);ctl.update();
+  if(!PIVM){PIVM=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:.9,depthTest:false}));PIVM.renderOrder=999;scene.add(PIVM)}
+  const s=cam.isOrthographicCamera?6/cam.zoom:cam.position.distanceTo(P)*0.008;PIVM.scale.setScalar(s);PIVM.position.copy(P);PIVM.visible=true;clearTimeout(PIVM.t);PIVM.t=setTimeout(()=>PIVM.visible=false,900)}
+function pivoDepois(){clearTimeout(PIVT);PIVT=setTimeout(pivoCentro,1200)}
+canvas.addEventListener('wheel',pivoDepois,{passive:true});canvas.addEventListener('touchend',pivoDepois,{passive:true});
+canvas.addEventListener('pointerup',e=>{if(e.button===1||e.button===2||ctl.mouseButtons.LEFT===THREE.MOUSE.PAN||e.pointerType==='touch')pivoDepois()});
+canvas.addEventListener('pointerdown',()=>clearTimeout(PIVT));
 function pick(ev){
   const r=canvas.getBoundingClientRect();const p=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
   ray.setFromCamera(p,cam);const objs=Object.values(meshes).filter(m=>m.visible);if(terr.visible)objs.push(terr);
