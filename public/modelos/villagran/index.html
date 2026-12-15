@@ -482,7 +482,7 @@ function buildClash(){
 function buildProj(){
   const L={},N={};for(const e of EL){const p=DADOS(e);const c=p['Comprimento (m)'];if(e.c==='Pipesegment'||e.c==='Cablesegment'){L[e.d]=(L[e.d]||0)+(+c||0)}N[e.d+e.c]=(N[e.d+e.c]||0)+1}
   const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
-  $('#proj').innerHTML=`<p style="margin-top:0">Modelo federado com as seis disciplinas de infraestrutura, compatibilizadas no Navisworks. Cada elemento carrega os dados do projeto: diâmetro, material, cotas, trecho e rua.</p>
+  $('#proj').innerHTML=`<p style="margin-top:0">Modelo federado com as oito disciplinas de infraestrutura (viário e terraplenagem, lotes, drenagem, esgoto, ETE, água, reservatório e energia), compatibilizadas no Navisworks. Cada elemento carrega os dados do projeto: diâmetro, material, cotas, trecho e rua.</p>
   <dl class="kv">${row('Empreendimento','Condomínio Rios Village Marina')}${row('Local','Ananindeua/PA')}${row('Sistema de coordenadas','SIRGAS 2000 / UTM 22S')}${row('Elementos no modelo',EL.length.toLocaleString('pt-BR'))}</dl>
   <div class="sub">Quantidades lidas do modelo</div><dl class="kv">
   ${row('Drenagem: tubulação',fmt(L.DRE||0)+' m')}${row('Drenagem: PVs, caixas e BLs',N.DREDistributionchamberelement||0)}
