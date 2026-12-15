@@ -297,6 +297,8 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=2)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const CLASSES={Tank:'Unidade / tanque',Site:'Área',Fence:'Cercamento',Footing:'Fundação',Building:'Edificação',Well:'Poço',Pipe:'Tubulação',Pipesegment:'Tubulação',Distributionchamberelement:'Poço de visita / caixa',Cablesegment:'Cabo / vão de rede',Member:'Poste',Transformer:'Transformador',Slab:'Laje / pavimento',Buildingelementproxy:'Elemento',Pipefitting:'Conexão'};
+// viário (com calçadas) e lotes já vêm meio transparentes, para ver as redes enterradas por baixo
+const OPD=k=>/^(TER|URB)$/.test(k)?0.5:1;
 const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828',ETE:'#2e9aa8',RES:'#7aa7d9',ARQ:'#e0a84a',ARQX:'#9aa0a6'};
 let META,EL,byG={},meshes={},terr,sel=null,hl=null,meas=false,mpts=[],mobj=[],labels=[];
 const view=$('#view'),canvas=$('#c');
@@ -387,11 +389,11 @@ function placeMapLabels(){if(!LBLG)return;const on=$('#nums').checked;LBLG.visib
 
 
 function buildUI(){
-  $('#discs').innerHTML=META.disc.map(d=>`<div class="dg"><label class="disc"><input type="checkbox" ${d.off?'':'checked'} data-d="${d.k}"><input type="color" class="dc" value="${DCOL[d.k]}" data-c="${d.k}" aria-label="Cor de ${esc(d.n)}"><span>${esc(d.n)}</span><small>${d.ne}</small></label><div class="dop"><span>Transparência</span><input type="range" min="5" max="100" value="100" data-o="${d.k}" aria-label="Opacidade de ${esc(d.n)}"><label><input type="checkbox" checked data-f="${d.k}"> cores do arquivo</label></div></div>`).join('')+'<button class="copy" id="rstC" style="margin-top:8px">Restaurar cores e transparências</button>';
-  META.disc.forEach(d=>DSET[d.k]={orig:true,color:DCOL[d.k],op:1});
+  $('#discs').innerHTML=META.disc.map(d=>`<div class="dg"><label class="disc"><input type="checkbox" ${d.off?'':'checked'} data-d="${d.k}"><input type="color" class="dc" value="${DCOL[d.k]}" data-c="${d.k}" aria-label="Cor de ${esc(d.n)}"><span>${esc(d.n)}</span><small>${d.ne}</small></label><div class="dop"><span>Transparência</span><input type="range" min="5" max="100" value="${OPD(d.k)*100}" data-o="${d.k}" aria-label="Opacidade de ${esc(d.n)}"><label><input type="checkbox" checked data-f="${d.k}"> cores do arquivo</label></div></div>`).join('')+'<button class="copy" id="rstC" style="margin-top:8px">Restaurar cores e transparências</button>';
+  META.disc.forEach(d=>{DSET[d.k]={orig:true,color:DCOL[d.k],op:OPD(d.k)};if(OPD(d.k)<1&&meshes[d.k])applyMat(d.k)});
   $('#discs').addEventListener('input',e=>{const t=e.target;if(t.dataset.c){DSET[t.dataset.c].color=t.value;DSET[t.dataset.c].orig=false;$(`[data-f="${t.dataset.c}"]`).checked=false;recolor(t.dataset.c)}if(t.dataset.o){DSET[t.dataset.o].op=t.value/100;applyMat(t.dataset.o)}});
   $('#discs').addEventListener('change',e=>{const t=e.target;if(t.dataset.f){DSET[t.dataset.f].orig=t.checked;recolor(t.dataset.f)}});
-  $('#discs').addEventListener('click',e=>{if(e.target.id==='rstC'){ECOL.clear();META.disc.forEach(d=>{DSET[d.k]={orig:true,color:DCOL[d.k],op:1};recolor(d.k);applyMat(d.k)});$('#discs').querySelectorAll('[data-o]').forEach(i=>i.value=100);$('#discs').querySelectorAll('[data-f]').forEach(i=>i.checked=true)}});
+  $('#discs').addEventListener('click',e=>{if(e.target.id==='rstC'){ECOL.clear();META.disc.forEach(d=>{DSET[d.k]={orig:true,color:DCOL[d.k],op:OPD(d.k)};recolor(d.k);applyMat(d.k)});$('#discs').querySelectorAll('[data-o]').forEach(i=>i.value=OPD(i.dataset.o)*100);$('#discs').querySelectorAll('[data-f]').forEach(i=>i.checked=true)}});
   $('#discs').addEventListener('change',e=>{const k=e.target.dataset.d;if(k){meshes[k].visible=e.target.checked;if(sel&&sel.d===k&&!e.target.checked)clearSel()}});
   $('#terr').onchange=e=>terr.visible=e.target.checked;
   $('#xray').onchange=()=>{for(const k in meshes)applyMat(k)};
