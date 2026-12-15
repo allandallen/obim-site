@@ -126,7 +126,7 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
   <div class="pane on" id="p-disc">
     <div id="discs"></div>
     <label class="disc"><input type="checkbox" id="nums" checked><span class="sw" style="background:#fff;border-color:#6fb253"></span><span>Números dos lotes e nomes das ruas</span><small>rótulos</small></label>
-    <label class="disc"><input type="checkbox" id="siteOn" checked><span class="sw" style="background:linear-gradient(135deg,#5d7a3a,#a39a73)"></span><span>Entorno: relevo e satélite</span><small>implantação</small></label><input type="checkbox" id="terr" hidden><div class="sub">Transparência do pavimento e dos lotes: <span id="pavv">opaco</span></div><input type="range" id="pav" min="0" max="95" step="1" value="0" style="width:100%;accent-color:var(--acc)" aria-label="Transparência do pavimento e dos lotes">
+    <label class="disc"><input type="checkbox" id="siteOn" checked><span class="sw" style="background:linear-gradient(135deg,#5d7a3a,#a39a73)"></span><span>Satélite do entorno</span><small>implantação</small></label><input type="checkbox" id="terr" hidden><div class="sub">Transparência do pavimento e dos lotes: <span id="pavv">opaco</span></div><input type="range" id="pav" min="0" max="95" step="1" value="0" style="width:100%;accent-color:var(--acc)" aria-label="Transparência do pavimento e dos lotes">
     <div class="sub">Visualização</div>
     <label class="disc"><input type="checkbox" id="xray"><span class="sw" style="background:linear-gradient(#fff8,#0001)"></span><span>Raio-X do viário e dos lotes</span><small>vê as redes</small></label>
     <div class="sub">Exagero vertical: <span id="exv">1×</span></div>
@@ -192,11 +192,9 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
     <button id="bEnt" class="ent">Entregáveis</button>
   </div>
   <div id="tip"></div>
-  <div id="qp" aria-label="Controles rápidos"><div id="qMode"><button data-m="2d" aria-pressed="false">Planta</button><button data-m="3d" aria-pressed="true">3D</button></div><label class="qs"><input type="checkbox" id="qSite" checked> Relevo e satélite</label>
+  <div id="qp" aria-label="Controles rápidos"><div id="qMode"><button data-m="2d" aria-pressed="true">Planta</button><button data-m="3d" aria-pressed="false">3D</button></div><label class="qs"><input type="checkbox" id="qSite" checked> Satélite do entorno</label>
    <div class="qr"><span>Pavimento e lotes</span><b id="qpv">opaco</b></div>
-   <input type="range" id="qPav" min="0" max="95" step="1" value="0" aria-label="Transparência do pavimento e dos lotes">
-   <div class="qr"><span>Exagero do relevo</span><b id="qexv">1×</b></div>
-   <input type="range" id="qEx" min="1" max="5" step="0.25" value="1" aria-label="Exagero vertical do relevo"></div>
+   <input type="range" id="qPav" min="0" max="95" step="1" value="0" aria-label="Transparência do pavimento e dos lotes"><b id="qexv" hidden></b><input type="range" id="qEx" hidden value="1"></div>
   <button id="cleanX" aria-label="Sair da tela limpa">Sair da tela limpa</button>
   <style>
   #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
@@ -360,7 +358,7 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null;const b=$('#bRot');if(b)b.setAttribute('aria-pressed',false)});loop();buildSite();if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;siteView('imp')}if(location.hash==='#planta'){$('#load')?.remove();ctl.autoRotate=false;setMode('2d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null;const b=$('#bRot');if(b)b.setAttribute('aria-pressed',false)});loop();buildSite();SITE.mode='2d';{const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();ctl.target.copy(c);cam.position.set(c.x,c.y+s*1.35,c.z+0.01);cam.lookAt(c)}if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;siteView('imp')}if(location.hash==='#planta'){$('#load')?.remove();ctl.autoRotate=false;setMode('2d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();ctl.autoRotate=false};
 }
 /* ===== Implantação no local: relevo (SRTM/Terrarium) + satélite (Esri) carregados no navegador ===== */
 const SITE={zone:22,south:true,RIN:700,GIN:5,ROUT:4200,GOUT:50,meshes:[],ok:false,pav:0,sky:new THREE.Color(0xdbe6ee)};
@@ -425,13 +423,13 @@ function terrMesh(nx,x0,z0,g,hfun,tex,skip,tint){const P=new Float32Array(nx*nx*
  const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,color:tex.ok?0xffffff:0x9fae86});
  if(tex.ok){const t=new THREE.CanvasTexture(tex.c);t.anisotropy=R.capabilities.getMaxAnisotropy();m.map=t}
  const me=new THREE.Mesh(G,m);me.userData.site=1;me.renderOrder=-1;return me}
-async function buildSite(){const tip=$('#tip');tip.textContent='Carregando relevo e satélite do entorno…';
+async function buildSite(){const tip=$('#tip');tip.textContent='Carregando o satélite do entorno…';
  try{const c=BB.getCenter(new THREE.Vector3()),cx=Math.round(c.x/SITE.GOUT)*SITE.GOUT,cz=Math.round(c.z/SITE.GOUT)*SITE.GOUT;SITE.c=[cx,cz];
   const PG=projGrid(cx,cz);
   let floor=1e9;for(const k of['DRE','RDE','RDA']){const a=ORIG[k];if(a)for(let i=1;i<a.length;i+=3)if(a[i]<floor)floor=a[i]}if(floor>1e8)floor=PG.zmed-3;floor-=0.6;SITE.floor=floor;
   const bOut=boxLL(cx,cz,SITE.ROUT+SITE.GOUT),bIn=boxLL(cx,cz,SITE.RIN+10),small=innerWidth<760;
-  const[EL13,IMo,IMi]=await Promise.all([mosaic(13,bOut,TERRA,'#808080'),mosaic(small?14:15,bOut,SAT,'#7d8a6a',1),mosaic(small?17:18,bIn,SAT,'#7d8a6a',1)]);
-  const elev=sampler(EL13);
+  const EL13=null;const[IMo,IMi]=await Promise.all([mosaic(small?14:15,bOut,SAT,'#7d8a6a',1),mosaic(small?17:18,bIn,SAT,'#7d8a6a',1)]);
+  const elev=null;/* sem relevo: satélite plano na cota do projeto */
   /* ajuste de nível: relevo SRTM x cota do projeto na borda */
   let off=0;if(elev){const a=[];for(let o=0;o<PG.n*PG.n;o+=3)if(PG.D[o]>40&&PG.D[o]<140){const i=o%PG.n,j=(o-i)/PG.n,[la,lo]=utm2ll(PG.x0+i*SITE.GIN+META.origin[0],-(PG.z0+j*SITE.GIN)+META.origin[1]);a.push(PG.Z[o]-elev(la,lo))}a.sort((p,q)=>p-q);off=a.length?a[a.length>>1]:0}
   const H=(la,lo,fb)=>elev?elev(la,lo)+off:fb;
@@ -439,10 +437,10 @@ async function buildSite(){const tip=$('#tip');tip.textContent='Carregando relev
     if(PG.occ[o]){const edge=(i>0&&!PG.occ[o-1])||(i<n-1&&!PG.occ[o+1])||(j>0&&!PG.occ[o-n])||(j<n-1&&!PG.occ[o+n]);return edge?{y:PG.Z[o]-0.35,pit:0}:{y:floor,pit:1}}
     const zb=PG.Z[o]-0.35,s=smooth(0,240,PG.D[o]);return{y:zb+(H(la,lo,zb)-zb)*s,pit:0}},IMi,null,1);
   const g=SITE.GOUT,no=Math.round(2*SITE.ROUT/g)+1,ox=cx-SITE.ROUT,oz=cz-SITE.ROUT,lim=SITE.RIN-g;
-  const outer=terrMesh(no,ox,oz,g,(i,j,la,lo)=>({y:H(la,lo,PG.zmed)-1.2,pit:0}),IMo,(i,j)=>{const x=ox+i*g-cx,z=oz+j*g-cz;return x>=-lim&&x+g<=lim&&z>=-lim&&z+g<=lim},0.97);
+  const outer=terrMesh(no,ox,oz,g,(i,j,la,lo)=>({y:PG.zmed-0.5,pit:0}),IMo,(i,j)=>{const x=ox+i*g-cx,z=oz+j*g-cz;return x>=-lim&&x+g<=lim&&z>=-lim&&z+g<=lim},0.97);
   for(const m of[outer,inner]){root.add(m);SITE.meshes.push(m)}
   SITE.ok=true;setSite($('#siteOn').checked);
-  tip.textContent=IMi.ok?(elev?'Entorno carregado: relevo e satélite':'Satélite carregado (relevo indisponível)'):'Não foi possível carregar o satélite agora';setTimeout(()=>{if(tip.textContent.startsWith('Entorno')||tip.textContent.startsWith('Sat'))tip.textContent=''},5000);
+  tip.textContent=IMi.ok?'Satélite do entorno carregado':'Não foi possível carregar o satélite agora';setTimeout(()=>{if(tip.textContent.startsWith('Sat'))tip.textContent=''},5000);
  }catch(e){console.warn(e);tip.textContent='Entorno indisponível nesta conexão'}}
 function setSite(on){SITE.meshes.forEach(m=>m.visible=on);scene.background=on&&SITE.ok?SITE.sky:null;scene.fog.near=on?2600:1e6;scene.fog.far=on?8200:2e6;$('#siteOn').checked=on;$('#qSite').checked=on}
 function setPav(v){v=+v;SITE.pav=v;for(const k of['TER','URB'])if(DSET[k]){DSET[k].op=Math.max(0.05,1-v/100);const s=$(`#discs [data-o="${k}"]`);if(s)s.value=Math.round(DSET[k].op*100);applyMat(k)}
@@ -458,7 +456,7 @@ function foto4k(){const W=3840,Hh=2160,pr=R.getPixelRatio(),w=view.clientWidth,h
  R.setPixelRatio(pr);R.setSize(w,h,false);size()}
 function nearFar(){const d=cam.position.distanceTo(ctl.target),nn=Math.min(4,Math.max(0.05,d/900));if(Math.abs(pcam.near-nn)>nn*0.2){pcam.near=nn;pcam.far=30000;pcam.updateProjectionMatrix()}}
 /* Planta <-> 3D com transição animada e exagero do relevo */
-let ANI=null;SITE.ex=2;SITE.mode='3d';
+let ANI=null;SITE.ex=1;SITE.mode='3d';
 function setEx(v){v=Math.round(v*100)/100;root.scale.y=v;$('#ex').value=v;$('#exv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';$('#qEx').value=v;$('#qexv').textContent=String(Math.round(v*10)/10).replace('.',',')+'×';setCut()}
 function tweenTo(pos,tgt,ex,ms){if(ORTHO)setOrtho(false);ctl.autoRotate=false;const p0=cam.position.clone(),t0=ctl.target.clone(),e0=root.scale.y,s=performance.now();
  ANI=()=>{let k=Math.min(1,(performance.now()-s)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,pos,e);ctl.target.lerpVectors(t0,tgt,e);setEx(e0+(ex-e0)*e);cam.lookAt(ctl.target);if(k>=1)ANI=null}}
@@ -642,8 +640,8 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Implantação no local',p:'O condomínio no lugar exato onde será construído: relevo e imagem de satélite do entorno, com todos os projetos em SIRGAS 2000 / UTM 22S. Use o controle Pavimento e lotes para ver as redes enterradas.',on:'ALL',x:false,v:'imp'},
- {h:'O entorno',p:'Vista do bairro, com o relevo do terreno e as vias de acesso ao condomínio.',on:'ALL',x:false,v:'ent'},
+ {h:'Implantação no local',p:'O condomínio no lugar exato onde será construído: imagem de satélite do entorno, com todos os projetos em SIRGAS 2000 / UTM 22S. Use o controle Pavimento e lotes para ver as redes enterradas.',on:'ALL',x:false,v:'imp'},
+ {h:'O entorno',p:'Vista do bairro e das vias de acesso ao condomínio.',on:'ALL',x:false,v:'ent'},
  {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Rios Village Marina reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
  {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
  {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
