@@ -128,7 +128,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <div class="sub">Corte vertical norte–sul: <span id="cutnv">desligado</span></div>
     <input type="range" id="cutN" min="0" max="100" step="0.5" value="100" style="width:100%;accent-color:var(--acc)">
     <button class="copy" id="cutOff" style="margin-top:10px">Remover cortes</button>
-    <p class="note">Arraste para girar em qualquer direção (inclusive por baixo), botão direito para deslocar, roda para aproximar. No celular: um dedo gira, dois dedos aproximam e deslocam. Clique num elemento para ver as informações BIM.</p>
+    <p class="note">Arraste para girar em qualquer direção (inclusive por baixo), botão direito para deslocar, roda para aproximar, Shift + roda ou Shift + arrastar para deslocar. No celular: um dedo gira, dois dedos arrastam e a pinça aproxima. Clique num elemento para ver as informações BIM.</p>
   </div>
   <div class="pane" id="p-el">
     <input type="search" id="q" placeholder="Buscar: PV-10, TUBO-227, Lote 12, Rua…">
@@ -283,14 +283,19 @@ const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawin
 const scene=new THREE.Scene(),root=new THREE.Group();scene.add(root);
 const pcam=new THREE.PerspectiveCamera(40,1,0.3,6000),ocam=new THREE.OrthographicCamera(-1,1,1,-1,-6000,6000);let cam=pcam,ORTHO=false;
 const ctl=new THREE.OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.PAN};ctl.dampingFactor=.12;ctl.screenSpacePanning=true;ctl.minPolarAngle=0;ctl.maxPolarAngle=Math.PI;ctl.rotateSpeed=0.9;
-ctl.enableZoom=false;ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.PAN};
+ctl.enableZoom=false;ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN}; // dois dedos arrastam (pan); a pinça aproxima pelo zAt
+// Shift segurado: botão esquerdo também desloca (como Shift + roda pressionada no Navisworks/Civil 3D)
+addEventListener('keydown',e=>{if(e.key==='Shift')ctl.mouseButtons.LEFT=THREE.MOUSE.PAN});addEventListener('keyup',e=>{if(e.key==='Shift')ctl.mouseButtons.LEFT=THREE.MOUSE.ROTATE});addEventListener('blur',()=>ctl.mouseButtons.LEFT=THREE.MOUSE.ROTATE);
+function panPx(dx,dy){const h=canvas.clientHeight||1;let k;if(cam.isOrthographicCamera)k=(cam.top-cam.bottom)/cam.zoom/h;else k=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)/h;
+  const R=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),U=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1),d=R.multiplyScalar(-dx*k).add(U.multiplyScalar(dy*k));cam.position.add(d);ctl.target.add(d);ctl.update()}
 function zAt(cx,cy,f){const r=canvas.getBoundingClientRect();const n=new THREE.Vector2((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);
  if(cam.isOrthographicCamera){ray.setFromCamera(n,cam);const b=ray.ray.origin.clone();cam.zoom=Math.min(Math.max(cam.zoom/f,0.02),800);cam.updateProjectionMatrix();ray.setFromCamera(n,cam);const d=b.sub(ray.ray.origin);cam.position.add(d);ctl.target.add(d);ctl.update();return}
  let P=null;try{const h=pick({clientX:cx,clientY:cy});if(h)P=h.point.clone()}catch(e){}
  if(!P){ray.setFromCamera(n,cam);const pl=new THREE.Plane().setFromNormalAndCoplanarPoint(cam.getWorldDirection(new THREE.Vector3()),ctl.target);P=new THREE.Vector3();if(!ray.ray.intersectPlane(pl,P))P=ctl.target.clone()}
  if(f<1&&cam.position.distanceTo(P)<1.2)return;if(f>1&&cam.position.distanceTo(ctl.target)>4000)return;
  cam.position.sub(P).multiplyScalar(f).add(P);ctl.target.sub(P).multiplyScalar(f).add(P);ctl.update()}
-canvas.addEventListener('wheel',e=>{e.preventDefault();zAt(e.clientX,e.clientY,e.deltaY>0?1.18:1/1.18)},{passive:false});
+// roda: aproxima no ponto do cursor; Shift + roda ou dois dedos de lado no touchpad: desloca (pan); pinça no touchpad (Ctrl): aproxima
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(e.shiftKey||(!e.ctrlKey&&Math.abs(e.deltaX)>Math.abs(e.deltaY)*0.5&&Math.abs(e.deltaX)>1)){const dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX,dy=e.shiftKey&&!e.deltaX?0:e.deltaY;panPx(-dx,-dy);return}if(e.ctrlKey){zAt(e.clientX,e.clientY,Math.exp(e.deltaY*0.01));return}zAt(e.clientX,e.clientY,e.deltaY>0?1.18:1/1.18)},{passive:false});
 let pd=0;const td=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 canvas.addEventListener('touchstart',e=>{pd=e.touches.length==2?td(e.touches):0},{passive:true});
 canvas.addEventListener('touchmove',e=>{if(e.touches.length!=2||!pd)return;const d=td(e.touches);if(d>0&&Math.abs(d-pd)>2){zAt((e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2,pd/d);pd=d}},{passive:true});
