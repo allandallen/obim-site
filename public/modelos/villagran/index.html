@@ -30,9 +30,10 @@ header .mark{width:42px;height:42px;border-radius:8px;background:linear-gradient
 header h1{font-size:clamp(20px,2.6vw,28px);line-height:1.05;margin:0;font-weight:800;letter-spacing:.02em;color:light-dark(#0E3A8C,#e7eef0)}
 .hb{display:flex;align-items:center;gap:10px;margin-left:auto}
 .tourbtn{background:var(--acc);color:#fff;border:0;border-radius:99px;padding:0 18px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
+.thm{min-width:44px}
 .qrbtn{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 16px;height:42px;font-weight:700;cursor:pointer;white-space:nowrap}
 #qrd{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:20;padding:16px}#qrd.on{display:grid}
-#qrd>div{background:#fff;color:#13242e;border-radius:16px;padding:22px;text-align:center;width:min(380px,100%)}#qrd img{width:100%;max-width:300px;height:auto;image-rendering:pixelated}#qrd h3{margin:0;font-size:22px}#qrd p{margin:4px 0 10px;font-size:14px;color:#5b6b73}#qrd code{display:block;margin:8px 0 12px;font-size:14px}#qrd button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;cursor:pointer;font-weight:600;margin:0 4px}#qrd button.p{background:#d6127e;color:#fff;border-color:#d6127e}
+#qrd>div{background:#fff;color:#13242e;border-radius:16px;padding:22px;text-align:center;width:min(380px,100%)}#qrd img.cz{width:100%;max-width:300px;height:auto;border-radius:10px;display:block;margin:0 auto}#qrd>div{max-height:94vh;overflow:auto}#qrd .qb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#qrd .qb>*{height:44px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;color:#13242e;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;margin:0;font-size:14px}#qrd .qb .p{background:#d6127e;color:#fff;border-color:#d6127e}#qrd .qx{width:100%}#qrd h3{margin:0;font-size:22px}#qrd p{margin:4px 0 10px;font-size:14px;color:#5b6b73}#qrd code{display:block;margin:8px 0 12px;font-size:14px}#qrd button{height:44px;padding:0 18px;border-radius:99px;border:1px solid #dfe3dc;background:#fff;cursor:pointer;font-weight:600;margin:0 4px}#qrd button.p{background:#d6127e;color:#fff;border-color:#d6127e}
 header p{margin:0;color:var(--mut);font-size:13px}
 header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 .main{display:grid;grid-template-columns:320px minmax(0,1fr) 320px;min-height:0}
@@ -45,7 +46,7 @@ header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
   <div class="mark" aria-hidden="true"></div>
   <div><h1>CONDOMÍNIO RIOS VILLAGE MARINA</h1>
   <p>Modelo BIM federado de infraestrutura · Ananindeua/PA</p></div>
-  <div class="hb"><button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button>
+  <div class="hb"><button id="bTour" class="tourbtn">▶ Apresentação</button><button id="bQR" class="qrbtn">QR Code</button><button id="bTheme" class="qrbtn thm" aria-label="Alternar modo claro e escuro">☾ Escuro</button>
   <div class="rev">Compatibilização 14/12/2026<br><b>Office BIM</b> · Projetos e Consultorias</div></div>
 </header>
 <style>
@@ -72,9 +73,9 @@ header .rev{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
 #lb .lv{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom;display:grid;place-items:center}
 #lb .lv img{max-width:none;background:#fff;transform-origin:0 0}
 </style>
-<div id="ent" role="dialog" aria-label="Entregáveis do projeto"><div class="eh"><div><h2>Entregáveis do projeto</h2><p>Pranchas, detalhes e memoriais emitidos para execução</p></div><button id="entX">Voltar ao 3D</button></div><div class="chips" id="entC"></div><div class="eb" id="entB"></div></div>
-<div id="lb" role="dialog" aria-label="Prancha ampliada"><div class="lt"><button id="lbP" aria-label="Anterior">‹</button><b id="lbT"></b><button id="lbM" aria-label="Diminuir">−</button><button id="lbZ" aria-label="Aumentar">+</button><button id="lbF">Ajustar</button><a id="lbD" target="_blank" rel="noopener">PDF</a><button id="lbN" aria-label="Próxima">›</button><button id="lbX">Fechar</button></div><div class="lv" id="lbV"><img id="lbI" alt=""></div></div>
-<div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><h3>CONDOMÍNIO RIOS VILLAGE MARINA</h3><p>Aponte a câmera do celular para abrir o modelo 3D</p><img id="qri" alt="QR Code do modelo BIM do Condomínio Rios Village Marina"><code id="qru"></code><button class="p" id="qrc">Copiar link</button><button id="qrx">Fechar</button></div></div>
+<div id="ent" role="dialog" aria-label="Entregáveis do projeto"><div class="eh"><div><h2>Entregáveis do projeto</h2><p>Pranchas, detalhes e memoriais emitidos para execução</p></div><button id="entX">◧ Ver modelo 3D</button></div><div class="chips" id="entC"></div><div class="eb" id="entB"></div></div>
+<div id="lb" role="dialog" aria-label="Prancha ampliada"><div class="lt"><button id="lbP" aria-label="Anterior">‹</button><b id="lbT"></b><button id="lbM" aria-label="Diminuir">−</button><button id="lbZ" aria-label="Aumentar">+</button><button id="lbF">Ajustar</button><a id="lbD" target="_blank" rel="noopener">PDF</a><button id="lbN" aria-label="Próxima">›</button><button id="lbX">Voltar às pranchas</button></div><div class="lv" id="lbV"><img id="lbI" alt=""></div></div>
+<div id="qrd" role="dialog" aria-label="QR Code do modelo"><div><img id="qri" class="cz" alt="Cartaz com QR Code do modelo BIM do Condomínio Rios Village Marina"><code id="qru"></code><div class="qb"><button class="p" id="qrs">Enviar QR Code</button><a id="qrw" target="_blank" rel="noopener">WhatsApp</a><a id="qrd2" download>Baixar imagem</a><button id="qrc">Copiar link</button></div><button id="qrx" class="qx">Fechar</button></div></div>
 <div class="main">
 <style>
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
@@ -155,7 +156,8 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
 .tools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tools button:focus-visible,.it:focus-visible,.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #load{position:fixed;inset:0;display:grid;place-items:center;z-index:30;overflow:auto;background:radial-gradient(120% 90% at 70% 10%,rgba(26,134,165,.5) 0,rgba(14,58,140,.72) 55%,rgba(8,31,77,.9) 100%);color:#fff;text-align:center;padding:24px}
-#load>div{width:min(620px,92%)}
+#load>.lc{width:min(620px,92%);position:relative;z-index:1}
+#load .cov{position:absolute;inset:0;z-index:0}#load .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}#load .cov img.on{opacity:1}#load .cov::after{content:'';position:absolute;inset:0;background:linear-gradient(#08142ecc,#08142e99 40%,#08142ee6)}
 #load .k{font-size:14px;opacity:.85;letter-spacing:.04em}
 #load h2{font-size:clamp(38px,7vw,76px);line-height:1;margin:10px 0 8px;font-weight:800;letter-spacing:.01em}
 #load h2 span{display:block;font-size:.42em;font-weight:600;letter-spacing:.18em;opacity:.9;margin-bottom:6px}
@@ -195,6 +197,17 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
    <input type="checkbox" id="qSite" checked hidden><b id="qpv" hidden></b><input type="range" id="qPav" hidden value="0"><b id="qexv" hidden></b><input type="range" id="qEx" hidden value="1"></div>
   <button id="cleanX" aria-label="Sair da tela limpa">Sair da tela limpa</button>
   <style>
+  #mini{position:absolute;right:10px;top:10px;width:270px;height:200px;z-index:3;border-radius:12px;overflow:hidden;border:2px solid #fff;box-shadow:0 6px 20px #0004;background:#e9ede4;cursor:pointer}
+  #mini .mm{position:absolute;inset:0}#mini .mm img.fb{width:100%;height:100%;object-fit:contain}
+  #mini .cap{position:absolute;left:0;right:0;bottom:0;z-index:500;background:linear-gradient(transparent,#000a);color:#fff;font-size:12px;font-weight:700;padding:14px 10px 6px;pointer-events:none}
+  #mini .x{position:absolute;right:6px;top:6px;z-index:501;width:30px;height:30px;border-radius:99px;border:0;background:#13242ee0;color:#fff;cursor:pointer;font-size:14px}
+  #miniOpen{position:absolute;right:10px;top:10px;z-index:3;height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700;cursor:pointer;display:none}
+  body.mapon #mini,body.mapon #miniOpen{display:none!important}
+  @media(max-width:760px){#mini{top:54px;right:8px;width:132px;height:118px}#mini .cap{font-size:10.5px;padding:10px 6px 4px}#miniOpen{top:54px;right:8px}}
+  </style>
+  <div id="mini" role="button" aria-label="Planta de situação: toque para ampliar o mapa"><div class="mm" id="miniM"></div><div class="cap">Situação · toque para ampliar</div><button class="x" id="miniX" aria-label="Fechar planta de situação">✕</button></div>
+  <button id="miniOpen">Planta de situação</button>
+  <style>
   #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
   #map .lf{position:absolute;inset:0}
   #map .card{position:absolute;left:12px;top:12px;z-index:500;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-width:min(360px,calc(100% - 24px));box-shadow:0 10px 30px #0004;font-size:13.5px}
@@ -202,13 +215,27 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
   #map .card a{color:var(--acc);font-weight:700}
   #map .x{position:absolute;right:12px;top:12px;z-index:500;height:40px;padding:0 16px;border-radius:99px;border:0;background:var(--acc);color:#fff;font-weight:700;cursor:pointer}
   .lot-tip{background:#fff;border:0;color:#1d3b12;font-weight:800;padding:1px 5px;box-shadow:none}
-  @media(max-width:760px){#map .card{left:8px;right:8px;top:58px;max-width:none;padding:10px 12px;font-size:12.5px}#map .card dl{grid-template-columns:auto 1fr auto 1fr}#map .x{right:8px;top:8px}}
+  #map .x .sm,#map .gb .more{display:none}
+  #map .addr{line-height:1.35}#map .gb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#map .gb a,#map .gb button{height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}#map .gb .p{background:var(--acc);color:#fff;border-color:var(--acc)}
+  #map .gl{font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}#map details summary{cursor:pointer;color:var(--mut);margin-top:4px}
+  #map .leaflet-container{background:#e9ede4}
+  @media(max-width:760px){#map .x .lg{display:none}#map .x .sm{display:inline}#map .x{right:8px;top:8px;height:36px;padding:0 12px;font-size:13px}
+  #map .card{top:auto;left:8px;right:8px;bottom:8px;max-width:none;padding:6px;border-radius:99px;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+  #map .card>*:not(.gb){display:none}#map .gb{margin:0;flex-wrap:nowrap}#map .gb>*{flex:1;height:36px;justify-content:center;font-size:13px}
+  #map .gb #gMe,#map .gb #gEarth,#map .gb #gKml,#map .gb #gCopy{display:none}#map .gb .more{display:inline-flex}
+  #map .card.open{border-radius:16px;padding:10px 12px}#map .card.open>h3,#map .card.open>.addr{display:block}#map .card.open>#gDist:not(:empty){display:block}
+  #map .card.open .gb{flex-wrap:wrap;margin-top:8px}#map .card.open .gb>*{display:inline-flex!important;flex:0 0 auto;padding:0 12px}
+  #map .card h3{font-size:15px;margin:0}#map .addr{font-size:12px;color:var(--mut)}
+  #map .leaflet-control-zoom,#map .leaflet-control-attribution{display:none}
+  body.mapon #tour p{display:none}body.mapon #tour{padding:6px}}
   </style>
-  <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX">Voltar ao 3D</button>
-    <div class="card"><h3>Condomínio Rios Village Marina</h3><div>Ananindeua/PA · modelo em SIRGAS 2000 / UTM 22S</div>
-    <dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM 22S</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
-    <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a><div class="note" id="gNote" style="margin-top:6px"></div></div></div>
-  <div id="load"><div>
+  <div id="map" aria-label="Localização do condomínio"><div class="lf" id="lf"></div><button class="x" id="mapX"><span class="lg">◧ Ver modelo 3D</span><span class="sm">◧ 3D</span></button>
+    <div class="card"><h3>Condomínio Rios Village Marina</h3><div class="addr">Ananindeua/PA</div>
+    <div class="gl" id="gLL"></div>
+    <div class="gb"><a id="gGo" class="p" href="#" target="_blank" rel="noopener">Como chegar</a><a id="gWaze" href="#" target="_blank" rel="noopener">Waze</a><button id="gMe">Onde estou</button><a id="gEarth" href="#" target="_blank" rel="noopener">Google Earth</a><a id="gKml" href="#" download>Baixar KML</a><button id="gCopy">Copiar coordenadas</button><button id="gMore" class="more">Mais</button></div><div class="note" id="gDist"></div>
+    <details><summary>Coordenadas e mapa</summary><dl><dt>Latitude</dt><dd id="gLat"></dd><dt>Longitude</dt><dd id="gLon"></dd><dt>UTM</dt><dd id="gUtm"></dd><dt>Datum</dt><dd>SIRGAS 2000</dd></dl>
+    <a id="gLink" href="#" target="_blank" rel="noopener">Abrir no Google Maps →</a></details><div class="note" id="gNote" style="margin-top:4px"></div></div></div>
+  <div id="load"><div class="cov" id="cov"></div><div class="lc">
     <div class="k">Office BIM · Projetos e Consultorias</div>
     <h2><span>CONDOMÍNIO</span>VILLAGRAN</h2>
     <p>Projeto executivo de infraestrutura · modelo BIM federado e compatibilizado · Ananindeua/PA</p>
@@ -217,19 +244,17 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
     <div class="stripe"></div>
   </div></div>
 <style>
-#tour{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(640px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;padding:14px 16px;z-index:5;display:none}
+#tour{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(980px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003;padding:8px;z-index:5;display:none}
 #tour.on{display:block}
-#tour .st{font-size:12.5px;color:var(--acc);font-weight:700}
-#tour h3{margin:2px 0 4px;font-size:20px;line-height:1.15}
-#tour p{margin:0 0 10px;font-size:14.5px}
-#tour .nav{display:flex;gap:8px;align-items:center}
-#tour .nav button{height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
-#tour .nav button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
-#tour .dots{display:flex;gap:5px;margin-left:auto}
-#tour .dots i{width:8px;height:8px;border-radius:9px;background:var(--line)}#tour .dots i.on{background:var(--acc)}
+#tour .tr{display:flex;align-items:center;gap:6px}
+#tour .tr>button{flex:none;width:40px;height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+#tour #tPlay[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tour .ch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;scroll-behavior:smooth}
+#tour .ch button{flex:none;height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+#tour .ch button[aria-current=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+#tour p{margin:8px 6px 2px;font-size:14px;line-height:1.45}
 </style>
-<div id="tour" aria-live="polite"><div class="st" id="tSt"></div><h3 id="tH"></h3><p id="tP"></p>
-  <div class="nav"><button id="tPrev">Anterior</button><button class="p" id="tNext">Próximo</button><button id="tExit">Sair</button><div class="dots" id="tDots"></div></div></div>
+<div id="tour" aria-live="polite"><div class="tr"><button id="tPlay" aria-label="Reproduzir">▶</button><div class="ch" id="tCh"></div><button id="tExit" aria-label="Fechar apresentação">✕</button></div><p id="tP"></p></div></div>
 </section>
 <style>
 #props{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 16px}
@@ -264,11 +289,11 @@ body.clean .main{grid-template-columns:minmax(0,1fr)!important;height:100vh!impo
 <style>
 @media(max-width:760px){
 header{padding:8px 12px}header .mark{width:34px;height:34px}header h1{font-size:22px}
-.hb{width:100%;margin:0;gap:8px}.hb button{flex:1;height:40px;padding:0 10px;font-size:14px}
+.hb{width:100%;margin:0;gap:8px}.hb button{flex:1;height:40px;padding:0 10px;font-size:14px}.hb .thm{flex:0 0 auto}
 #view{height:68vh;height:68svh}
 .tools{flex-wrap:nowrap;overflow-x:auto;left:8px;top:8px;max-width:calc(100% - 16px);scrollbar-width:none}.tools button{flex:none;height:36px;padding:0 10px;font-size:12.5px}
 #tip{bottom:auto;top:52px;left:8px}
-#tour{position:fixed;left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:12px 14px}#tour h3{font-size:17px}#tour p{font-size:13.5px;margin-bottom:8px}#tour .nav button{height:40px;padding:0 12px}#tour .dots{display:none}#tour .nav button:last-child{margin-left:auto}
+#tour{position:fixed;left:8px;right:8px;bottom:8px;transform:none;width:auto;padding:6px}#tour p{font-size:13px}
 #props{z-index:12}
 #load h2{font-size:52px}#load p{font-size:15px}#load .row button{width:100%}
 .disc{grid-template-columns:auto 18px minmax(0,1fr)}.disc small{grid-column:3;margin-top:-6px}
@@ -288,7 +313,7 @@ const CLASSES={Tank:'Unidade / tanque',Site:'Área',Fence:'Cercamento',Footing:'
 const OPD=k=>k==='TER'?0.2:k==='URB'?0.7:1; // o viário tem várias camadas empilhadas (capa, binder, base, sub-base, cada uma com face de cima e de baixo): 20% por camada dá um cinza meio transparente no conjunto
 // camadas de base e sub-base do pavimento: quase invisíveis para enxergar os dutos por baixo
 const BASEOP=0.03,CAMADA=e=>/sub-?base|base granular|^base\b/i.test((e.t||'')+' '+(e.n||''));
-const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828',ETE:'#2e9aa8',RES:'#7aa7d9'};
+const DCOL={TER:'#5b5f63',URB:'#6fb253',DRE:'#14a8a3',RDE:'#c7851f',RDA:'#2f6ff0',ELE:'#d62828',ETE:'#2e9aa8',RES:'#7aa7d9',ARQ:'#e0a84a',ARQX:'#9aa0a6'};
 let META,EL,byG={},meshes={},terr,sel=null,hl=null,meas=false,mpts=[],mobj=[],labels=[];
 const view=$('#view'),canvas=$('#c');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
@@ -312,7 +337,7 @@ let pd=0;const td=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clie
 canvas.addEventListener('touchstart',e=>{pd=e.touches.length==2?td(e.touches):0},{passive:true});
 canvas.addEventListener('touchmove',e=>{if(e.touches.length!=2||!pd)return;const d=td(e.touches);if(d>0&&Math.abs(d-pd)>2){zAt((e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2,pd/d);pd=d}},{passive:true});
 canvas.addEventListener('touchend',e=>{pd=e.touches.length==2?td(e.touches):0},{passive:true});
-
+ctl.zoomSpeed=1.2;ctl.minDistance=0.5;ctl.maxDistance=3000;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8070,0.85));
 const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(-200,400,150);scene.add(sun);
 const clip=new THREE.Plane(new THREE.Vector3(0,-1,0),1e5),clipE=new THREE.Plane(new THREE.Vector3(-1,0,0),1e5),clipN=new THREE.Plane(new THREE.Vector3(0,0,1),1e5),CLIPS=[clip,clipE,clipN];let BB=null;
@@ -350,13 +375,13 @@ async function init(){
     for(const e of els){for(let v=e.v0;v<e.v0+e.nv;v++){col[v*3]=e.rgb[0];col[v*3+1]=e.rgb[1];col[v*3+2]=e.rgb[2]}}
     ORIG[d.k]=pos.slice();const m=new THREE.Mesh(geo(pos,col),mat(1));m.userData={d:d.k,els};
     // viário: base e sub-base num grupo à parte (bem transparente), o revestimento (CBUQ), guias e calçadas no outro (cinza meio transparente)
-    if(d.k==='TER'){const g=m.geometry;let last=null;[...els].sort((a,b)=>a.v0-b.v0).forEach(e=>{const ix=CAMADA(e)?1:0;if(last&&last.materialIndex===ix&&last.start+last.count===e.v0)last.count+=e.nv;else{g.addGroup(e.v0,e.nv,ix);last=g.groups[g.groups.length-1]}});if(!g.groups.some(x=>x.materialIndex===1))g.clearGroups()}root.add(m);meshes[d.k]=m}
+    if(d.k==='TER'){const g=m.geometry;let last=null;[...els].sort((a,b)=>a.v0-b.v0).forEach(e=>{const ix=CAMADA(e)?1:0;if(last&&last.materialIndex===ix&&last.start+last.count===e.v0)last.count+=e.nv;else{g.addGroup(e.v0,e.nv,ix);last=g.groups[g.groups.length-1]}});if(!g.groups.some(x=>x.materialIndex===1))g.clearGroups()}if(d.off)m.visible=false;root.add(m);meshes[d.k]=m}
   if(META.terrain){
   const tp=toYup(await getBin(META.terrain.bin,META.terrain.q,"terreno",n/(n+1)*100,100));
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null;const b=$('#bRot');if(b)b.setAttribute('aria-pressed',false)});loop();buildSite();SITE.mode='2d';{const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();ctl.target.copy(c);cam.position.set(c.x,c.y+s*1.35,c.z+0.01);cam.lookAt(c)}if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;siteView('imp')}if(location.hash==='#planta'){$('#load')?.remove();ctl.autoRotate=false;setMode('2d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();ctl.autoRotate=false};
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();initMini();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null;const b=$('#bRot');if(b)b.setAttribute('aria-pressed',false)});loop();buildSite();SITE.mode='2d';{const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();ctl.target.copy(c);cam.position.set(c.x,c.y+s*1.35,c.z+0.01);cam.lookAt(c)}if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;siteView('imp')}if(location.hash==='#planta'){$('#load')?.remove();ctl.autoRotate=false;setMode('2d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';setTimeout(()=>{if(location.hash==='#apresentacao'&&$('#cTour'))$('#cTour').click()},60);$('#lb').style.width='100%';if($('#cTour')){$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();ctl.autoRotate=false}}
 }
 /* ===== Implantação no local: relevo (SRTM/Terrarium) + satélite (Esri) carregados no navegador ===== */
 const SITE={zone:22,south:true,RIN:700,GIN:5,ROUT:4200,GOUT:50,meshes:[],ok:false,pav:0,sky:new THREE.Color(0xdbe6ee)};
@@ -472,23 +497,25 @@ function txtTex(t,fg,bg,bd){const c=document.createElement('canvas'),x=c.getCont
 function flat(t,p,ang,h,fg,bg,bd){const {tx,ar}=txtTex(t,fg,bg,bd);const m=new THREE.Mesh(new THREE.PlaneGeometry(h*ar,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:CLIPS,polygonOffset:true,polygonOffsetFactor:-4}));
   m.rotation.order='YXZ';m.rotation.set(-Math.PI/2,ang,0);m.position.copy(p);m.renderOrder=3;LBLG.add(m);return m}
 function axisOf(a){let x=0,z=0,n=a.length/3;for(let i=0;i<a.length;i+=3){x+=a[i];z+=a[i+2]}x/=n;z/=n;let sxx=0,szz=0,sxz=0,y=-1e9;for(let i=0;i<a.length;i+=3){const dx=a[i]-x,dz=a[i+2]-z;sxx+=dx*dx;szz+=dz*dz;sxz+=dx*dz;if(a[i+1]>y)y=a[i+1]}
-  let ang=0.5*Math.atan2(2*sxz,sxx-szz);return {c:new THREE.Vector3(x,y,z),ang}}
+  const ang=0.5*Math.atan2(2*sxz,sxx-szz),tr=(sxx+szz)/n,dt=Math.sqrt(((sxx-szz)/n)**2/4+(sxz/n)**2),l1=tr/2+dt,l2=Math.max(1e-6,tr/2-dt);return {c:new THREE.Vector3(x,y,z),ang,len:Math.sqrt(12*l1),el:Math.sqrt(l1/l2)}}
 function upright(ang){/* texto sempre legível olhando do sul */ang=-ang;while(ang>Math.PI/2)ang-=Math.PI;while(ang<-Math.PI/2)ang+=Math.PI;return ang}
 function buildMapLabels(){
   LBLG=new THREE.Group();root.add(LBLG);
   for(const e of EL.filter(e=>e.d==='URB')){const n=String(DADOS(e).Lote||e.n.replace(/\D+/g,''));const {c,ang}=axisOf(slice(e));
     c.y+=0.06;LBLM[e.i]=flat(n,c,upright(ang+Math.PI/2),2.2,'#1d3b12','rgba(255,255,255,0.92)','#4f8f35')}
   const ruas={};for(const e of EL.filter(e=>e.d==='TER'&&e.t==='Pavimento')){const r=DADOS(e).Rua;if(r&&!/Rotat/.test(r))(ruas[r]=ruas[r]||[]).push(e)}
-  for(const [r,els] of Object.entries(ruas)){const cs=els.map(e=>axisOf(slice(e)));const all=new Float32Array(cs.flatMap(o=>[o.c.x,o.c.y,o.c.z]));const g=axisOf(all);
-    let b=cs[0],bd=1e18;for(const o of cs){const d=(o.c.x-g.c.x)**2+(o.c.z-g.c.z)**2;if(d<bd){bd=d;b=o}}
-    const p=b.c.clone();p.y+=0.08;flat(r,p,upright(els.length>2?g.ang:b.ang),2.4,'#ffffff','rgba(19,36,46,0.88)','')}
+  for(const [r,els] of Object.entries(ruas)){const cs=els.map(e=>axisOf(slice(e))).filter(o=>o.el>2.5&&o.len>8);if(!cs.length)continue;
+    const all=new Float32Array(cs.flatMap(o=>[o.c.x,o.c.y,o.c.z]));const g=axisOf(all),ux=Math.cos(g.ang),uz=Math.sin(g.ang);
+    const pr=cs.map(o=>({o,t:(o.c.x-g.c.x)*ux+(o.c.z-g.c.z)*uz}));const t0=Math.min(...pr.map(p=>p.t)),t1=Math.max(...pr.map(p=>p.t)),L=t1-t0,nb=Math.max(1,Math.round(L/75));
+    for(let b=0;b<nb;b++){const tc=t0+L*(b+0.5)/nb;let best=null,bd=1e18;for(const p of pr){const d=Math.abs(p.t-tc)-p.o.len*0.02;if(d<bd){bd=d;best=p.o}}
+      const p=best.c.clone();p.y+=0.08;flat(r,p,upright(best.ang),2.2,'#ffffff','rgba(19,36,46,0.88)','')}}
 }
 function placeMapLabels(){if(!LBLG)return;const on=$('#nums').checked;LBLG.visible=on;if(!on)return;
   for(const k in LBLM){LBLM[k].visible=meshes.URB.visible&&!HID.has(+k)}}
 
 
 function buildUI(){
-  $('#discs').innerHTML=META.disc.map(d=>`<div class="dg"><label class="disc"><input type="checkbox" checked data-d="${d.k}"><input type="color" class="dc" value="${DCOL[d.k]}" data-c="${d.k}" aria-label="Cor de ${esc(d.n)}"><span>${esc(d.n)}</span><small>${d.ne}</small></label><div class="dop"><span>Transparência</span><input type="range" min="5" max="100" value="${OPD(d.k)*100}" data-o="${d.k}" aria-label="Opacidade de ${esc(d.n)}"><label><input type="checkbox" checked data-f="${d.k}"> cores do arquivo</label></div></div>`).join('')+'<button class="copy" id="rstC" style="margin-top:8px">Restaurar cores e transparências</button>';
+  $('#discs').innerHTML=META.disc.map(d=>`<div class="dg"><label class="disc"><input type="checkbox" ${d.off?'':'checked'} data-d="${d.k}"><input type="color" class="dc" value="${DCOL[d.k]}" data-c="${d.k}" aria-label="Cor de ${esc(d.n)}"><span>${esc(d.n)}</span><small>${d.ne}</small></label><div class="dop"><span>Transparência</span><input type="range" min="5" max="100" value="${OPD(d.k)*100}" data-o="${d.k}" aria-label="Opacidade de ${esc(d.n)}"><label><input type="checkbox" checked data-f="${d.k}"> cores do arquivo</label></div></div>`).join('')+'<button class="copy" id="rstC" style="margin-top:8px">Restaurar cores e transparências</button>';
   META.disc.forEach(d=>{DSET[d.k]={orig:true,color:DCOL[d.k],op:OPD(d.k)};if(meshes[d.k]&&(OPD(d.k)<1||meshes[d.k].geometry.groups.length))applyMat(d.k)});
   $('#discs').addEventListener('input',e=>{const t=e.target;if(t.dataset.c){DSET[t.dataset.c].color=t.value;DSET[t.dataset.c].orig=false;$(`[data-f="${t.dataset.c}"]`).checked=false;recolor(t.dataset.c)}if(t.dataset.o){DSET[t.dataset.o].op=t.value/100;applyMat(t.dataset.o)}});
   $('#discs').addEventListener('change',e=>{const t=e.target;if(t.dataset.f){DSET[t.dataset.f].orig=t.checked;recolor(t.dataset.f)}});
@@ -541,7 +568,7 @@ function showProps(e,pt){
   const d=META.disc.find(x=>x.k===e.d);let h=`<button class="grab" id="pgrab" aria-label="Expandir ou recolher as propriedades"></button><button class="x" aria-label="Fechar" id="px">×</button><h2>${esc(e.n||e.t)}</h2><div class="cls">${esc(d.n)} · ${esc(e.t||CLASSES[e.c]||e.c)}</div><div class="pa"><button class="copy" id="pHide">Ocultar</button><button class="copy" id="pIso">Isolar</button><button class="copy" id="pFly">Aproximar</button></div><div class="corel"><b>Cor do elemento</b><div class="corel-l">${['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#94a3b8','#ffffff'].map(c=>`<button class="mk" data-ce="${c}" style="background:${c}" aria-label="Pintar de ${c}"></button>`).join('')}<button class="copy" data-ce="">Cor do arquivo</button></div><label><input type="checkbox" id="ceAll"> aplicar em todos do mesmo tipo (${esc(e.t||CLASSES[e.c]||e.c)})</label></div>`;
   if(pt){h+=`<table><caption>Ponto clicado (SIRGAS 2000 / UTM 22S)</caption><tr><td>E</td><td>${fmt(pt.e,3)} m</td></tr><tr><td>N</td><td>${fmt(pt.n,3)} m</td></tr><tr><td>Cota</td><td>${fmt(pt.z,3)} m</td></tr></table>`}
   for(const [ps,props] of Object.entries(e.p)){h+=`<table><caption>${esc(/_Dados$/.test(ps)?'Dados do projeto':ps)}</caption>`+Object.entries(props).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(typeof v==='number'?v.toLocaleString('pt-BR',{maximumFractionDigits:3}):v)}</td></tr>`).join('')+'</table>'}
-  h+=`<table><caption>Identificação IFC</caption><tr><td>Classe IFC</td><td>${/^(ETE|RES)$/.test(e.d)?'Volumetria (memorial + DXF)':'Ifc'+esc(({Distributionchamberelement:'DistributionChamberElement',Buildingelementproxy:'BuildingElementProxy',Cablesegment:'CableSegment',Pipesegment:'PipeSegment'})[e.c]||e.c)}</td></tr><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
+  h+=`<table><caption>Identificação IFC</caption><tr><td>Classe IFC</td><td>${e.x?esc(e.x):/^(ETE|RES)$/.test(e.d)?'Volumetria (memorial + DXF)':'Ifc'+esc(({Distributionchamberelement:'DistributionChamberElement',Buildingelementproxy:'BuildingElementProxy',Cablesegment:'CableSegment',Pipesegment:'PipeSegment'})[e.c]||e.c)}</td></tr><tr><td>Arquivo</td><td>${esc(d.file)}</td></tr><tr><td>GlobalId</td><td><code>${esc(e.g)}</code></td></tr></table><button class="copy" id="cp">Copiar GlobalId</button>`;
   $('#pbody').innerHTML=h;$('#props').classList.remove('off');
   $('#pgrab').onclick=()=>{$('#props').classList.toggle('big');setTimeout(mobView,220)};
   {let y0=null;const g=$('#pgrab');g.addEventListener('touchstart',ev=>{y0=ev.touches[0].clientY},{passive:true});g.addEventListener('touchend',ev=>{if(y0==null)return;const dy=ev.changedTouches[0].clientY-y0;if(dy<-25)$('#props').classList.add('big');if(dy>25)$('#props').classList.remove('big');y0=null;setTimeout(mobView,220)},{passive:true})}
@@ -588,6 +615,15 @@ function pick(ev){
 function worldToUTM(p){const l=root.worldToLocal(p.clone());return{e:l.x+META.origin[0],n:-l.z+META.origin[1],z:l.y}}
 let down=null;
 canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+
+// zoom contínuo: perto do centro, o alvo avança junto (não trava)
+{let busy=false;ctl.addEventListener('change',()=>{if(busy||ORTHO)return;const d=cam.position.distanceTo(ctl.target);if(d<3){busy=true;const f=new THREE.Vector3().subVectors(ctl.target,cam.position).normalize();ctl.target.addScaledVector(f,6-d);busy=false}})}
+// toque duplo / duplo clique: centraliza e aproxima no ponto tocado
+function focusAt(ev){const h=pick(ev);if(!h)return;const p=h.point.clone(),d=Math.max(8,cam.position.distanceTo(p)*0.45),dir=new THREE.Vector3().subVectors(cam.position,ctl.target).normalize();
+  const t0=ctl.target.clone(),c0=cam.position.clone(),c1=p.clone().addScaledVector(dir,d),T=performance.now();
+  (function an(){const k=Math.min(1,(performance.now()-T)/450),e=k*(2-k);ctl.target.lerpVectors(t0,p,e);cam.position.lerpVectors(c0,c1,e);if(k<1)requestAnimationFrame(an)})()}
+canvas.addEventListener('dblclick',e=>{e.preventDefault();focusAt(e)});
+{let lt=0,lp=null;canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=performance.now();if(n-lt<320&&lp&&Math.hypot(e.clientX-lp[0],e.clientY-lp[1])<30){focusAt(e);lt=0;return}lt=n;lp=[e.clientX,e.clientY]})}
 canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const h=pick(e);
   if(meas){if(!h)return;addMeas(h.point);return}
   if(!h||h.object===terr){clearSel();return}
@@ -607,8 +643,8 @@ function addMeas(p){if(mpts.length===2)clearMeas();mpts.push(p.clone());dot(p);
 function buildClash(){
   const st={Active:'Ativo',Resolved:'Resolvido',New:'Novo',Approved:'Aprovado',Reviewed:'Revisado'};
   const act=META.clash.reduce((s,t)=>s+t.sum.active+t.sum.new,0);
-  let h=`<p style="margin:0 0 10px">${act?`<b>${act} ponto em análise</b>, `:''}${META.clash.reduce((s,t)=>s+t.sum.resolved,0)} interferências resolvidas na compatibilização. Relatório do Navisworks de 14/12/2026.</p>`;
-  META.clash.forEach((t,ti)=>{h+=`<div class="test"><h3>${esc(t.n)}</h3><div class="chips"><span class="chip">${t.type==='hard'?'Choque físico':'Folga mínima '+fmt(t.tol,2)+' m'}</span>${t.sum.total?`<span class="chip ok">${t.sum.resolved} resolvidos</span>`:'<span class="chip ok">sem interferências</span>'}${t.sum.active+t.sum.new?`<span class="chip at">${t.sum.active+t.sum.new} ativo</span>`:''}</div>`;
+  let h=`<p style="margin:0 0 10px">${act?`<b>${act} ${act>1?'pontos':'ponto'} em análise</b>, `:''}${META.clash.reduce((s,t)=>s+t.sum.resolved,0)} interferências resolvidas na compatibilização. Relatório do Navisworks de 14/12/2026.</p>`;
+  META.clash.forEach((t,ti)=>{h+=`<div class="test"><h3>${esc(t.n)}</h3>${t.obs?`<p style="margin:2px 0 6px;font-size:12px;color:var(--mut)">${esc(t.obs)}</p>`:''}<div class="chips"><span class="chip">${t.type==='hard'?'Choque físico':'Folga mínima '+fmt(t.tol,2)+' m'}</span>${t.sum.total?`<span class="chip ok">${t.sum.resolved} resolvidos</span>`:'<span class="chip ok">sem interferências</span>'}${t.sum.active+t.sum.new?`<span class="chip at">${t.sum.active+t.sum.new} ativo</span>`:''}</div>`;
     const c=t.c.filter(x=>x.s!=='Resolved').concat(t.c.filter(x=>x.s==='Resolved'));
     if(c.length)h+='<details style="margin-top:6px"'+(c.some(x=>x.s!=='Resolved')?' open':'')+'><summary style="cursor:pointer;font-size:13px">Ver pontos</summary>'+c.map((x,ci)=>`<button class="it" data-c="${ti}-${t.c.indexOf(x)}"><b>${esc(x.n)} · ${esc(st[x.s]||x.s)} · ${fmt(x.d,3)} m</b><span>${x.o.map(o=>esc(o.n)).join(' × ')}</span></button>`).join('')+'</details>';
     if(t.c.some(x=>x.s==='Active')&&META.clash_note)h+='<p class="note">'+esc(META.clash_note)+'</p>';
@@ -638,33 +674,65 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Onde fica: Ananindeua/PA',p:'O modelo está em SIRGAS 2000 / UTM 22S: cada lote, rua e rede está na posição real do terreno. Este é o condomínio sobre a imagem de satélite.',map:true,on:'ALL',x:false,v:'iso'},
- {h:'Visão geral do condomínio',p:'Todas as disciplinas de infraestrutura do Condomínio Rios Village Marina reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
- {h:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
- {h:'Drenagem pluvial',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
- {h:'Esgoto sanitário',p:'Coletores em PVC ocre DN 150 no leito das ruas, com poços de visita e ligações por lote, levando o esgoto até a estação de tratamento.',on:['TER','URB','RDE'],x:true,f:'RDE'},
- {h:'Estação de tratamento de esgoto (ETE)',p:'Gradeamento, elevatória, reator UASB, biofiltro aerado, decantador, desinfecção e leitos de secagem no lote reservado. Clique em cada unidade para ver o dimensionamento.',on:['TER','URB','RDE','ETE'],x:false,f:'ETE',need:'ETE'},
- {h:'Abastecimento de água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
- {h:'Produção e reservação de água',p:'Poço tubular, casa de química, cisterna, casa de bombas e o reservatório elevado metálico sobre bloco e estacas, no ponto mais alto do condomínio.',on:['TER','URB','RDA','RES'],x:false,f:'RES',need:'RES'},
- {h:'Rede de energia elétrica',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
- {h:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
+ {h:'Onde fica: Ananindeua/PA',s:'Localização',p:'O modelo está em coordenadas geodésicas (SIRGAS 2000 / UTM 22S): cada lote, rua e rede está na posição real do terreno. A planta do projeto aparece sobre o mapa, no lugar exato.',map:true,on:'ALL',x:false,v:'iso'},
+ {h:'Visão geral do condomínio',s:'Visão geral',p:'Todas as disciplinas de infraestrutura do Condomínio Rios Village Marina reunidas em um só modelo: viário, lotes, drenagem, esgoto, água e energia.',on:'ALL',x:false,v:'iso'},
+ {h:'Viário e lotes',s:'Viário e lotes',p:'Ruas com pavimento em CBUQ, base e sub-base, guias, sarjetas e calçadas, sobre o terreno já terraplenado, com as quadras e os lotes numerados.',on:['TER','URB'],x:false,v:'top'},
+ {h:'Drenagem pluvial',s:'Drenagem',p:'Galerias de concreto, poços de visita, caixas de ligação e bocas de lobo nos pontos baixos das esquinas. O pavimento fica transparente para mostrar a rede enterrada.',on:['TER','URB','DRE'],x:true,f:'DRE'},
+ {h:'Esgoto sanitário',s:'Esgoto',p:'Coletores em PVC ocre DN 150 no leito das ruas, com poços de visita e ligações por lote, levando o esgoto até a estação de tratamento.',on:['TER','URB','RDE'],x:true,f:'RDE'},
+ {h:'Estação de tratamento de esgoto (ETE)',s:'ETE',p:'Gradeamento, elevatória, reator UASB, biofiltro aerado, decantador, desinfecção e leitos de secagem no lote reservado. Clique em cada unidade para ver o dimensionamento.',on:['TER','URB','RDE','ETE'],x:false,f:'ETE',need:'ETE'},
+ {h:'Abastecimento de água',s:'Água',p:'Rede em PVC passando sempre por cima da drenagem e do esgoto, com conexões e registros.',on:['TER','URB','RDA'],x:true,f:'RDA'},
+ {h:'Produção e reservação de água',s:'Reservatório',p:'Poço tubular, casa de química, cisterna, casa de bombas e o reservatório elevado metálico sobre bloco e estacas, no ponto mais alto do condomínio.',on:['TER','URB','RDA','RES'],x:false,f:'RES',need:'RES'},
+ {h:'Rede de energia elétrica',s:'Energia',p:'Postes, vãos de média e baixa tensão e transformadores, posicionados sem conflito com a drenagem.',on:['TER','URB','ELE'],x:false,f:'ELE'},
+ {h:'Compatibilização',s:'Compatibilização',p:'Todas as redes verificadas juntas no Navisworks: choques físicos e folgas mínimas entre água, drenagem, esgoto e energia. Veja os detalhes na aba Conflitos.',on:'ALL',x:true,v:'iso',tab:'p-cl'}];
 
+
+{const root=document.documentElement,b=$('#bTheme');let t=null;try{t=localStorage.getItem('obim-tema')}catch(e){}
+ const cur=()=>root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+ const show=()=>{b.textContent=cur()==='dark'?'☀ Claro':'☾ Escuro'};
+ if(t==='dark'||t==='light')root.dataset.theme=t;show();
+ b.onclick=()=>{const n=cur()==='dark'?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('obim-tema',n)}catch(e){}show()}}
+
+(async()=>{try{const d=await (await fetch('entregaveis.json')).json();if(!d.cover||!d.cover.length)return;const c=$('#cov');if(!c)return;
+  c.innerHTML=d.cover.map((u,i)=>`<img src="${esc(u)}" alt=""${i?'':' class="on"'}>`).join('');let k=0;const ims=c.querySelectorAll('img');
+  const t=setInterval(()=>{if(!document.getElementById('cov')){clearInterval(t);return}ims[k].classList.remove('on');k=(k+1)%ims.length;ims[k].classList.add('on')},2200)}catch(e){}})();
 let MAP=null,GEO=null;
-async function openMap(){ $('#map').classList.add('on');$('#bMap').setAttribute('aria-pressed','true');
+async function initMini(){try{if(!GEO)GEO=await (await fetch('geo.json')).json()}catch(e){return}
+  if(!GEO.overlay){$('#mini').remove();return}
+  if(!window.L){$('#miniM').innerHTML=`<img class="fb" src="${esc(GEO.overlay.img)}" alt="Planta de situação">`;return}
+  const m=L.map('miniM',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,touchZoom:false,tap:false});
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17}).addTo(m);
+  const b=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,b).addTo(m);m.fitBounds(b.pad(0.25));setTimeout(()=>{m.invalidateSize();m.fitBounds(b.pad(0.25))},400);if(innerWidth<=760){$('#mini').style.display='none';$('#miniOpen').style.display='block'}}
+$('#mini').addEventListener('click',e=>{if(e.target.id==='miniX'){e.stopPropagation();$('#mini').style.display='none';$('#miniOpen').style.display='block';return}openMap()});
+$('#miniOpen').onclick=()=>{$('#mini').style.display='';$('#miniOpen').style.display='none'};
+
+async function openMap(){ $('#map').classList.add('on');document.body.classList.add('mapon');$('#bMap').setAttribute('aria-pressed','true');
   if(!GEO)GEO=await (await fetch('geo.json')).json();
-  const [la,lo]=GEO.c;$('#gLat').textContent=fmt(Math.abs(la),6)+'° S';$('#gLon').textContent=fmt(Math.abs(lo),6)+'° O';
-  $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+  const [la,lo]=GEO.c;$('#gLat').textContent=fmt(Math.abs(la),6)+'° S';$('#gLon').textContent=fmt(Math.abs(lo),6)+'° O';$('#gLL').textContent=fmt(Math.abs(la),4)+'° S · '+fmt(Math.abs(lo),4)+'° O';
+  $('#gUtm').textContent=`E ${fmt(GEO.utm[0],1)} · N ${fmt(GEO.utm[1],1)}`;$('#gLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`;$('#gGo').href=`https://www.google.com/maps/dir/?api=1&destination=${la},${lo}`;$('#gWaze').href=`https://waze.com/ul?ll=${la},${lo}&navigate=yes`;$('#gEarth').href=`https://earth.google.com/web/search/${la},${lo}`;if(GEO.kml)$('#gKml').href=GEO.kml;else $('#gKml').remove();$('#gCopy').onclick=()=>navigator.clipboard.writeText(`${la}, ${lo}`).then(()=>$('#gCopy').textContent='Coordenadas copiadas',()=>$('#gCopy').textContent=`${fmt(la,6)}, ${fmt(lo,6)}`);
   if(MAP||!window.L){if(!window.L)$('#gNote').textContent='O mapa não carregou nesta conexão; use o link acima.';else MAP.invalidateSize();return}
-  MAP=L.map('lf',{zoomControl:true,attributionControl:true}).setView([la,lo],13);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagem © Esri'}).addTo(MAP);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(MAP);
-  L.polygon(GEO.hull,{color:'#d6127e',weight:3,fill:false}).addTo(MAP);
+  MAP=L.map('lf',{zoomControl:false,attributionControl:true}).setView([la,lo],15);L.control.zoom({position:'bottomleft'}).addTo(MAP);
+  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17,attribution:'Imagem © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:17})]).addTo(MAP);
+  const ruas=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
+  L.control.layers({'Satélite':sat,'Mapa de ruas':ruas},null,{position:'topleft',collapsed:true}).addTo(MAP);
+  let bnds=null;
+  if(GEO.overlay){bnds=L.latLngBounds(GEO.overlay.sw,GEO.overlay.ne);L.imageOverlay(GEO.overlay.img,bnds,{opacity:1,interactive:false}).addTo(MAP)}
   const lots=L.layerGroup().addTo(MAP);
-  for(const p of GEO.lots){L.polygon(p.ll,{color:'#ffffff',weight:1,fillColor:'#6fb253',fillOpacity:.55}).bindTooltip('Lote '+p.n,{className:'lot-tip'}).addTo(lots)}
-  L.marker([la,lo]).addTo(MAP).bindPopup('<b>Condomínio Rios Village Marina</b><br>Ananindeua/PA');
-  setTimeout(()=>MAP.flyToBounds(L.polygon(GEO.hull).getBounds(),{padding:[40,40],duration:2.2}),700);
+  for(const p of GEO.lots){L.polygon(p.ll,{color:'#ffffff',weight:0,fillOpacity:0,opacity:0}).bindTooltip('Lote '+p.n,{className:'lot-tip',sticky:true}).addTo(lots)}
+  if(!bnds)bnds=L.polygon(GEO.hull).getBounds();
+  L.marker([la,lo]).addTo(MAP).bindPopup(`<b>Condomínio Rios Village Marina</b><br>Ananindeua/PA<br><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">Como chegar →</a>`);
+  MAP.fitBounds(bnds,innerWidth<=760?{paddingTopLeft:[12,56],paddingBottomRight:[12,64]}:{padding:[20,20]});setTimeout(()=>MAP.invalidateSize(),300);
+  if(/claude|claudeusercontent/.test(location.hostname))$('#gNote').textContent='A imagem de satélite aparece no site oficial; aqui mostra a planta do projeto.';
 }
-function closeMap(){$('#map').classList.remove('on');$('#bMap').setAttribute('aria-pressed','false')}
+
+let MEM=null;
+$('#gMe').onclick=()=>{if(!navigator.geolocation){$('#gDist').textContent='Seu navegador não informa a localização.';return}$('#gDist').textContent='Localizando…';
+  navigator.geolocation.getCurrentPosition(p=>{const a=[p.coords.latitude,p.coords.longitude],[la,lo]=GEO.c;
+    const R6=6371,toR=x=>x*Math.PI/180,dl=toR(la-a[0]),dn=toR(lo-a[1]),h=Math.sin(dl/2)**2+Math.cos(toR(a[0]))*Math.cos(toR(la))*Math.sin(dn/2)**2,km=2*R6*Math.asin(Math.sqrt(h));
+    $('#gDist').textContent=`Você está a ${km<1?Math.round(km*1000)+' m':fmt(km,1)+' km'} do condomínio (em linha reta).`;
+    if(window.L&&MAP){if(MEM)MEM.forEach(x=>MAP.removeLayer(x));MEM=[L.circleMarker(a,{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1}).addTo(MAP).bindTooltip('Você está aqui'),L.polyline([a,[la,lo]],{color:'#d6127e',weight:3,dashArray:'6 6'}).addTo(MAP)];MAP.fitBounds(L.latLngBounds([a,[la,lo]]).pad(0.2))}
+  },()=>{$('#gDist').textContent='Não foi possível obter sua localização (permissão negada).'},{enableHighAccuracy:true,timeout:12000})};
+$('#gMore').onclick=()=>{const c=$('#map .card');c.classList.toggle('open');$('#gMore').textContent=c.classList.contains('open')?'Menos':'Mais'};
+function closeMap(){$('#map').classList.remove('on');document.body.classList.remove('mapon');$('#bMap').setAttribute('aria-pressed','false')}
 $('#bMap').onclick=()=>$('#map').classList.contains('on')?closeMap():openMap();$('#mapX').onclick=closeMap;
 
 let ENT=null,ENTF='ALL',LBL=[],LBI=0,LBS=1;
@@ -691,23 +759,25 @@ $('#lbV').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey||true){e.preventD
 {let dr=null;$('#lbV').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dr=[e.clientX,e.clientY,$('#lbV').scrollLeft,$('#lbV').scrollTop]}});addEventListener('pointermove',e=>{if(dr){$('#lbV').scrollLeft=dr[2]-(e.clientX-dr[0]);$('#lbV').scrollTop=dr[3]-(e.clientY-dr[1])}});addEventListener('pointerup',()=>dr=null)}
 document.addEventListener('keydown',e=>{if(!$('#lb').classList.contains('on'))return;if(e.key==='ArrowRight')lbOpen(LBI+1);if(e.key==='ArrowLeft')lbOpen(LBI-1);if(e.key==='Escape')$('#lb').classList.remove('on')});
 let ti=0;
-function tour(i){if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!meshes[TOUR[k].need])TOUR.splice(k,1);tour.f=1}ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];document.body.classList.add('pres');closeEnt();
+function tour(i){document.body.classList.add('touron');if(!tour.f){for(let k=TOUR.length-1;k>=0;k--)if(TOUR[k].need&&!meshes[TOUR[k].need])TOUR.splice(k,1);tour.f=1}ti=Math.max(0,Math.min(TOUR.length-1,i));const t=TOUR[ti];closeEnt();
   clearSel();clearMeas();if(t.map)openMap();else closeMap();
-  document.querySelectorAll('#discs input[data-d]').forEach(c=>{c.checked=t.on==='ALL'||t.on.includes(c.dataset.d);meshes[c.dataset.d].visible=c.checked});
+  document.querySelectorAll('#discs input[data-d]').forEach(c=>{c.checked=(t.on==='ALL'&&!(META.disc.find(d=>d.k===c.dataset.d)||{}).off)||(t.on!=='ALL'&&t.on.includes(c.dataset.d));meshes[c.dataset.d].visible=c.checked});
   const xr=$('#xray');if(xr.checked!==t.x){xr.checked=t.x;xr.dispatchEvent(new Event('change'))}
   if(t.f){const bb=boxOf(meshes[t.f]);if(t.f==='ETE'||t.f==='RES')bb.expandByScalar(14);frame(bb,new THREE.Vector3(-0.45,0.8,0.6).normalize())}else fit(t.v);
   if(t.tab)document.querySelector(`.tabs button[data-t="${t.tab}"]`).click();
-  $('#tSt').textContent=`Apresentação · ${ti+1} de ${TOUR.length}`;$('#tH').textContent=t.h;$('#tP').textContent=t.p;
-  $('#tPrev').disabled=ti===0;$('#tNext').textContent=ti===TOUR.length-1?'Concluir':'Próximo';
-  $('#tDots').innerHTML=TOUR.map((_,k)=>`<i class="${k===ti?'on':''}"></i>`).join('');$('#tour').classList.add('on');
+  $('#tCh').innerHTML=TOUR.map((x,k)=>`<button data-k="${k}" aria-current="${k===ti}">${esc(x.s||x.h)}</button>`).join('');$('#tP').textContent=t.p;const cb=$('#tCh').querySelector('[aria-current=true]');if(cb)cb.scrollIntoView({inline:'center',block:'nearest'});
+  $('#tour').classList.add('on');
 }
-function endTour(){$('#tour').classList.remove('on');document.body.classList.remove('pres')}
-$('#tPrev').onclick=()=>tour(ti-1);$('#tNext').onclick=()=>ti===TOUR.length-1?endTour():tour(ti+1);$('#tExit').onclick=endTour;
+function endTour(){document.body.classList.remove('touron');$('#tour').classList.remove('on');document.body.classList.remove('pres');play(false)}
+let PT=null;function play(on){clearInterval(PT);PT=null;$('#tPlay').setAttribute('aria-pressed',!!on);$('#tPlay').textContent=on?'❚❚':'▶';if(on)PT=setInterval(()=>{if(ti>=TOUR.length-1){play(false);return}tour(ti+1)},7000)}
+$('#tCh').onclick=e=>{const b=e.target.closest('[data-k]');if(b){play(false);tour(+b.dataset.k)}};$('#tExit').onclick=endTour;$('#tPlay').onclick=()=>play(!PT);
 $('#bTour').onclick=()=>{if(!META)return;$('#load')?.remove();ctl.autoRotate=false;tour(0)};
-document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')$('#tNext').click();if(e.key==='ArrowLeft')$('#tPrev').click();if(e.key==='Escape')endTour()});
+document.addEventListener('keydown',e=>{if(!$('#tour').classList.contains('on'))return;if(e.key==='ArrowRight')tour(ti+1);if(e.key==='ArrowLeft')tour(ti-1);if(e.key==='Escape')endTour()});
 
 {const site=/bimcursos/.test(location.hostname)?'bimcursos':'obim';const url=site==='bimcursos'?'https://bimcursos.com/modelos/villagran/':'https://obim.com.br/modelos/villagran/';
-$('#qri').src='qr_'+site+'.png';$('#qru').textContent=url;
+$('#qri').src='qr_cartaz_'+site+'.png';$('#qri').onerror=()=>{$('#qri').src='qr_'+site+'.png'};$('#qru').textContent=url;
+const msg='Condomínio Rios Village Marina – modelo BIM 3D interativo (Office BIM): '+url;$('#qrw').href='https://wa.me/?text='+encodeURIComponent(msg);$('#qrd2').href='qr_cartaz_'+site+'.png';$('#qrd2').download='QR Code - Condomínio Rios Village Marina.png';
+$('#qrs').onclick=async()=>{try{const b=await (await fetch('qr_cartaz_'+site+'.png')).blob();const f=new File([b],'QR Code - Condomínio Rios Village Marina.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Condomínio Rios Village Marina',text:msg});return}if(navigator.share){await navigator.share({title:'Condomínio Rios Village Marina',text:msg,url});return}}catch(e){if(e&&e.name==='AbortError')return}$('#qrd2').click()};
 $('#bQR').onclick=()=>$('#qrd').classList.add('on');$('#qrx').onclick=()=>$('#qrd').classList.remove('on');$('#qrd').onclick=e=>{if(e.target.id==='qrd')$('#qrd').classList.remove('on')};
 $('#qrc').onclick=()=>navigator.clipboard.writeText(url).then(()=>$('#qrc').textContent='Link copiado',()=>$('#qrc').textContent='Copie o link acima')}
 init().catch(err=>{$('#lt').textContent='Não foi possível abrir o modelo: '+err.message});
