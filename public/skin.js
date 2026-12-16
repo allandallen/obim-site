@@ -281,13 +281,16 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
       </div>
       <p class="ob-ess-how"><b>Como usar:</b> 1) abra o <a href="/modelos/villagran/#apresentacao">Villagran</a> ou o <a href="/modelos/essenza/#apresentacao">Essenza</a> · 2) gire e aproxime com o dedo ou o mouse · 3) toque em qualquer elemento para ver as informações · 4) ligue e desligue as disciplinas.</p>`;
     // vitrine no topo: Villagran e Essenza (script compartilhado com a BIM CURSOS: /modelos/vitrine.js)
+    // vídeo de apresentação (estudo de viabilidade gratuito) no topo: script compartilhado com a BIM CURSOS (/modelos/anuncio.js)
+    const adv = document.createElement('section'); adv.id = 'ob-anuncio';
+    if (!document.querySelector('script[data-ob-adv]')) { const sa = document.createElement('script'); sa.src = '/modelos/anuncio.js?v=' + Date.now().toString(36); sa.dataset.obAdv = '1'; sa.onload = () => window.obAnuncio && window.obAnuncio(adv); document.head.append(sa); }
     const vit = document.createElement('section'); vit.id = 'ob-vitrine';
     if (!document.querySelector('script[data-ob-vit]')) { const sc = document.createElement('script'); sc.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); sc.dataset.obVit = '1'; sc.onload = () => window.obVitrine && window.obVitrine(vit); document.head.append(sc); }
     // ordem final
     // o modelo interativo do Essenza vem logo depois do 3D de abertura (antes ficava no meio/fim da página)
-    const ordem = [vit, s3d, hero, ess, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
+    const ordem = [adv, vit, s3d, hero, ess, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
-    pai.append(vit, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
+    pai.append(adv, vit, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); if (window.obAnuncio) window.obAnuncio(adv); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
     pai.dataset.obOrd = '1'; getStats().then(pinta); setInterval(() => getStats().then(pinta), 60000);
     // rodapé: bloco da BIM CURSOS com o símbolo dela e números ao vivo
