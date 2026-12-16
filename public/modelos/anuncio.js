@@ -45,12 +45,15 @@
 #ob-anuncio li:before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:99px;background:#22c55e;color:#06210f;font:900 .72rem/18px Inter,sans-serif;text-align:center}\
 #ob-anuncio .ac{display:flex;flex-wrap:wrap;gap:10px}#ob-anuncio .ac a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border-radius:999px;font-weight:800;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.3)}\
 #ob-anuncio .ac a.p{background:#ff6a00;border-color:#ff6a00}#ob-anuncio .nt{margin:12px 0 0;font-size:.8rem;color:#94a3b8}\
+#ob-anuncio h2{display:block!important}#ob-anuncio h2 em{display:inline!important;font-style:normal!important;color:#ff6a00!important}\
+#ob-anuncio .ac a{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:none!important}#ob-anuncio .ac a.p{background:#ff6a00!important;border-color:#ff6a00!important}\
+#ob-anuncio.top{padding-top:96px}\
 @keyframes obaP{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.6)}50%{box-shadow:0 0 0 14px rgba(255,106,0,0)}}\
 @media(prefers-reduced-motion:reduce){#ob-anuncio .pl span{animation:none}}\
 @media(max-width:900px){#ob-anuncio .in{grid-template-columns:1fr}#ob-anuncio .ac a{flex:1 1 100%}}';
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function render(el) {
-    if (!el || el.dataset.ok) return; el.dataset.ok = '1';
+    if (!el || el.dataset.ok) return; el.dataset.ok = '1'; if (!bc) el.classList.add('top');
     if (!document.getElementById('ob-anuncio-css')) { var st = document.createElement('style'); st.id = 'ob-anuncio-css'; st.textContent = css; document.head.appendChild(st); }
     var ac = [T.a1, T.a2, T.a3].filter(Boolean).map(function (a, i) {
       var ext = /^https?:/.test(a[1]); return '<a class="' + (i === 0 ? 'p' : '') + '" href="' + esc(a[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a[0]) + '</a>'; }).join('');
