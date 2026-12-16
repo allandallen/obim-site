@@ -65,6 +65,36 @@
 @keyframes obaP{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.6)}50%{box-shadow:0 0 0 14px rgba(255,106,0,0)}}\
 @media(prefers-reduced-motion:reduce){#ob-anuncio .pl span{animation:none}}\
 @media(max-width:900px){#ob-anuncio .in{grid-template-columns:1fr}#ob-anuncio .ac a{flex:1 1 100%}}';
+  // Botão "Como entregamos o seu estudo": abre uma janela com prazo, conteúdo e próximos passos (só no site da Office BIM)
+  css += '\
+#ob-anuncio .eb{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1.5px solid #ff6a00!important;background:rgba(255,106,0,.12)!important;color:#fff!important;font:800 1rem/1.25 Inter,sans-serif;text-align:left;cursor:pointer}\
+#ob-anuncio .eb i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#ff6a00;font-style:normal;font-size:1.2rem}#ob-anuncio .eb small{display:block;margin-top:2px;font:500 .84rem Inter,sans-serif;color:#ffd9bd}#ob-anuncio .eb u{margin-left:auto;text-decoration:none;font-size:1.3rem;color:#ffb36b}\
+dialog.ob-est{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 24px);margin:auto;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:#0f1a33;color:#e2e8f0;font-family:Inter,system-ui,sans-serif;overflow:auto;overscroll-behavior:contain}dialog.ob-est::backdrop{background:rgba(2,6,23,.8)}\
+.ob-est *{box-sizing:border-box}.ob-est header{position:sticky!important;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:14px 18px;background:#0f1a33!important;border-bottom:1px solid rgba(255,255,255,.1)}.ob-est header h2{margin:0!important;flex:1;font:800 1.2rem/1.2 "Space Grotesk",Inter,sans-serif!important;color:#fff}\
+.ob-est .x{flex:none;width:44px;height:44px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-size:1.2rem;cursor:pointer}.ob-est .bd{padding:18px}\
+.ob-est .pz{display:flex;align-items:center;gap:16px;padding:16px;border-radius:16px;background:rgba(255,106,0,.14);border:1px solid rgba(255,106,0,.5)}.ob-est .pz b{flex:none;font:800 2rem/1 "Space Grotesk",Inter,sans-serif;color:#ff8a3c}.ob-est .pz span{font-size:.93rem;line-height:1.45}\
+.ob-est h3{margin:22px 0 10px;font:800 1.05rem "Space Grotesk",Inter,sans-serif;color:#fff}.ob-est ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:e}.ob-est ol li{counter-increment:e;position:relative;padding-left:44px;font-size:.93rem;line-height:1.45;color:#cbd5e1}.ob-est ol li:before{content:counter(e);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:99px;background:#1d4ed8;color:#fff;font:800 .9rem/30px Inter,sans-serif;text-align:center}.ob-est ol b{display:block;color:#fff}\
+.ob-est .gl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ob-est figure{margin:0}.ob-est figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.14)}.ob-est figcaption{margin-top:5px;font-size:.82rem;line-height:1.35;color:#cbd5e1}\
+.ob-est .ad{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.16);--p:50%}.ob-est .ad img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ob-est .ad .dp{clip-path:inset(0 0 0 var(--p))}.ob-est .ad i{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1px;background:#fff}.ob-est .ad i:after{content:"⇆";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:99px;background:#ff6a00;color:#fff;font:800 1.2rem/44px Inter,sans-serif;text-align:center}.ob-est .ad span{position:absolute;top:10px;padding:5px 11px;border-radius:99px;background:rgba(2,6,23,.8);color:#fff;font-size:.78rem;font-weight:700}.ob-est .l1{left:10px}.ob-est .l2{right:10px}.ob-est .ad input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}.ob-est .ad input:focus-visible{opacity:.25}\
+.ob-est .it{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:7px;font-size:.93rem}.ob-est .it li:before{content:"✓";margin-right:9px;color:#4ade80;font-weight:900}\
+.ob-est .bt{display:grid;gap:10px;margin-top:20px}.ob-est .bt a,.ob-est .bt button{display:flex;align-items:center;justify-content:center;min-height:50px;padding:10px 18px;border-radius:99px;font:800 1rem Inter,sans-serif;text-decoration:none;text-align:center;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.35);background:transparent}.ob-est .bt .p{background:#ff6a00;border-color:#ff6a00}.ob-est .nt{margin:14px 0 0;font-size:.8rem;line-height:1.45;color:#94a3b8}';
+  var EST = '<header><h2>Como entregamos o seu estudo</h2><button class="x" type="button" aria-label="Fechar">✕</button></header><div class="bd">'
+    + '<div class="pz"><b>2 dias</b><span>É o prazo para o seu estudo de viabilidade ficar pronto, contado de quando recebemos a localização e os dados do terreno.</span></div>'
+    + '<h3>Veja o terreno virar loteamento</h3><div class="ad"><img src="/obras/estudo-antes.webp" alt="Terreno visto de cima, antes do estudo"><img class="dp" src="/obras/estudo-depois.webp" alt="O mesmo terreno com ruas, quadras e lotes desenhados"><span class="l1">Antes</span><span class="l2">Depois</span><i></i><input type="range" min="0" max="100" value="50" aria-label="Arraste para comparar antes e depois"></div>'
+    + '<h3>O que você recebe, em PDF pelo WhatsApp</h3><div class="gl"><figure><img src="/obras/estudo-lotes.webp" alt="Planta com lotes numerados e medidos" loading="lazy"><figcaption>Cada lote com número, medida e área</figcaption></figure><figure><img src="/obras/estudo-rua.webp" alt="Corte da rua com calçadas e redes" loading="lazy"><figcaption>Ruas, calçadas e redes</figcaption></figure></div>'
+    + '<ul class="it"><li>Conferência da lei do município</li><li>Custo estimado da obra</li><li>Previsão de vendas e retorno</li></ul>'
+    + '<h3>E depois do estudo?</h3><ol><li><b>Conversamos</b>Tiramos dúvidas e ajustamos o traçado e os lotes.</li><li><b>Confirmamos</b>Matrícula, zoneamento e diretrizes da Prefeitura.</li><li><b>Projeto completo</b>Proposta com valor fechado ou permuta em lotes.</li></ol>'
+    + '<div class="bt"><button class="p" type="button" data-ir>Quero o meu estudo gratuito</button><a href="/obras/modelo-estudo-viabilidade.pdf" target="_blank" rel="noopener">Abrir o modelo em PDF</a></div>'
+    + '<p class="nt">Custos, vendas e retorno são estimativas, e a aprovação depende da Prefeitura e do cartório. Sem levantamento do terreno, as medidas são aproximadas.</p></div>';
+  function estudo(el) {
+    var d = document.querySelector('dialog.ob-est');
+    if (!d) { d = document.createElement('dialog'); d.className = 'ob-est'; d.setAttribute('aria-label', 'Como entregamos o seu estudo'); d.innerHTML = EST; document.body.appendChild(d);
+      d.querySelector('.x').onclick = function () { d.close(); };
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+      var ad = d.querySelector('.ad'); ad.querySelector('input').oninput = function () { ad.style.setProperty('--p', this.value + '%'); };
+      d.querySelector('[data-ir]').onclick = function () { d.close(); var f = el.querySelector('form.lf'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.elements.n.focus({ preventScroll: true }); } }; }
+    d.showModal(); d.scrollTop = 0;
+  }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function render(el) {
     if (!el || el.dataset.ok) return; el.dataset.ok = '1'; if (!bc) el.classList.add('top');
@@ -83,7 +113,7 @@
     el.innerHTML = '<div class="in"><div class="vd"><video preload="none" playsinline controls poster="' + POS + '"><source src="' + VID + '" type="video/mp4"></video>'
       + '<button class="pl" type="button" aria-label="Assistir ao vídeo"><span></span><b>▶ Assista · 1 min</b></button></div>'
       + '<div><span class="kk">' + esc(T.kk) + '</span><h2>' + T.h + '</h2><p>' + esc(T.p) + '</p><ul>' + T.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
-      + (T.form ? ac : '<div class="ac" data-wa-direto>' + ac + '</div>') + '<p class="nt">' + esc(T.nt) + '</p></div></div>'
+      + (T.form ? '<button class="eb" type="button"><i>📄</i><span>Como entregamos o seu estudo<small>Pronto em 2 dias · veja um exemplo</small></span><u>›</u></button>' + ac : '<div class="ac" data-wa-direto>' + ac + '</div>') + '<p class="nt">' + esc(T.nt) + '</p></div></div>'
       + (T.form ? '<div class="sv"><h3>Além de loteamentos e condomínios, também projetamos</h3><div class="sg">'
         + [['/obras/bso-projeto.webp', 'Rodovias e sistema viário', 'Projeto geométrico, terraplenagem, pavimentação e sinalização: BSO na MT-020'],
            ['/obras/rod-2.webp', 'Terraplenagem e mineração', 'Medição de volumes, cubagem de pilhas e cavas, corte e aterro'],
@@ -91,6 +121,7 @@
            ['/obras/cn-9.webp', 'Portos e edificações', 'Píer, galpões e pátio: Calha Norte, Santarém/PA']].map(function (c) {
           return '<a class="sc" href="/equipe#execucao"><img src="' + c[0] + '" alt="' + esc(c[1]) + '" loading="lazy"><span><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small></span></a>'; }).join('')
         + '</div></div>' : '');
+    var eb = el.querySelector('.eb'); if (eb) eb.onclick = function () { estudo(el); };
     var f = el.querySelector('form.lf');
     if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var g = function (k) { return (f.elements[k].value || '').trim(); }, ms = f.querySelector('.ms');
       var d = { nome: g('n'), telefone: g('t'), email: g('e').toLowerCase(), cidade: g('c'), servico: g('s') };
