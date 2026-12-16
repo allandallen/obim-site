@@ -3,6 +3,7 @@
    Uso: <section id="ob-anuncio"></section> + este script. Na BIM CURSOS o texto apresenta a Office BIM aos alunos. */
 (function () {
   var WA = 'https://wa.me/5593991863444?text=';
+  var SB = 'https://qjunaahcantfiscligvs.supabase.co', SBK = 'sb_publishable_IeLlzcOWO7bc6eUyhvnMWg_jtEbMh32';
   var VID = 'https://obim.com.br/obras/anuncio-v2.mp4', POS = 'https://obim.com.br/obras/anuncio.webp';
   var bc = /bimcursos/.test(location.hostname);
   var T = bc ? {
@@ -17,9 +18,9 @@
     a3: ['📍 Tenho um terreno: análise gratuita', WA + encodeURIComponent('Olá! Vi o vídeo na BIM CURSOS e quero a análise de viabilidade gratuita do meu terreno. Segue a localização:')],
     nt: 'A análise de viabilidade é gratuita. O projeto completo é contratado, com valor fechado ou permuta em lotes.'
   } : {
-    kk: 'ESTUDO DE VIABILIDADE GRATUITO',
-    h: 'Tem um grande terreno? Descubra <em>quantos lotes ele rende</em>',
-    p: 'Fazemos a análise de viabilidade do seu loteamento ou condomínio: quantos lotes cabem, o traçado das ruas e o potencial do empreendimento, antes de qualquer investimento.',
+    kk: 'ESTUDO DE VIABILIDADE GRATUITO · INFRAESTRUTURA EM BIM',
+    h: 'Tem um grande terreno ou uma obra de infraestrutura? <em>Fale com a Office BIM</em>',
+    p: 'Para loteamentos e condomínios, fazemos a análise de viabilidade gratuita: quantos lotes cabem, o traçado das ruas e o potencial do empreendimento. Também projetamos rodovias, terraplenagem, bases armazenadoras, portos e edificações.',
     li: ['Projeto completo em BIM: terraplenagem, pavimentação, sinalização, drenagem, esgoto, abastecimento e pontos da rede elétrica',
          'Tudo compatibilizado antes da obra, com quantitativos e orçamento',
          'Memorial descritivo e planta de cada lote para aprovação e registro',
@@ -51,7 +52,12 @@
 #ob-anuncio .lf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;padding:14px;border-radius:16px;background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.35)}\
 #ob-anuncio .lf b{grid-column:1/-1;color:#fff;font-size:.95rem}#ob-anuncio .lf label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:#cbd5e1}\
 #ob-anuncio .lf input,#ob-anuncio .lf select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25)!important;background:#0b1220!important;color:#fff!important;padding:0 12px;font:16px Inter,sans-serif;width:100%}\
-#ob-anuncio .lf .w{grid-column:1/-1}\
+#ob-anuncio .lf .w{grid-column:1/-1}#ob-anuncio .lf .ms{grid-column:1/-1;color:#86efac;font-size:.82rem;min-height:1em}#ob-anuncio .lf .ms.er{color:#fca5a5}\
+#ob-anuncio .sv{max-width:1220px;margin:26px auto 0}#ob-anuncio .sv h3{margin:0 0 12px;color:#fff;font:800 clamp(1.15rem,2.2vw,1.5rem) "Space Grotesk",Inter,sans-serif}\
+#ob-anuncio .sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#ob-anuncio .sc{position:relative;display:block;aspect-ratio:4/3;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.12);color:#fff!important;text-decoration:none;background:#0b1220}\
+#ob-anuncio .sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}#ob-anuncio .sc:hover img{transform:scale(1.05)}\
+#ob-anuncio .sc span{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(180deg,transparent,rgba(2,6,23,.94))}#ob-anuncio .sc b{display:block;font-size:.95rem;line-height:1.2}#ob-anuncio .sc small{display:block;color:#cbd5e1;font-size:.76rem;margin-top:3px;line-height:1.35}\
+@media(max-width:900px){#ob-anuncio .sg{grid-template-columns:repeat(2,minmax(0,1fr))}}\
 #ob-anuncio .wa{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border:0;border-radius:999px;background:#25d366!important;color:#fff!important;font:800 1.02rem Inter,sans-serif;cursor:pointer;box-shadow:0 10px 26px rgba(37,211,102,.35);animation:obaW 2.4s infinite}\
 #ob-anuncio .wa svg{width:24px;height:24px;fill:#fff}\
 @keyframes obaW{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}50%{box-shadow:0 0 0 12px rgba(37,211,102,0)}}\
@@ -66,21 +72,41 @@
     var ac = [T.a1, T.a2, T.a3].filter(Boolean).map(function (a, i) {
       var ext = /^https?:/.test(a[1]); return '<a class="' + (i === 0 ? 'p' : '') + '" href="' + esc(a[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a[0]) + '</a>'; }).join('');
     var WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
-    if (T.form) ac = '<form class="lf" data-wa-direto><b>Solicite sua análise gratuita</b>'
+    if (T.form) ac = '<form class="lf" data-wa-direto novalidate><b>Fale com a gente: resposta pelo WhatsApp</b>'
+      + '<label>Nome<input name="n" autocomplete="name" required placeholder="Seu nome"></label>'
+      + '<label>WhatsApp com DDD<input name="t" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(93) 99999-9999"></label>'
+      + '<label>E-mail<input name="e" type="email" autocomplete="email" required placeholder="voce@email.com"></label>'
       + '<label>Cidade/UF<input name="c" autocomplete="address-level2" placeholder="Ex.: Santarém/PA"></label>'
-      + '<label>Área aproximada (ha)<input name="a" inputmode="decimal" placeholder="Ex.: 12"></label>'
-      + '<label class="w">Matrícula do imóvel<select name="m"><option value="">Selecione</option><option>Regularizada</option><option>Em regularização</option><option>Não sei informar</option></select></label>'
-      + '<label class="w">Localização (link do Google Maps ou coordenadas)<input name="l" placeholder="Cole aqui o link ou as coordenadas"></label>'
-      + '<button class="wa" type="submit">' + WAI + 'Solicitar análise gratuita pelo WhatsApp</button></form>'
+      + '<label class="w">O que você precisa?<select name="s"><option>Análise de viabilidade de loteamento ou condomínio (gratuita)</option><option>Projeto de rodovia ou sistema viário</option><option>Terraplenagem, medição de volumes e cubagem (mineração)</option><option>Base armazenadora, porto ou implantação industrial</option><option>Projeto de edificação</option><option>Quero ser parceiro técnico (até 30% do contrato)</option><option>Outro serviço</option></select></label>'
+      + '<button class="wa" type="submit">' + WAI + 'Enviar e falar no WhatsApp</button><small class="ms" role="status"></small></form>'
       + '<div class="ac" data-wa-direto><a href="' + esc(T.a2[1]) + '" target="_blank" rel="noopener">' + esc(T.a2[0]) + '</a></div>';
     el.innerHTML = '<div class="in"><div class="vd"><video preload="none" playsinline controls poster="' + POS + '"><source src="' + VID + '" type="video/mp4"></video>'
       + '<button class="pl" type="button" aria-label="Assistir ao vídeo"><span></span><b>▶ Assista · 1 min</b></button></div>'
       + '<div><span class="kk">' + esc(T.kk) + '</span><h2>' + T.h + '</h2><p>' + esc(T.p) + '</p><ul>' + T.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
-      + (T.form ? ac : '<div class="ac" data-wa-direto>' + ac + '</div>') + '<p class="nt">' + esc(T.nt) + '</p></div></div>';
+      + (T.form ? ac : '<div class="ac" data-wa-direto>' + ac + '</div>') + '<p class="nt">' + esc(T.nt) + '</p></div></div>'
+      + (T.form ? '<div class="sv"><h3>Além de loteamentos e condomínios, também projetamos</h3><div class="sg">'
+        + [['/obras/bso-projeto.webp', 'Rodovias e sistema viário', 'Projeto geométrico, terraplenagem, pavimentação e sinalização: BSO na MT-020'],
+           ['/obras/rod-2.webp', 'Terraplenagem e mineração', 'Medição de volumes, cubagem de pilhas e cavas, corte e aterro'],
+           ['/obras/fh-19.webp', 'Bases armazenadoras', 'Implantação de silos, moega e pátios: FH Agro, Mojuí dos Campos/PA'],
+           ['/obras/cn-9.webp', 'Portos e edificações', 'Píer, galpões e pátio: Calha Norte, Santarém/PA']].map(function (c) {
+          return '<a class="sc" href="/equipe#execucao"><img src="' + c[0] + '" alt="' + esc(c[1]) + '" loading="lazy"><span><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small></span></a>'; }).join('')
+        + '</div></div>' : '');
     var f = el.querySelector('form.lf');
-    if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var g = function (n) { return (f.elements[n].value || '').trim(); };
-      var msg = 'Olá! Vi o vídeo no site da Office BIM e quero a análise de viabilidade gratuita do meu terreno.\n\nCidade/UF: ' + (g('c') || '') + '\nÁrea aproximada: ' + (g('a') ? g('a') + ' ha' : '') + '\nMatrícula: ' + (g('m') || '') + '\nLocalização: ' + (g('l') || '');
-      var u = WA + encodeURIComponent(msg); var w = window.open(u, '_blank', 'noopener'); if (!w) location.href = u; });
+    if (f) f.addEventListener('submit', function (e) { e.preventDefault(); var g = function (k) { return (f.elements[k].value || '').trim(); }, ms = f.querySelector('.ms');
+      var d = { nome: g('n'), telefone: g('t'), email: g('e').toLowerCase(), cidade: g('c'), servico: g('s') };
+      ms.className = 'ms er';
+      if (d.nome.length < 2) { ms.textContent = 'Informe o seu nome.'; f.elements.n.focus(); return; }
+      if (d.telefone.replace(/\D/g, '').length < 10) { ms.textContent = 'Informe o WhatsApp com DDD.'; f.elements.t.focus(); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email)) { ms.textContent = 'Informe um e-mail válido.'; f.elements.e.focus(); return; }
+      ms.className = 'ms'; ms.textContent = 'Enviando…';
+      var msg = 'Olá! Sou ' + d.nome + (d.cidade ? ', de ' + d.cidade : '') + '. Vim pelo site da Office BIM.\nPreciso de: ' + d.servico + '.\nE-mail: ' + d.email;
+      var u = WA + encodeURIComponent(msg), w = window.open('', '_blank');
+      var q = new URLSearchParams(location.search), origem = [q.get('utm_source'), q.get('utm_medium'), q.get('utm_campaign')].filter(Boolean).join(' / ') || document.referrer || 'site';
+      var rpc = function (fn, body) { return fetch(SB + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SBK, 'content-type': 'application/json' }, body: JSON.stringify({ p: body }) }).then(function (r) { if (!r.ok) throw r; return r; }); };
+      var fim = function () { ms.textContent = 'Recebemos seus dados! Abrindo o WhatsApp…'; if (w) w.location.href = u; else location.href = u; };
+      rpc('lead_viabilidade', { nome: d.nome, telefone: d.telefone, email: d.email, cidade: d.cidade, origem: origem + ' · ' + d.servico })
+        .catch(function () { return rpc('lead_salvar', { nome: d.nome, telefone: d.telefone, email: d.email, cidade: d.cidade, site: 'obim', protocolo: 'viabilidade' }); })
+        .then(fim, fim); });
     if (location.hash === '#viabilidade') setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
     var v = el.querySelector('video'), b = el.querySelector('.pl');
     b.onclick = function () { b.remove(); v.play().catch(function () {}); };
