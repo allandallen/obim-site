@@ -348,7 +348,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
 // Botão verde do WhatsApp em todas as páginas (direto, sem o assistente)
 (() => { if (window.__obWaFab) return; window.__obWaFab = 1;
   const st = document.createElement('style');
-  st.textContent = '.ob-wafab{position:fixed;left:16px;bottom:78px;z-index:9001;display:flex;align-items:center;gap:8px;background:#25d366;color:#fff!important;text-decoration:none;font:800 .92rem/1 Inter,system-ui,sans-serif;padding:12px 16px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.35)}.ob-wafab svg{width:22px;height:22px;fill:#fff}.ob-wafab:hover{filter:brightness(1.05)}@media(max-width:520px){.ob-wafab span{display:none}.ob-wafab{padding:13px}}';
+  st.textContent = '.ob-wafab{position:fixed!important;left:16px;bottom:78px;z-index:9001;display:flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:8px;background:#25d366;color:#fff!important;text-decoration:none;font:800 .92rem/1 Inter,system-ui,sans-serif;padding:12px 16px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.35)}.ob-wafab svg{width:22px;height:22px;fill:#fff}.ob-wafab:hover{filter:brightness(1.05)}@media(max-width:520px){.ob-wafab span{display:none}.ob-wafab{padding:13px}}';
   document.head.appendChild(st);
   const a = document.createElement('a'); a.className = 'ob-wafab'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('data-wa-direto', ''); a.setAttribute('aria-label', 'Falar com a Office BIM no WhatsApp');
   a.href = 'https://wa.me/5593991863444?text=' + encodeURIComponent('Olá! Vim pelo site da Office BIM e gostaria de um orçamento ou da análise de viabilidade gratuita do meu terreno.');
