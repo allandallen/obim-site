@@ -92,8 +92,8 @@ main h2{font-size:clamp(1.9rem,3.6vw,3.1rem)!important;line-height:1.08!importan
     return true;
   };
   // WhatsApp fica só no topo; os botões do meio da página abrem o assistente (que monta o orçamento)
-  document.addEventListener('click', (e) => { const a = e.target.closest('main a[href*="wa.me"], main a[href*="whatsapp"], header a[href*="wa.me"], header a[href*="whatsapp"]'); if (!a) return; e.preventDefault(); a.setAttribute('data-open-bot', ''); }, true);
-  const renomeia = () => document.querySelectorAll('main a[href*="wa.me"], main a[href*="whatsapp"], header a[href*="wa.me"], header a[href*="whatsapp"]').forEach((a) => { a.setAttribute('data-open-bot', '');
+  document.addEventListener('click', (e) => { const a = e.target.closest('main a[href*="wa.me"], main a[href*="whatsapp"], header a[href*="wa.me"], header a[href*="whatsapp"]'); if (!a || a.closest('[data-wa-direto]')) return; e.preventDefault(); a.setAttribute('data-open-bot', ''); }, true);
+  const renomeia = () => document.querySelectorAll('main a[href*="wa.me"], main a[href*="whatsapp"], header a[href*="wa.me"], header a[href*="whatsapp"]').forEach((a) => { if (a.closest('[data-wa-direto]')) return; a.setAttribute('data-open-bot', '');
     a.querySelectorAll('*').forEach(() => {}); const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { n.nodeValue = n.nodeValue.replace(/no whatsapp/i, 'com o assistente').replace(/falar com o comercial/i, 'Falar com o assistente').replace(/whatsapp office bim/i, 'Atendimento Office BIM').replace(/falar com a office bim/i, 'Falar com o assistente'); } });
   let n = 0; const t = setInterval(() => { if (enhance() || ++n > 40) clearInterval(t); }, 250);
   new MutationObserver(() => { clearTimeout(window.__obT); window.__obT = setTimeout(enhance, 300); }).observe(document.documentElement, { childList: true, subtree: true });
@@ -343,4 +343,15 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
   const numeros = () => { if (!ion) return; document.querySelectorAll('.ob-works b, .ob-team b, .ob-proj b').forEach((b) => { if (b.dataset.obN || b.children.length || b.closest('[data-bc]') || b.hasAttribute('data-bc')) return; if (!/^\+?\d[\d.]*\s*(mil|milh(ões|ão)|m²|%)?/i.test(b.textContent.trim())) return; b.dataset.obN = 1; ion.observe(b); }); };
   const tudo = () => { realca(); revela(); numeros(); };
   let k = 0; const t = setInterval(() => { tudo(); if (++k > 20) clearInterval(t); }, 500);
+})();
+
+// Botão verde do WhatsApp em todas as páginas (direto, sem o assistente)
+(() => { if (window.__obWaFab) return; window.__obWaFab = 1;
+  const st = document.createElement('style');
+  st.textContent = '.ob-wafab{position:fixed;left:16px;bottom:78px;z-index:9001;display:flex;align-items:center;gap:8px;background:#25d366;color:#fff!important;text-decoration:none;font:800 .92rem/1 Inter,system-ui,sans-serif;padding:12px 16px;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.35)}.ob-wafab svg{width:22px;height:22px;fill:#fff}.ob-wafab:hover{filter:brightness(1.05)}@media(max-width:520px){.ob-wafab span{display:none}.ob-wafab{padding:13px}}';
+  document.head.appendChild(st);
+  const a = document.createElement('a'); a.className = 'ob-wafab'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('data-wa-direto', ''); a.setAttribute('aria-label', 'Falar com a Office BIM no WhatsApp');
+  a.href = 'https://wa.me/5593991863444?text=' + encodeURIComponent('Olá! Vim pelo site da Office BIM e gostaria de um orçamento ou da análise de viabilidade gratuita do meu terreno.');
+  a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span>';
+  const add = () => { if (document.body && !document.body.contains(a)) document.body.appendChild(a); }; add(); setInterval(add, 2000);
 })();
