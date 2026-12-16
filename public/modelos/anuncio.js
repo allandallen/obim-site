@@ -3,7 +3,7 @@
    Uso: <section id="ob-anuncio"></section> + este script. Na BIM CURSOS o texto apresenta a Office BIM aos alunos. */
 (function () {
   var WA = 'https://wa.me/5593991863444?text=';
-  var VID = 'https://obim.com.br/obras/anuncio.mp4', POS = 'https://obim.com.br/obras/anuncio.webp';
+  var VID = 'https://obim.com.br/obras/anuncio-v2.mp4', POS = 'https://obim.com.br/obras/anuncio.webp';
   var bc = /bimcursos/.test(location.hostname);
   var T = bc ? {
     kk: 'OFFICE BIM · A EMPRESA POR TRÁS DA BIM CURSOS',
