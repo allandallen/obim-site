@@ -74,9 +74,9 @@
     var WAI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
     if (T.form) ac = '<form class="lf" data-wa-direto novalidate><b>Fale com a gente: resposta pelo WhatsApp</b>'
       + '<label>Nome<input name="n" autocomplete="name" required placeholder="Seu nome"></label>'
-      + '<label>WhatsApp com DDD<input name="t" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(93) 99999-9999"></label>'
+      + '<label>WhatsApp com DDD<input name="t" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(48) 99999-9999"></label>'
       + '<label>E-mail<input name="e" type="email" autocomplete="email" required placeholder="voce@email.com"></label>'
-      + '<label>Cidade/UF<input name="c" autocomplete="address-level2" placeholder="Ex.: Santarém/PA"></label>'
+      + '<label>Cidade/UF<input name="c" autocomplete="address-level2" placeholder="Ex.: Florianópolis/SC"></label>'
       + '<label class="w">O que você precisa?<select name="s"><option>Análise de viabilidade de loteamento ou condomínio (gratuita)</option><option>Projeto de rodovia ou sistema viário</option><option>Terraplenagem, medição de volumes e cubagem (mineração)</option><option>Base armazenadora, porto ou implantação industrial</option><option>Projeto de edificação</option><option>Quero ser parceiro técnico (até 30% do contrato)</option><option>Outro serviço</option></select></label>'
       + '<button class="wa" type="submit">' + WAI + 'Enviar e falar no WhatsApp</button><small class="ms" role="status"></small></form>'
       + '<div class="ac" data-wa-direto><a href="' + esc(T.a2[1]) + '" target="_blank" rel="noopener">' + esc(T.a2[0]) + '</a></div>';
