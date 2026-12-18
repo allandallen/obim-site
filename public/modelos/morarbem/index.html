@@ -318,7 +318,7 @@ async function init(){
   BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null});loop();buildSite();{const c=BB.getCenter(new THREE.Vector3()),sz=BB.getSize(new THREE.Vector3()).length();ctl.target.copy(c);cam.position.set(c.x,c.y+sz*1.35,c.z+0.01);cam.lookAt(c);SITE.mode='2d'}if(location.hash==='#planta'){setTimeout(()=>$('#load')?.remove(),0);ctl.autoRotate=false}if(location.hash==='#implantacao'){setTimeout(()=>$('#load')?.remove(),0);ctl.autoRotate=false;setMode('3d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
 }
 /* ===== Implantação no local: relevo (SRTM/Terrarium) + satélite (Esri) carregados no navegador ===== */
-const SITE={zone:21,south:true,RIN:700,GIN:5,ROUT:4200,GOUT:50,meshes:[],ok:false,pav:0,sky:new THREE.Color(0xdbe6ee)};
+const SITE={zone:21,south:true,RIN:350,GIN:2,ROUT:4200,GOUT:50,meshes:[],ok:false,pav:0,sky:new THREE.Color(0xdbe6ee)};
 scene.fog=new THREE.Fog(0xdbe6ee,1e6,2e6);
 function utm2ll(E,N){const a=6378137,f=1/298.257222101,k0=0.9996,e2=f*(2-f),ep=e2/(1-e2),x=E-500000,y=SITE.south?N-1e7:N,mu=y/k0/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)),r=Math.sqrt(1-e2),e1=(1-r)/(1+r);
  const p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
@@ -391,11 +391,17 @@ async function buildSite(){const tip=$('#tip');tip.textContent='Carregando o sat
   let off=0;if(elev){const a=[];for(let o=0;o<PG.n*PG.n;o+=3)if(PG.D[o]>40&&PG.D[o]<140){const i=o%PG.n,j=(o-i)/PG.n,[la,lo]=utm2ll(PG.x0+i*SITE.GIN+META.origin[0],-(PG.z0+j*SITE.GIN)+META.origin[1]);a.push(PG.Z[o]-elev(la,lo))}a.sort((p,q)=>p-q);off=a.length?a[a.length>>1]:0}
   const H=(la,lo,fb)=>elev?elev(la,lo)+off:fb;
   const n=PG.n,inner=terrMesh(n,PG.x0,PG.z0,SITE.GIN,(i,j,la,lo)=>{const o=j*n+i;
-    if(PG.occ[o]){const edge=(i>0&&!PG.occ[o-1])||(i<n-1&&!PG.occ[o+1])||(j>0&&!PG.occ[o-n])||(j<n-1&&!PG.occ[o+n]);return{y:PG.Z[o]-0.6,pit:0}}
-    const zb=PG.Z[o]-0.35,s=smooth(0,240,PG.D[o]);return{y:zb+(H(la,lo,zb)-zb)*s,pit:0}},IMi,null,1);
+    if(PG.occ[o]){const edge=(i>0&&!PG.occ[o-1])||(i<n-1&&!PG.occ[o+1])||(j>0&&!PG.occ[o-n])||(j<n-1&&!PG.occ[o+n]);return edge?{y:PG.Z[o]-0.12,pit:0}:{y:floor-2,pit:0}}
+    const zb=PG.Z[o]-0.12,s=smooth(0,240,PG.D[o]);return{y:zb+(H(la,lo,zb)-zb)*s,pit:0}},IMi,null,1);
   const g=SITE.GOUT,no=Math.round(2*SITE.ROUT/g)+1,ox=cx-SITE.ROUT,oz=cz-SITE.ROUT,lim=SITE.RIN-g;
   const outer=terrMesh(no,ox,oz,g,(i,j,la,lo)=>({y:PG.zmed-0.5,pit:0}),IMo,(i,j)=>{const x=ox+i*g-cx,z=oz+j*g-cz;return x>=-lim&&x+g<=lim&&z>=-lim&&z+g<=lim},0.97);
   for(const m of[outer,inner]){root.add(m);SITE.meshes.push(m)}
+   /* contorno da superfície: arestas de borda da terraplenagem */
+   {const A=ORIG.TER,cnt=new Map(),key=(i)=>Math.round(A[i]*20)+','+Math.round(A[i+2]*20);
+    for(let t=0;t<A.length;t+=9)for(const[p,q]of[[t,t+3],[t+3,t+6],[t+6,t]]){const kp=key(p),kq=key(q),k=kp<kq?kp+'|'+kq:kq+'|'+kp;const e=cnt.get(k);if(e)e.n++;else cnt.set(k,{n:1,p,q})}
+    const L=[];for(const e of cnt.values())if(e.n===1)L.push(A[e.p],A[e.p+1]+0.05,A[e.p+2],A[e.q],A[e.q+1]+0.05,A[e.q+2]);
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(L),3));
+    const ln=new THREE.LineSegments(G,new THREE.LineBasicMaterial({color:0x5a3d1e}));ln.renderOrder=2;root.add(ln);SITE.meshes.push(ln)}
   SITE.ok=true;setSite(true);
   tip.textContent=IMi.ok?'Satélite do entorno carregado':'Não foi possível carregar o satélite agora';setTimeout(()=>{if(tip.textContent.startsWith('Sat'))tip.textContent=''},5000);
  }catch(e){console.warn(e);tip.textContent='Entorno indisponível nesta conexão'}}
