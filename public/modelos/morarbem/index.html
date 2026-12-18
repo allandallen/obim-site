@@ -430,6 +430,9 @@ async function buildCurvas(){try{const J=await (await fetch('curvas.json')).json
  const B=J.grid.box,fm=v=>Math.round(v).toLocaleString('pt-BR'),zl=(arr,first)=>{if(!arr.length)return null;let p=arr[0];for(const q of arr)if(first?q[1]<p[1]:q[0]<p[0])p=q;return p};
  J.grid.e.forEach((e,k)=>{const p=zl(J.grid.de[k],true);if(p)flat('E '+fm(e),new THREE.Vector3(p[0]-o[0],p[2]+0.1,-(p[1]-2.5-o[1])),Math.PI/2,1.1,'#ffffff','rgba(31,78,121,0.9)','')});
  J.grid.n.forEach((n,k)=>{const p=zl(J.grid.dn[k],false);if(p)flat('N '+fm(n),new THREE.Vector3(p[0]-6-o[0],p[2]+0.1,-(p[1]-o[1])),0,1.1,'#ffffff','rgba(31,78,121,0.9)','')});LBLG=keep;
+ if(J.pl&&LBLG){const a=J.ang*Math.PI/180,vx=-Math.sin(a),vy=Math.cos(a);for(const[x,y,z,nm,ct]of J.pl){
+   flat(nm,new THREE.Vector3(x+vx*1.6-o[0],z+0.35,-(y+vy*1.6-o[1])),a,2.6,'#ffffff','rgba(19,36,46,0.9)','');
+   flat(ct,new THREE.Vector3(x-vx*1.4-o[0],z+0.35,-(y-vy*1.4-o[1])),a,1.5,'#13242e','rgba(255,255,255,0.92)','#13242e')}}
  setCurv(true)}catch(e){console.warn(e)}}
 function setCurv(on){if(CURV)CURV.visible=on;{const g=$('#qLeg');if(g)g.style.display=on?'':'none'}const b=$('#qCurv');if(b)b.setAttribute('aria-pressed',on)}
 function loop(){requestAnimationFrame(loop);if(ANI)ANI();ctl.update();nearFar();R.render(scene,cam);placeLabels();placeMapLabels()}
