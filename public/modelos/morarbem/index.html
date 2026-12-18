@@ -166,6 +166,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .ml.lt{font:700 11.5px/1 Overpass,system-ui,sans-serif;color:#1d3b12;background:#ffffffe6;border:1px solid #6fb253;border-radius:99px;padding:3px 6px 2px;min-width:22px;text-align:center}
 .ml.st{font:800 12.5px/1 Overpass,system-ui,sans-serif;color:#fff;background:#13242ecc;border-radius:6px;padding:4px 8px 3px;letter-spacing:.02em}
 .lbl{position:absolute;transform:translate(-50%,-130%);background:var(--acc);color:#fff;font-size:12.5px;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:2}
+#qMode{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;opacity:.92}#qMode button{font-size:12px;padding:4px 9px;border-radius:6px}#qMode button[aria-pressed=true]{background:var(--acc);color:#fff}
 </style>
 <section id="view" aria-label="Modelo 3D">
   <canvas id="c"></canvas>
@@ -182,6 +183,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
     <button id="bEnt" class="ent">Entregáveis</button>
   </div>
   <div id="tip"></div>
+  <div id="qMode" role="group" aria-label="Vista do local"><button data-m="2d" aria-pressed="true">Planta</button><button data-m="3d" aria-pressed="false">3D</button><button id="qMap" aria-pressed="true">Mapa</button></div>
   <style>
   #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
   #map .lf{position:absolute;inset:0}
@@ -308,9 +310,102 @@ async function init(){
   const tc=new Float32Array(tp.length);for(let i=0;i<tp.length;i+=3){const t=Math.min(1,Math.max(0,(tp[i+1]-1)/12));tc[i]=.62+.2*t;tc[i+1]=.58+.17*t;tc[i+2]=.45+.12*t}
   terr=new THREE.Mesh(geo(tp,tc),mat(.55));terr.position.y=-0.03;terr.visible=false;terr.userData={terrain:1};root.add(terr);
   }else{terr=new THREE.Mesh(new THREE.BufferGeometry(),mat(1));terr.visible=false;root.add(terr)}
-  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>ctl.autoRotate=false);loop();if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
+  BB=new THREE.Box3();Object.values(meshes).forEach(m=>BB.union(new THREE.Box3().setFromObject(m)));buildUI();buildMapLabels();fit();ctl.autoRotate=true;ctl.autoRotateSpeed=0.8;ctl.addEventListener('start',()=>{ctl.autoRotate=false;ANI=null});loop();buildSite();{const c=BB.getCenter(new THREE.Vector3()),sz=BB.getSize(new THREE.Vector3()).length();ctl.target.copy(c);cam.position.set(c.x,c.y+sz*1.35,c.z+0.01);cam.lookAt(c);SITE.mode='2d'}if(location.hash==='#planta'){$('#load')?.remove();ctl.autoRotate=false}if(location.hash==='#implantacao'){$('#load')?.remove();ctl.autoRotate=false;setMode('3d')}if(location.hash==='#entregaveis'){$('#load').remove();ctl.autoRotate=false;openEnt()}if(location.hash==='#local'){$('#load').remove();ctl.autoRotate=false;openMap()}$('#lt').textContent='Modelo pronto';$('#lb').style.width='100%';$('#cTour').disabled=$('#cFree').disabled=false;$('#cTour').onclick=()=>{$('#load').remove();ctl.autoRotate=false;tour(0)};$('#cFree').onclick=()=>{$('#load').remove();setTimeout(()=>ctl.autoRotate=false,6000)};
 }
-function loop(){requestAnimationFrame(loop);ctl.update();R.render(scene,cam);placeLabels();placeMapLabels()}
+/* ===== Implantação no local: relevo (SRTM/Terrarium) + satélite (Esri) carregados no navegador ===== */
+const SITE={zone:21,south:true,RIN:700,GIN:5,ROUT:4200,GOUT:50,meshes:[],ok:false,pav:0,sky:new THREE.Color(0xdbe6ee)};
+scene.fog=new THREE.Fog(0xdbe6ee,1e6,2e6);
+function utm2ll(E,N){const a=6378137,f=1/298.257222101,k0=0.9996,e2=f*(2-f),ep=e2/(1-e2),x=E-500000,y=SITE.south?N-1e7:N,mu=y/k0/(a*(1-e2/4-3*e2*e2/64-5*e2**3/256)),r=Math.sqrt(1-e2),e1=(1-r)/(1+r);
+ const p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1*e1/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const s=Math.sin(p),c=Math.cos(p),t=Math.tan(p),N1=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep*c*c,R1=a*(1-e2)/Math.pow(1-e2*s*s,1.5),D=x/(N1*k0);
+ const lat=p-(N1*t/R1)*(D*D/2-(5+3*T+10*C-4*C*C-9*ep)*D**4/24+(61+90*T+298*C+45*T*T-252*ep-3*C*C)*D**6/720);
+ const lon=(D-(1+2*T+C)*D**3/6+(5-2*C+28*T-3*C*C+8*ep+24*T*T)*D**5/120)/c;return[lat*180/Math.PI,SITE.zone*6-183+lon*180/Math.PI]}
+const tX=(lon,z)=>(lon+180)/360*2**z,tY=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+function img(u){return new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=u})}
+function blank(i){try{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.drawImage(i,0,0,32,32);const d=g.getImageData(0,0,32,32).data;let s=0;for(let k=0;k<d.length;k+=4)s+=Math.abs(d[k]-d[k+1])+Math.abs(d[k+1]-d[k+2]);return s/1024<3.5}catch(e){return false}}
+async function tile(url,z,x,y,lv,chk){const us=Array.isArray(url)?url:[url];for(const u of us){const i=await img(u(z,x,y));if(i&&!(chk&&blank(i)))return{i,sx:0,sy:0,sw:256}}if(lv<=0||!chk)return null;
+ const p=await tile(url,z-1,x>>1,y>>1,lv-1,chk);if(!p)return null;const h=p.sw/2;return{i:p.i,sx:p.sx+(x&1)*h,sy:p.sy+(y&1)*h,sw:h}}
+async function mosaic(z,box,url,fill,chk){const x0=Math.floor(tX(box[1],z)),x1=Math.floor(tX(box[3],z)),y0=Math.floor(tY(box[2],z)),y1=Math.floor(tY(box[0],z));
+ const c=document.createElement('canvas');c.width=(x1-x0+1)*256;c.height=(y1-y0+1)*256;const g=c.getContext('2d');g.fillStyle=fill;g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';
+ const jobs=[];let ok=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(tile(url,z,x,y,4,chk).then(t=>{if(t){g.drawImage(t.i,t.sx,t.sy,t.sw,t.sw,(x-x0)*256,(y-y0)*256,256,256);ok++}}));
+ await Promise.all(jobs);let clean=true;try{g.getImageData(0,0,1,1)}catch(e){clean=false}return{c,g,z,x0,y0,ok:ok>0&&clean}}
+const ESRI=(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+const CLARITY=(z,x,y)=>`https://clarity.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,SAT=[CLARITY,ESRI];
+const TERRA=(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
+function boxLL(cx,cz,h){let a=90,b=180,c=-90,d=-180;for(const[dx,dz]of[[-h,-h],[h,-h],[h,h],[-h,h]]){const[la,lo]=utm2ll(cx+dx+META.origin[0],-(cz+dz)+META.origin[1]);a=Math.min(a,la);b=Math.min(b,lo);c=Math.max(c,la);d=Math.max(d,lo)}const m=0.002;return[a-m,b-m,c+m,d+m]}
+/* altura do projeto (topo de viário e lotes) numa grade de GIN m */
+function projGrid(cx,cz){const g=SITE.GIN,h=SITE.RIN,n=Math.round(2*h/g)+1,x0=cx-h,z0=cz-h,hf=new Float32Array(n*n).fill(-1e9);
+ for(const k of['TER','URB']){const a=ORIG[k];if(!a)continue;for(let i=0;i<a.length;i+=9){const ax=(a[i]-x0)/g,az=(a[i+2]-z0)/g,bx=(a[i+3]-x0)/g,bz=(a[i+5]-z0)/g,qx=(a[i+6]-x0)/g,qz=(a[i+8]-z0)/g;
+  const i0=Math.max(0,Math.floor(Math.min(ax,bx,qx))),i1=Math.min(n-1,Math.ceil(Math.max(ax,bx,qx))),j0=Math.max(0,Math.floor(Math.min(az,bz,qz))),j1=Math.min(n-1,Math.ceil(Math.max(az,bz,qz)));
+  const det=(bz-qz)*(ax-qx)+(qx-bx)*(az-qz);
+  for(const[vx,vz,vy]of[[ax,az,a[i+1]],[bx,bz,a[i+4]],[qx,qz,a[i+7]]]){const ii=Math.round(vx),jj=Math.round(vz);if(ii>=0&&jj>=0&&ii<n&&jj<n){const o=jj*n+ii;if(vy>hf[o])hf[o]=vy}}
+  if(Math.abs(det)<1e-9)continue;
+  for(let j=j0;j<=j1;j++)for(let ii=i0;ii<=i1;ii++){const l1=((bz-qz)*(ii-qx)+(qx-bx)*(j-qz))/det,l2=((qz-az)*(ii-qx)+(ax-qx)*(j-qz))/det,l3=1-l1-l2;
+   if(l1<-1e-6||l2<-1e-6||l3<-1e-6)continue;const y=l1*a[i+1]+l2*a[i+4]+l3*a[i+7],o=j*n+ii;if(y>hf[o])hf[o]=y}}}
+ let occ=new Uint8Array(n*n);for(let o=0;o<n*n;o++)occ[o]=hf[o]>-1e8?1:0;
+ const morph=(src,v)=>{const d=new Uint8Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++){let r=v?0:1;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=Math.min(n-1,Math.max(0,i+di)),jj=Math.min(n-1,Math.max(0,j+dj));if(v)r|=src[jj*n+ii];else r&=src[jj*n+ii]}d[j*n+i]=r}return d};
+ occ=morph(morph(morph(morph(occ,1),1),0),0);
+ const out=new Uint8Array(n*n),st=[];for(let i=0;i<n;i++){st.push(i,(n-1)*n+i,i*n,i*n+n-1)}while(st.length){const o=st.pop();if(out[o]||occ[o])continue;out[o]=1;const i=o%n,j=(o-i)/n;if(i>0)st.push(o-1);if(i<n-1)st.push(o+1);if(j>0)st.push(o-n);if(j<n-1)st.push(o+n)}
+ for(let o=0;o<n*n;o++)occ[o]=out[o]?0:1;
+ /* distância até o projeto e cota da borda mais próxima (chanfro 2 passadas) */
+ const D=new Float32Array(n*n),Z=new Float32Array(n*n),bz=[];
+ for(let o=0;o<n*n;o++){D[o]=occ[o]?0:1e9}
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=j*n+i;if(occ[o]&&hf[o]>-1e8){const edge=(i>0&&!occ[o-1])||(i<n-1&&!occ[o+1])||(j>0&&!occ[o-n])||(j<n-1&&!occ[o+n]);if(edge)bz.push(hf[o])}}
+ bz.sort((p,q)=>p-q);const zmed=bz.length?bz[bz.length>>1]:0;
+ for(let o=0;o<n*n;o++)Z[o]=occ[o]?(hf[o]>-1e8?hf[o]:zmed):zmed;
+ const rel=(o,p,w)=>{if(D[p]+w<D[o]){D[o]=D[p]+w;Z[o]=Z[p]}};
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=j*n+i;if(i>0)rel(o,o-1,g);if(j>0){rel(o,o-n,g);if(i>0)rel(o,o-n-1,g*1.414);if(i<n-1)rel(o,o-n+1,g*1.414)}}
+ for(let j=n-1;j>=0;j--)for(let i=n-1;i>=0;i--){const o=j*n+i;if(i<n-1)rel(o,o+1,g);if(j<n-1){rel(o,o+n,g);if(i<n-1)rel(o,o+n+1,g*1.414);if(i>0)rel(o,o+n-1,g*1.414)}}
+ return{n,x0,z0,hf,occ,D,Z,zmed}}
+function smooth(e0,e1,x){const t=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return t*t*(3-2*t)}
+function sampler(M){if(!M||!M.ok)return null;const W=M.c.width,H=M.c.height,d=M.g.getImageData(0,0,W,H).data,E=new Float32Array(W*H);
+ for(let k=0;k<W*H;k++)E[k]=d[k*4]*256+d[k*4+1]+d[k*4+2]/256-32768;
+ return(la,lo)=>{const px=(tX(lo,M.z)-M.x0)*256-.5,py=(tY(la,M.z)-M.y0)*256-.5,i=Math.max(0,Math.min(W-2,Math.floor(px))),j=Math.max(0,Math.min(H-2,Math.floor(py))),fx=Math.min(1,Math.max(0,px-i)),fy=Math.min(1,Math.max(0,py-j));
+  return(E[j*W+i]*(1-fx)+E[j*W+i+1]*fx)*(1-fy)+(E[(j+1)*W+i]*(1-fx)+E[(j+1)*W+i+1]*fx)*fy}}
+function uvOf(M,la,lo){return[(tX(lo,M.z)-M.x0)*256/M.c.width,1-(tY(la,M.z)-M.y0)*256/M.c.height]}
+function terrMesh(nx,x0,z0,g,hfun,tex,skip,tint){const P=new Float32Array(nx*nx*3),U=new Float32Array(nx*nx*2),C=new Float32Array(nx*nx*3),T=new Uint8Array(nx*nx);
+ for(let j=0;j<nx;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=x0+i*g,z=z0+j*g,[la,lo]=utm2ll(x+META.origin[0],-z+META.origin[1]),r=hfun(i,j,la,lo);
+  P[k*3]=x;P[k*3+1]=r.y;P[k*3+2]=z;T[k]=r.pit?1:0;const uv=uvOf(tex,la,lo);U[k*2]=uv[0];U[k*2+1]=uv[1]}
+ const I=[];for(let j=0;j<nx-1;j++)for(let i=0;i<nx-1;i++){if(skip&&skip(i,j))continue;const a=j*nx+i,b=a+1,c=a+nx,d=c+1;I.push(a,c,b,b,c,d)}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));G.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));G.computeVertexNormals();
+ const Nn=G.attributes.normal.array,L=new THREE.Vector3(-0.45,0.75,0.5).normalize();
+ for(let k=0;k<nx*nx;k++){const s=Math.min(1.12,Math.max(0.55,0.5+0.62*(Nn[k*3]*L.x+Nn[k*3+1]*L.y+Nn[k*3+2]*L.z)));
+  if(T[k]){C[k*3]=0.62*s;C[k*3+1]=0.47*s;C[k*3+2]=0.33*s}else{C[k*3]=s*tint;C[k*3+1]=s*tint;C[k*3+2]=s*tint}}
+ G.setAttribute('color',new THREE.BufferAttribute(C,3));G.computeBoundingSphere();
+ const m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,color:tex.ok?0xffffff:0x9fae86});
+ if(tex.ok){const t=new THREE.CanvasTexture(tex.c);t.anisotropy=R.capabilities.getMaxAnisotropy();m.map=t}
+ const me=new THREE.Mesh(G,m);me.userData.site=1;me.renderOrder=-1;return me}
+async function buildSite(){const tip=$('#tip');tip.textContent='Carregando o satélite do entorno…';
+ try{const c=BB.getCenter(new THREE.Vector3()),cx=Math.round(c.x/SITE.GOUT)*SITE.GOUT,cz=Math.round(c.z/SITE.GOUT)*SITE.GOUT;SITE.c=[cx,cz];
+  const PG=projGrid(cx,cz);
+  let floor=1e9;for(const k of['DRE','RDE','RDA']){const a=ORIG[k];if(a)for(let i=1;i<a.length;i+=3)if(a[i]<floor)floor=a[i]}if(floor>1e8)floor=PG.zmed-3;floor-=0.6;SITE.floor=floor;
+  const bOut=boxLL(cx,cz,SITE.ROUT+SITE.GOUT),bIn=boxLL(cx,cz,SITE.RIN+10),small=innerWidth<760;
+  const EL13=null;const[IMo,IMi]=await Promise.all([mosaic(small?14:15,bOut,SAT,'#7d8a6a',1),mosaic(small?17:18,bIn,SAT,'#7d8a6a',1)]);
+  const elev=null;/* sem relevo: satélite plano na cota do projeto */
+  /* ajuste de nível: relevo SRTM x cota do projeto na borda */
+  let off=0;if(elev){const a=[];for(let o=0;o<PG.n*PG.n;o+=3)if(PG.D[o]>40&&PG.D[o]<140){const i=o%PG.n,j=(o-i)/PG.n,[la,lo]=utm2ll(PG.x0+i*SITE.GIN+META.origin[0],-(PG.z0+j*SITE.GIN)+META.origin[1]);a.push(PG.Z[o]-elev(la,lo))}a.sort((p,q)=>p-q);off=a.length?a[a.length>>1]:0}
+  const H=(la,lo,fb)=>elev?elev(la,lo)+off:fb;
+  const n=PG.n,inner=terrMesh(n,PG.x0,PG.z0,SITE.GIN,(i,j,la,lo)=>{const o=j*n+i;
+    if(PG.occ[o]){const edge=(i>0&&!PG.occ[o-1])||(i<n-1&&!PG.occ[o+1])||(j>0&&!PG.occ[o-n])||(j<n-1&&!PG.occ[o+n]);return{y:PG.Z[o]-0.6,pit:0}}
+    const zb=PG.Z[o]-0.35,s=smooth(0,240,PG.D[o]);return{y:zb+(H(la,lo,zb)-zb)*s,pit:0}},IMi,null,1);
+  const g=SITE.GOUT,no=Math.round(2*SITE.ROUT/g)+1,ox=cx-SITE.ROUT,oz=cz-SITE.ROUT,lim=SITE.RIN-g;
+  const outer=terrMesh(no,ox,oz,g,(i,j,la,lo)=>({y:PG.zmed-0.5,pit:0}),IMo,(i,j)=>{const x=ox+i*g-cx,z=oz+j*g-cz;return x>=-lim&&x+g<=lim&&z>=-lim&&z+g<=lim},0.97);
+  for(const m of[outer,inner]){root.add(m);SITE.meshes.push(m)}
+  SITE.ok=true;setSite(true);
+  tip.textContent=IMi.ok?'Satélite do entorno carregado':'Não foi possível carregar o satélite agora';setTimeout(()=>{if(tip.textContent.startsWith('Sat'))tip.textContent=''},5000);
+ }catch(e){console.warn(e);tip.textContent='Entorno indisponível nesta conexão'}}
+
+function setSite(on){SITE.on=on;SITE.meshes.forEach(m=>m.visible=on);scene.background=on&&SITE.ok?SITE.sky:null;scene.fog.near=on?2600:1e6;scene.fog.far=on?8200:2e6;$('#qMap').setAttribute('aria-pressed',on)}
+let ANI=null;SITE.mode='3d';
+function tweenTo(pos,tgt,ms){if(ORTHO)setOrtho(false);ctl.autoRotate=false;const p0=cam.position.clone(),t0=ctl.target.clone(),s=performance.now();
+ ANI=()=>{let k=Math.min(1,(performance.now()-s)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(p0,pos,e);ctl.target.lerpVectors(t0,tgt,e);cam.lookAt(ctl.target);if(k>=1)ANI=null}}
+function setMode(m){SITE.mode=m;document.querySelectorAll('#qMode button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ const c=BB.getCenter(new THREE.Vector3()),s=BB.getSize(new THREE.Vector3()).length();
+ if(m==='2d')tweenTo(new THREE.Vector3(c.x,c.y+s*1.35,c.z+0.01),c.clone(),1400);
+ else tweenTo(new THREE.Vector3(c.x-0.5*s*1.05,c.y+0.42*s*1.05,c.z+0.78*s*1.05),c.clone(),1600)}
+function nearFar(){const d=cam.position.distanceTo(ctl.target),nn=Math.min(4,Math.max(0.05,d/900));if(Math.abs(pcam.near-nn)>nn*0.2){pcam.near=nn;pcam.far=30000;pcam.updateProjectionMatrix()}}
+
+function loop(){requestAnimationFrame(loop);if(ANI)ANI();ctl.update();nearFar();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
 let LBLG=null;const LBLM={};
 function txtTex(t,fg,bg,bd){const c=document.createElement('canvas'),x=c.getContext('2d'),f='800 88px Overpass, Arial, sans-serif';x.font=f;const w=Math.ceil(x.measureText(t).width)+70;c.width=w;c.height=128;
@@ -351,7 +446,7 @@ function buildUI(){
   buildClash();buildProj();
   $('#bFit').onclick=fit;$('#vsel').onchange=e=>{view3(e.target.value);e.target.value=''};$('#bOrt').onclick=()=>setOrtho(!ORTHO);$('#bFoto').onclick=foto;$('#bTop').onclick=()=>fit('top');$('#bIso').onclick=()=>fit('iso');
   $('#bMeas').onclick=()=>{meas=!meas;$('#bMeas').setAttribute('aria-pressed',meas);clearMeas();$('#tip').textContent=meas?'Medir: clique em dois pontos do modelo':''};
-  $('#bClr').onclick=()=>{clearSel();clearMeas()};$('#bAll').onclick=showAll;
+  document.querySelectorAll('#qMode button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));$('#qMap').onclick=()=>setSite(!SITE.on);$('#bClr').onclick=()=>{clearSel();clearMeas()};$('#bAll').onclick=showAll;
 }
 function setCut(){const v=+$('#cut').value,ex=root.scale.y;if(v>=22){clip.constant=1e5;$('#cutv').textContent='desligado'}else{clip.constant=v*ex;$('#cutv').textContent='cota '+fmt(v,1)+' m'}
   if(!BB)return;const e=+$('#cutE').value,n=+$('#cutN').value;
