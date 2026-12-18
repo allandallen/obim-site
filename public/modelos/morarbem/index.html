@@ -166,7 +166,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
 .ml.lt{font:700 11.5px/1 Overpass,system-ui,sans-serif;color:#1d3b12;background:#ffffffe6;border:1px solid #6fb253;border-radius:99px;padding:3px 6px 2px;min-width:22px;text-align:center}
 .ml.st{font:800 12.5px/1 Overpass,system-ui,sans-serif;color:#fff;background:#13242ecc;border-radius:6px;padding:4px 8px 3px;letter-spacing:.02em}
 .lbl{position:absolute;transform:translate(-50%,-130%);background:var(--acc);color:#fff;font-size:12.5px;padding:3px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:2}
-#qMode{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;opacity:.92}#qMode button{font-size:12px;padding:4px 9px;border-radius:6px}#qMode button[aria-pressed=true]{background:var(--acc);color:#fff}
+#qLeg{position:absolute;right:10px;bottom:50px;z-index:3;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:11.5px;opacity:.92;max-width:calc(100% - 20px)}#qMode{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;opacity:.92}#qMode button{font-size:12px;padding:4px 9px;border-radius:6px}#qMode button[aria-pressed=true]{background:var(--acc);color:#fff}
 </style>
 <section id="view" aria-label="Modelo 3D">
   <canvas id="c"></canvas>
@@ -184,6 +184,7 @@ input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--line);bor
   </div>
   <div id="tip"></div>
   <div id="qMode" role="group" aria-label="Vista do local"><button data-m="2d" aria-pressed="true">Planta</button><button data-m="3d" aria-pressed="false">3D</button><button id="qMap" aria-pressed="true">Mapa</button><button id="qCurv" aria-pressed="true">Curvas</button></div>
+  <div id="qLeg">Curvas de nível: <b style="color:#9b2d20">mestra 1,00 m</b> · <b style="color:#5d564c">secundária 0,25 m</b> · <b style="color:#1f4e79">malha 20 m</b> SIRGAS 2000 / UTM 21S</div>
   <style>
   #map{position:absolute;inset:0;z-index:4;display:none;background:#0b1a33}#map.on{display:block}
   #map .lf{position:absolute;inset:0}
@@ -423,9 +424,14 @@ async function buildCurvas(){try{const J=await (await fetch('curvas.json')).json
  const mk=(arr,col)=>{const P=[];for(const[lv,pts]of arr)for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];P.push(a[0]-o[0],lv+0.04,-(a[1]-o[1]),b[0]-o[0],lv+0.04,-(b[1]-o[1]))}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));const l=new THREE.LineSegments(G,new THREE.LineBasicMaterial({color:col,clippingPlanes:CLIPS}));l.renderOrder=2;CURV.add(l)};
  mk(J.s,0x8a8276);mk(J.m,0x9b2d20);root.add(CURV);
- const keep=LBLG;LBLG=CURV;for(const[x,y,lv,a]of J.lab){flat(String(lv.toFixed(2)).replace('.',','),new THREE.Vector3(x-o[0],lv+0.08,-(y-o[1])),a*Math.PI/180,0.9,'#9b2d20','rgba(255,255,255,0.85)','')}LBLG=keep;
+ {const P=[];for(const arr of[...J.grid.de,...J.grid.dn])for(let i=0;i<arr.length;i+=2){const a=arr[i],b=arr[i+1];P.push(a[0]-o[0],a[2]+0.06,-(a[1]-o[1]),b[0]-o[0],b[2]+0.06,-(b[1]-o[1]))}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));const l=new THREE.LineSegments(G,new THREE.LineBasicMaterial({color:0x1f4e79,transparent:true,opacity:0.55,clippingPlanes:CLIPS}));l.renderOrder=2;CURV.add(l)}
+ const keep=LBLG;LBLG=CURV;for(const[x,y,lv,a]of J.lab){flat(String(lv.toFixed(2)).replace('.',','),new THREE.Vector3(x-o[0],lv+0.08,-(y-o[1])),a*Math.PI/180,0.9,'#9b2d20','rgba(255,255,255,0.85)','')}for(const[x,y,lv,a]of J.labs){flat(String(lv.toFixed(2)).replace('.',','),new THREE.Vector3(x-o[0],lv+0.08,-(y-o[1])),a*Math.PI/180,0.55,'#5d564c','rgba(255,255,255,0.8)','')}
+ const B=J.grid.box,fm=v=>Math.round(v).toLocaleString('pt-BR'),zl=(arr,first)=>{if(!arr.length)return null;let p=arr[0];for(const q of arr)if(first?q[1]<p[1]:q[0]<p[0])p=q;return p};
+ J.grid.e.forEach((e,k)=>{const p=zl(J.grid.de[k],true);if(p)flat('E '+fm(e),new THREE.Vector3(p[0]-o[0],p[2]+0.1,-(p[1]-2.5-o[1])),Math.PI/2,1.1,'#ffffff','rgba(31,78,121,0.9)','')});
+ J.grid.n.forEach((n,k)=>{const p=zl(J.grid.dn[k],false);if(p)flat('N '+fm(n),new THREE.Vector3(p[0]-6-o[0],p[2]+0.1,-(p[1]-o[1])),0,1.1,'#ffffff','rgba(31,78,121,0.9)','')});LBLG=keep;
  setCurv(true)}catch(e){console.warn(e)}}
-function setCurv(on){if(CURV)CURV.visible=on;const b=$('#qCurv');if(b)b.setAttribute('aria-pressed',on)}
+function setCurv(on){if(CURV)CURV.visible=on;{const g=$('#qLeg');if(g)g.style.display=on?'':'none'}const b=$('#qCurv');if(b)b.setAttribute('aria-pressed',on)}
 function loop(){requestAnimationFrame(loop);if(ANI)ANI();ctl.update();nearFar();R.render(scene,cam);placeLabels();placeMapLabels()}
 const DADOS=e=>(Object.entries(e.p).find(([k])=>/_Dados$/.test(k))||[0,{}])[1];
 let LBLG=null;const LBLM={};
