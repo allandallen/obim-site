@@ -10,7 +10,11 @@
     { slug: 'essenza', nome: 'Condomínio Essenza', curto: 'Essenza', cidade: 'Santarém/PA',
       img: '/modelos/essenza/fachada_card.webp', img2: '/modelos/essenza/preview.webp',
       txt: 'Viário com terraplenagem, 119 lotes, drenagem, esgoto com ETE, água com reservatório e energia, tudo compatibilizado no mesmo modelo.',
-      nums: [['119', 'lotes'], ['8', 'disciplinas'], ['1.266', 'elementos BIM'], ['0', 'choques físicos']] }
+      nums: [['119', 'lotes'], ['8', 'disciplinas'], ['1.266', 'elementos BIM'], ['0', 'choques físicos']] },
+    { slug: 'morarbem', novo: true, nome: 'Residencial Morar Bem · Terraplenagem', curto: 'Morar Bem', cidade: 'Santarém/PA', sub: 'terraplenagem de platôs em BIM',
+      img: '/modelos/morarbem/capa_3d.webp', img2: '/modelos/morarbem/capa_platos.webp',
+      txt: 'Terraplenagem de três platôs escalonados no Civil 3D: compatibilização do levantamento, cotas pelos portões e pela drenagem, muros de contenção, notas de serviço DER com volumes e pontos de locação para o topógrafo.',
+      nums: [['3', 'platôs'], ['411 m³', 'corte'], ['766 m³', 'aterro'], ['84', 'pontos de locação']] }
   ];
   var css = '\
 #ob-vitrine{--o:#ff6a00;--o2:#ffb36b;position:relative;color:#e2e8f0;background:radial-gradient(1200px 500px at 15% -10%,rgba(255,106,0,.18),transparent 60%),linear-gradient(180deg,#0b1220,#0f1d3d);padding:34px 18px 40px;font-family:Inter,system-ui,sans-serif;overflow:hidden}\
@@ -53,7 +57,7 @@
     return '<article class="cd" data-s="' + m.slug + '"><a class="im" href="' + u + '#apresentacao" aria-label="Assistir a apresentação do ' + m.nome + '">' +
       '<img class="a" src="' + m.img + '" alt="Modelo BIM 3D do ' + m.nome + '" loading="eager"><img class="b" src="' + m.img2 + '" alt="" loading="lazy">' +
       '<span class="bd">' + (m.novo ? '<b class="n">NOVO</b>' : '') + '<b>Modelo BIM interativo</b></span><span class="play" aria-hidden="true"></span>' +
-      '<span class="tt"><h3>' + m.nome + '</h3><p>📍 ' + m.cidade + ' · infraestrutura completa em BIM</p></span></a>' +
+      '<span class="tt"><h3>' + m.nome + '</h3><p>📍 ' + m.cidade + ' · ' + (m.sub || 'infraestrutura completa em BIM') + '</p></span></a>' +
       '<div class="tx"><p>' + m.txt + '</p><div class="nm">' + m.nums.map(function (n) { return '<div><b>' + n[0] + '</b><span>' + n[1] + '</span></div>'; }).join('') + '</div>' +
       '<div class="ac"><a class="p" href="' + u + '#apresentacao">▶ Assistir a apresentação</a><a href="' + u + '">Explorar em 3D</a><a href="' + u + '#entregaveis">Pranchas e memoriais</a><a href="' + u + '#local">Ver no mapa</a></div></div></article>';
   }
