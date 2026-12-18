@@ -426,7 +426,7 @@ function buildMapLabels(){
     const p=b.c.clone();p.y+=0.08;flat(r,p,upright(els.length>2?g.ang:b.ang),2.4,'#ffffff','rgba(19,36,46,0.88)','')}
 }
 function placeMapLabels(){if(!LBLG)return;const on=$('#nums').checked;LBLG.visible=on;if(!on)return;
-  for(const k in LBLM){LBLM[k].visible=meshes.URB.visible&&!HID.has(+k)}}
+  for(const k in LBLM){LBLM[k].visible=(meshes.URB&&meshes.URB.visible)&&!HID.has(+k)}}
 
 
 function buildUI(){
@@ -557,10 +557,9 @@ function buildProj(){
 }
 
 const TOUR=[
- {h:'Onde fica: Santarém/PA',p:'Terreno em Santarém/PA, em SIRGAS 2000 / UTM 21S: platôs, muros e terreno natural estão na posição real, sobre a imagem de satélite.',map:true,on:'ALL',x:false,v:'iso'},
- {h:'Terreno natural',p:'Superfície do levantamento planialtimétrico (01 - Primitivo), compatibilizada com o levantamento antigo nas bordas e com uma faixa de 5 m fora da divisa.',on:['URB'],x:false,v:'iso'},
- {h:'Os três platôs',p:'Platô 01 (cota 45,30), Platô 02 (46,20) e Platô 03 (47,68). Caimento de 2% para a via e lateral para a esquerda, levando a água ao canto frente-esquerda de cada platô.',on:['TER'],x:false,v:'iso'},
- {h:'Platôs sobre o terreno',p:'Platôs e terreno natural juntos: onde o platô fica abaixo do terreno há corte, onde fica acima há aterro. Corte 411 m³ e aterro 766 m³ pelas seções.',on:'ALL',x:false,v:'iso'},
+ {h:'Onde fica: Santarém/PA',p:'Terreno em Santarém/PA, em SIRGAS 2000 / UTM 21S: a terraplenagem acabada está na posição real, sobre a imagem de satélite.',map:true,on:'ALL',x:false,v:'iso'},
+ {h:'Terraplenagem acabada',p:'Uma superfície única (12 - MDT Terraplenagem): os três platôs prontos, os muros e o terreno natural em volta, já compatibilizados. Corte 411 m³ e aterro 766 m³ pelas seções.',on:['TER'],x:false,v:'iso'},
+ {h:'Os três platôs',p:'Platô 01 (cota 45,30), Platô 02 (46,20) e Platô 03 (47,68). Caimento de 2% para a via e lateral para a esquerda, levando a água ao canto frente-esquerda de cada platô.',on:['TER'],x:false,v:'top'},
  {h:'Portões e drenagem',p:'Canto mais baixo de cada platô 30 cm acima da via e portões de veículos entre +14 e +40 cm, para a água da rua não entrar no lote.',on:['TER'],x:false,v:'top'},
  {h:'Muros e divisas',p:'Muros verticais entre os platôs e nas divisas onde há desnível com o vizinho. Clique em qualquer ponto para ver a coordenada UTM e a cota.',on:['TER'],x:false,v:'iso'}];
 
