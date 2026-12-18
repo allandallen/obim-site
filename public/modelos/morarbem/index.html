@@ -293,7 +293,12 @@ async function getBin(url,q,label,w0,w1){
   return f;
 }
 function toYup(a){for(let i=0;i<a.length;i+=3){const y=a[i+1];a[i+1]=a[i+2];a[i+2]=-y}return a}
-function geo(pos,cols){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));if(cols)g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();g.computeBoundingSphere();return g}
+function smoothN(g){/* normais suaves (ângulo de quebra 40°) para a superfície não ficar manchada */
+ const p=g.attributes.position.array,n=g.attributes.normal.array,m=new Map(),out=new Float32Array(n.length),ct=Math.cos(40*Math.PI/180);
+ for(let i=0;i<p.length;i+=3){const k=Math.round(p[i]*50)+','+Math.round(p[i+1]*50)+','+Math.round(p[i+2]*50);let a=m.get(k);if(!a){a=[];m.set(k,a)}a.push(i)}
+ for(const a of m.values())for(const i of a){let x=0,y=0,z=0;for(const j of a){const d=n[i]*n[j]+n[i+1]*n[j+1]+n[i+2]*n[j+2];if(d>=ct||d<=-ct){const sg=d<0?-1:1;x+=n[j]*sg;y+=n[j+1]*sg;z+=n[j+2]*sg}}const l=Math.hypot(x,y,z)||1;out[i]=x/l;out[i+1]=y/l;out[i+2]=z/l}
+ g.setAttribute('normal',new THREE.BufferAttribute(out,3))}
+function geo(pos,cols){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));if(cols)g.setAttribute('color',new THREE.BufferAttribute(cols,3));g.computeVertexNormals();smoothN(g);g.computeBoundingSphere();return g}
 
 async function init(){
   META=await (await fetch('meta.json')).json();
