@@ -14,7 +14,7 @@
     { slug: 'morarbem', novo: true, nome: 'Residencial Morar Bem · Terraplenagem', curto: 'Morar Bem', cidade: 'Santarém/PA', sub: 'terraplenagem de platôs em BIM',
       img: '/modelos/morarbem/capa_3d.webp', img2: '/modelos/morarbem/capa_platos.webp',
       txt: 'Terraplenagem de três platôs escalonados no Civil 3D: compatibilização do levantamento, cotas pelos portões e pela drenagem, muros de contenção, notas de serviço DER com volumes e pontos de locação para o topógrafo.',
-      nums: [['3', 'platôs'], ['354 m³', 'corte'], ['1.318 m³', 'aterro'], ['84', 'pontos de locação']] }
+      nums: [['3', 'platôs'], ['372 m³', 'corte'], ['711 m³', 'aterro'], ['84', 'pontos de locação']] }
   ];
   var css = '\
 #ob-vitrine{--o:#ff6a00;--o2:#ffb36b;position:relative;color:#e2e8f0;background:radial-gradient(1200px 500px at 15% -10%,rgba(255,106,0,.18),transparent 60%),linear-gradient(180deg,#0b1220,#0f1d3d);padding:34px 18px 40px;font-family:Inter,system-ui,sans-serif;overflow:hidden}\
