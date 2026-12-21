@@ -14,7 +14,7 @@
     { slug: 'base-silo-sl24', novo: true, nome: 'Base de Silo Metálico · Estrutural', curto: 'Base de silo', cidade: 'Santarém/PA', sub: 'projeto estrutural em BIM com armaduras em 3D',
       img: '/modelos/base-silo-sl24/capa_armadura.webp', img2: '/modelos/base-silo-sl24/preview.webp',
       txt: 'Base de silo de 7,27 m para armazém de grãos: 16 estacas hélice contínua, blocos de coroamento, viga anel 35 × 80 com nichos de ancoragem e todas as armaduras no diâmetro real, com dobras no raio do pino e compatibilizadas barra a barra.',
-      nums: [['16', 'estacas Ø50'], ['35×80', 'viga anel'], ['1.061', 'elementos BIM'], ['0', 'interferências']] },
+      nums: [['16', 'estacas Ø50'], ['35×80', 'viga anel'], ['1.093', 'elementos BIM'], ['0', 'interferências']] },
     { slug: 'morarbem', novo: true, nome: 'Residencial Morar Bem · Terraplenagem', curto: 'Morar Bem', cidade: 'Santarém/PA', sub: 'terraplenagem de platôs em BIM',
       img: '/modelos/morarbem/capa_3d.webp', img2: '/modelos/morarbem/capa_platos.webp',
       txt: 'Terraplenagem de três platôs escalonados no Civil 3D: compatibilização do levantamento, cotas pelos portões e pela drenagem, muros de contenção, notas de serviço DER com volumes e pontos de locação para o topógrafo.',
