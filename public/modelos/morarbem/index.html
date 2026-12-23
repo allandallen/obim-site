@@ -578,8 +578,8 @@ function buildProj(){
   $('#proj').innerHTML=`<p style="margin-top:0">Projeto de terraplenagem de três platôs escalonados para implantação do Residencial Morar Bem, modelado no Civil 3D a partir do levantamento planialtimétrico. Clique em um elemento para ver os dados e a coordenada do ponto.</p>
   <dl class="kv">${row('Empreendimento','Residencial Morar Bem')}${row('Local','Santarém/PA')}${row('Sistema de coordenadas','SIRGAS 2000 / UTM 21S')}${row('Elementos no modelo',EL.length.toLocaleString('pt-BR'))}</dl>
   <div class="sub">Quantitativos de terraplenagem (seções)</div><dl class="kv">
-  ${row('Platô 01 · cota 45,47','corte 283,5 / aterro 81,9 m³')}${row('Platô 02 · cota 46,17','corte 57,5 / aterro 83,1 m³')}${row('Platô 03 · cota 47,60','corte 31,3 / aterro 546,3 m³')}
-  ${row('Total','corte 372,3 / aterro 711,3 m³')}${row('Aterro importado (estimado)','~340 m³')}</dl>
+  ${row('Platô 01 · cota 44,86','corte 824,8 / aterro 3,2 m³')}${row('Platô 02 · cota 46,17','corte 89,3 / aterro 82,7 m³')}${row('Platô 03 · cota 47,60','corte 31,3 / aterro 546,3 m³')}
+  ${row('Total','corte 945,4 / aterro 632,2 m³')}${row('Sobra de corte (estimada)','~313 m³')}</dl>
   <div class="sub">Responsáveis</div><dl class="kv" style="grid-template-columns:1fr">
   <dt>Projeto e modelagem BIM</dt><dd style="text-align:left">Office BIM · Eng. Civil Allan Dallen Almeida de Sousa · CREA-PA 151156943-3</dd>
   <dt style="margin-top:6px">Execução</dt><dd style="text-align:left">A definir</dd></dl>
@@ -588,8 +588,8 @@ function buildProj(){
 
 const TOUR=[
  {h:'Onde fica: Santarém/PA',p:'Terreno em Santarém/PA, em SIRGAS 2000 / UTM 21S: a terraplenagem acabada está na posição real, sobre a imagem de satélite.',map:true,on:'ALL',x:false,v:'iso'},
- {h:'Terraplenagem acabada',p:'Uma superfície única (12 - MDT Terraplenagem): os três platôs prontos, os muros e o terreno natural em volta, já compatibilizados. Corte 372 m³ e aterro 711 m³ pelas seções.',on:['TER'],x:false,v:'iso'},
- {h:'Os três platôs',p:'Platô 01 (cota 45,47), Platô 02 (46,17) e Platô 03 (47,60). Caimento de 1,5% para a via; lateral de 1,5% no P1 e P2 e de 5% no P3, acompanhando a rua, levando a água ao canto frente-esquerda de cada platô.',on:['TER'],x:false,v:'top'},
+ {h:'Terraplenagem acabada',p:'Uma superfície única (12 - MDT Terraplenagem): os três platôs prontos, os muros e o terreno natural em volta, já compatibilizados. Corte 945 m³ e aterro 632 m³ pelas seções.',on:['TER'],x:false,v:'iso'},
+ {h:'Os três platôs',p:'Platô 01 (cota 44,86), Platô 02 (46,17) e Platô 03 (47,60). Caimento de 1,5% para a via; lateral de 1,5% no P1 e P2 e de 5% no P3, acompanhando a rua, levando a água ao canto frente-esquerda de cada platô.',on:['TER'],x:false,v:'top'},
  {h:'Portões e drenagem',p:'Canto de saída de água de cada platô no mínimo 30 cm acima da via (P1 +0,80, P2 +0,46, P3 +0,33 m) e todos os portões acima da via (+0,22 a +0,82 m), para a água da rua não entrar no lote.',on:['TER'],x:false,v:'top'},
  {h:'Muros e divisas',p:'Muros verticais entre os platôs e nas divisas onde há desnível com o vizinho. Clique em qualquer ponto para ver a coordenada UTM e a cota.',on:['TER'],x:false,v:'iso'}];
 
