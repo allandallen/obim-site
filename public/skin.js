@@ -362,6 +362,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
 (() => { if (window.__obCases) return; window.__obCases = 1;
   const st = document.createElement('style');
   st.textContent = `[data-ob-n]{position:relative}[data-ob-n]::after{content:attr(data-ob-n);position:absolute;right:14px;top:14px;z-index:5;background:#ff6a00;color:#fff;font:800 .74rem/1 Inter,sans-serif;padding:8px 12px;border-radius:99px;pointer-events:none}
+  main #ob-vitrine:not(.ob-vit-cases){padding-top:96px!important}
   .ob-mais{display:flex;justify-content:center;margin:26px 0 0}.ob-mais button{min-height:48px;padding:0 24px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:800 .95rem Inter,sans-serif;cursor:pointer}.ob-mais button:hover{border-color:#ff6a00;color:#ffb36b}`;
   document.head.append(st);
   const GR = [/^BSO\b/i, /^Gin[áa]sio/i, /^Loteamento Urbano/i, /^Loteamento Eldorado/i, /^Estrutura em (CA|Concreto)/i, /Minera[cç][aã]o|Material Explorado/i];
@@ -385,7 +386,11 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     if (!b) { b = document.createElement('div'); b.className = 'ob-mais'; b.innerHTML = '<button type="button"></button>'; b.firstChild.onclick = () => { aberto = !aberto; galeria(sec); }; grade.after(b); }
     const tx = aberto ? 'Mostrar um cartão por projeto' : 'Ver todas as imagens (+' + fora + ')'; if (b.firstChild.textContent !== tx) b.firstChild.textContent = tx;
     b.style.display = aberto || fora ? '' : 'none'; };
-  const passo = () => { menu();
+  // página inicial: um cartão por projeto na galeria (o resto fica em Cases & Projetos)
+  const inicio = () => { const h = [...document.querySelectorAll('main h2')].find((x) => /Projetos otimizados/i.test(x.textContent)); const sec = h && h.closest('section'); if (!sec) return;
+    const it = [...sec.querySelectorAll('button h3')].map((x) => ({ t: x.textContent, el: x.closest('button').parentElement }));
+    [/BSO/i, /Minera[cç][aã]o|Material Explorado|Declividade/i, /^Loteamento/i].forEach((re) => it.filter((i) => re.test(i.t)).slice(1).forEach((i) => { if (i.el.style.display !== 'none') i.el.style.display = 'none'; })); };
+  const passo = () => { menu(); if (location.pathname === '/') inicio();
     if (location.pathname.replace(/\/$/, '') !== '/cases') { document.querySelector('.ob-vit-cases')?.remove(); aberto = false; return; }
     const h = [...document.querySelectorAll('main h2')].find((x) => /Galeria de projetos executados/i.test(x.textContent)); const sec = h && (h.closest('section') || h.closest('main > div > *')); if (!sec) return;
     vitrine(sec); galeria(sec); };
