@@ -65,18 +65,27 @@
       '<div class="tx"><p>' + m.txt + '</p><div class="nm">' + m.nums.map(function (n) { return '<div><b>' + n[0] + '</b><span>' + n[1] + '</span></div>'; }).join('') + '</div>' +
       '<div class="ac"><a class="p" href="' + u + '#apresentacao">▶ Assistir a apresentação</a><a href="' + u + '">Explorar em 3D</a>' + (m.so3d ? '' : '<a href="' + u + '#entregaveis">Pranchas e memoriais</a><a href="' + u + '#local">Ver no mapa</a>') + '</div></div></article>';
   }
-  function render(el) {
+  var COND = { villagran: 1, essenza: 1 };
+  function render(el, outros) {
     if (!el || el.dataset.ok) return; el.dataset.ok = '1';
-    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    el.innerHTML = '<div class="in"><span class="kk"><i></i>Projetos reais · abra e explore agora</span>' +
-      '<h2>Nossos projetos em <em>BIM 3D</em>, abertos para você explorar</h2>' +
-      '<p class="sub">Clique em um projeto: a apresentação começa sozinha. Gire, aproxime e toque em qualquer elemento para ver as informações. Funciona no celular e no computador, sem instalar nada.</p>' +
-      '<div class="gr">' + M.map(card).join('') + '</div>' +
-      '<div class="how"><span><b>1.</b> Toque em “Assistir a apresentação”</span><span><b>2.</b> Gire e aproxime com o dedo ou o mouse</span><span><b>3.</b> Toque em um elemento para ver as propriedades</span><span><b>4.</b> Veja as pranchas, os memoriais e a compatibilização</span></div></div>';
+    if (!document.getElementById('ob-vit-css')) { var st = document.createElement('style'); st.id = 'ob-vit-css'; st.textContent = css; document.head.appendChild(st); }
+    var L = M.filter(function (m) { return outros ? !COND[m.slug] : !!COND[m.slug]; });
+    if (!L.length) { el.style.display = 'none'; return; }
+    el.innerHTML = outros
+      ? '<div class="in"><span class="kk"><i></i>Outros projetos em BIM 3D</span>' +
+        '<h2>Além de loteamentos e condomínios, <em>também projetamos</em></h2>' +
+        '<p class="sub">Estruturas, terraplenagem e obras especiais, com o mesmo modelo interativo: abra, gire e toque nos elementos.</p>' +
+        '<div class="gr">' + L.map(card).join('') + '</div></div>'
+      : '<div class="in"><span class="kk"><i></i>Projetos reais · abra e explore agora</span>' +
+        '<h2>Nossos condomínios em <em>BIM 3D</em>, do viário à última ligação</h2>' +
+        '<p class="sub">Clique em um projeto: a apresentação começa sozinha. Gire, aproxime e toque em qualquer tubo, poste, poço de visita ou lote para ver as informações. Funciona no celular e no computador, sem instalar nada.</p>' +
+        '<div class="gr">' + L.map(card).join('') + '</div>' +
+        '<div class="how"><span><b>1.</b> Toque em “Assistir a apresentação”</span><span><b>2.</b> Gire e aproxime com o dedo ou o mouse</span><span><b>3.</b> Toque em um elemento para ver as propriedades</span><span><b>4.</b> Veja as pranchas, os memoriais e a compatibilização</span></div></div>';
     var cards = el.querySelectorAll('.cd'); var k = 0;
     setInterval(function () { k++; cards.forEach(function (c, i) { c.classList.toggle('alt', (k + i) % 2 === 1); }); }, 4500);
   }
+  window.obVitrineOutros = function (el) { render(el, true); };
   window.obVitrine = render;
-  function boot() { render(document.getElementById('ob-vitrine')); }
+  function boot() { render(document.getElementById('ob-vitrine')); render(document.getElementById('ob-vitrine-outros'), true); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

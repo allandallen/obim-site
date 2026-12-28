@@ -285,12 +285,13 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     const adv = document.createElement('section'); adv.id = 'ob-anuncio';
     if (!document.querySelector('script[data-ob-adv]')) { const sa = document.createElement('script'); sa.src = '/modelos/anuncio.js?v=' + Date.now().toString(36); sa.dataset.obAdv = '1'; sa.onload = () => window.obAnuncio && window.obAnuncio(adv); document.head.append(sa); }
     const vit = document.createElement('section'); vit.id = 'ob-vitrine';
-    if (!document.querySelector('script[data-ob-vit]')) { const sc = document.createElement('script'); sc.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); sc.dataset.obVit = '1'; sc.onload = () => window.obVitrine && window.obVitrine(vit); document.head.append(sc); }
+    if (!document.querySelector('script[data-ob-vit]')) { const sc = document.createElement('script'); sc.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); sc.dataset.obVit = '1'; sc.onload = () => { window.obVitrine && window.obVitrine(vit); window.obVitrineOutros && window.obVitrineOutros(vit2); }; document.head.append(sc); }
+    const vit2 = document.querySelector('#ob-vitrine-outros') || document.createElement('section'); vit2.id = 'ob-vitrine-outros';
     // ordem final
     // o modelo interativo do Essenza vem logo depois do 3D de abertura (antes ficava no meio/fim da página)
-    const ordem = [vit, adv, s3d, hero, ess, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
+    const ordem = [vit, adv, s3d, hero, works, vit2, portf, proj, ess, serv, sobre, stat, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
-    pai.append(adv, vit, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); if (window.obAnuncio) window.obAnuncio(adv); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
+    pai.append(adv, vit, vit2, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); if (window.obVitrineOutros) window.obVitrineOutros(vit2); if (window.obAnuncio) window.obAnuncio(adv); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
     pai.dataset.obOrd = '1'; getStats().then(pinta); if (!window.__obStat) window.__obStat = setInterval(() => getStats().then(pinta), 60000);
     // rodapé: bloco da BIM CURSOS com o símbolo dela e números ao vivo
@@ -373,9 +374,9 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     const c = alvo.cloneNode(true), l = c.matches('a') ? c : c.querySelector('a'); l.href = '/modelos/'; l.removeAttribute('aria-current'); l.dataset.obM3d = '1'; l.textContent = 'Modelos 3D'; alvo.before(c); });
   const vitrine = (sec) => {
     if (document.querySelector('.ob-vit-cases')) return;
-    const v = document.createElement('section'); v.id = 'ob-vitrine'; v.className = 'ob-vit-cases'; sec.before(v);
-    if (window.obVitrine) return window.obVitrine(v);
-    const s = document.createElement('script'); s.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); s.onload = () => window.obVitrine && window.obVitrine(v); document.head.append(s); };
+    const v = document.createElement('section'); v.id = 'ob-vitrine'; v.className = 'ob-vit-cases'; sec.before(v); const v2 = document.createElement('section'); v2.id = 'ob-vitrine-outros'; v2.className = 'ob-vit-cases'; v.after(v2);
+    if (window.obVitrine) { window.obVitrineOutros && window.obVitrineOutros(v2); return window.obVitrine(v); }
+    const s = document.createElement('script'); s.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); s.onload = () => { window.obVitrine && window.obVitrine(v); window.obVitrineOutros && window.obVitrineOutros(v2); }; document.head.append(s); };
   const galeria = (sec) => {
     const itens = [...sec.querySelectorAll('button h3')].map((h) => ({ t: h.textContent.trim(), el: h.closest('button').parentElement })); if (!itens.length) return;
     const n = GR.map((re) => itens.filter((i) => re.test(i.t))); let fora = 0;
@@ -391,7 +392,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     const it = [...sec.querySelectorAll('button h3')].map((x) => ({ t: x.textContent, el: x.closest('button').parentElement }));
     [/BSO/i, /Minera[cç][aã]o|Material Explorado|Declividade/i, /^Loteamento/i].forEach((re) => it.filter((i) => re.test(i.t)).slice(1).forEach((i) => { if (i.el.style.display !== 'none') i.el.style.display = 'none'; })); };
   const passo = () => { menu(); if (location.pathname === '/') inicio();
-    if (location.pathname.replace(/\/$/, '') !== '/cases') { document.querySelector('.ob-vit-cases')?.remove(); aberto = false; return; }
+    if (location.pathname.replace(/\/$/, '') !== '/cases') { document.querySelectorAll('.ob-vit-cases').forEach((e) => e.remove()); aberto = false; return; }
     const h = [...document.querySelectorAll('main h2')].find((x) => /Galeria de projetos executados/i.test(x.textContent)); const sec = h && (h.closest('section') || h.closest('main > div > *')); if (!sec) return;
     vitrine(sec); galeria(sec); };
   setInterval(passo, 500); passo();
