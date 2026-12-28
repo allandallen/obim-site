@@ -3,7 +3,7 @@
    (fonte única: os dois sites mostram sempre os mesmos modelos). Uso: <section id="ob-vitrine"></section> + este script. */
 (function () {
   var M = [
-    { slug: 'villagran', novo: true, nome: 'Condomínio Rios Village Marina', curto: 'Villagran', cidade: 'Ananindeua/PA',
+    { slug: 'villagran', novo: true, nome: 'Condomínio Rios Village Marina', curto: 'Villagran', cidade: 'Ananindeua/PA', sub: 'Villagran, infraestrutura completa em BIM',
       img: '/modelos/villagran/capa_aerea.webp', img2: '/modelos/villagran/capa_rua.webp',
       txt: 'Viário com interseções e rotatórias, 207 lotes, drenagem, esgoto com ETE, água com reservatório elevado e rede elétrica, tudo compatibilizado no mesmo modelo.',
       nums: [['207', 'lotes'], ['8', 'disciplinas'], ['2.365', 'elementos BIM'], ['0', 'interferências']] },
@@ -11,7 +11,7 @@
       img: '/modelos/essenza/fachada_card.webp', img2: '/modelos/essenza/preview.webp',
       txt: 'Viário com terraplenagem, 119 lotes, drenagem, esgoto com ETE, água com reservatório e energia, tudo compatibilizado no mesmo modelo.',
       nums: [['119', 'lotes'], ['8', 'disciplinas'], ['1.266', 'elementos BIM'], ['0', 'choques físicos']] },
-    { slug: 'base-silo-sl24', novo: true, nome: 'Base de Silo Metálico · Estrutural', curto: 'Base de silo', cidade: 'Santarém/PA', sub: 'projeto estrutural em BIM com armaduras em 3D',
+    { slug: 'base-silo-sl24', so3d: true, novo: true, nome: 'Base de Silo Metálico · Estrutural', curto: 'Base de silo', cidade: 'Santarém/PA', sub: 'projeto estrutural em BIM com armaduras em 3D',
       img: '/modelos/base-silo-sl24/capa_armadura.webp', img2: '/modelos/base-silo-sl24/preview.webp',
       txt: 'Base de silo de 7,27 m para armazém de grãos: 16 estacas hélice contínua, blocos de coroamento, viga anel 35 × 80 com nichos de ancoragem e todas as armaduras no diâmetro real, com dobras no raio do pino e compatibilizadas barra a barra.',
       nums: [['16', 'estacas Ø50'], ['35×80', 'viga anel'], ['1.157', 'elementos BIM'], ['0', 'interferências']] },
@@ -63,14 +63,14 @@
       '<span class="bd">' + (m.novo ? '<b class="n">NOVO</b>' : '') + '<b>Modelo BIM interativo</b></span><span class="play" aria-hidden="true"></span>' +
       '<span class="tt"><h3>' + m.nome + '</h3><p>📍 ' + m.cidade + ' · ' + (m.sub || 'infraestrutura completa em BIM') + '</p></span></a>' +
       '<div class="tx"><p>' + m.txt + '</p><div class="nm">' + m.nums.map(function (n) { return '<div><b>' + n[0] + '</b><span>' + n[1] + '</span></div>'; }).join('') + '</div>' +
-      '<div class="ac"><a class="p" href="' + u + '#apresentacao">▶ Assistir a apresentação</a><a href="' + u + '">Explorar em 3D</a><a href="' + u + '#entregaveis">Pranchas e memoriais</a><a href="' + u + '#local">Ver no mapa</a></div></div></article>';
+      '<div class="ac"><a class="p" href="' + u + '#apresentacao">▶ Assistir a apresentação</a><a href="' + u + '">Explorar em 3D</a>' + (m.so3d ? '' : '<a href="' + u + '#entregaveis">Pranchas e memoriais</a><a href="' + u + '#local">Ver no mapa</a>') + '</div></div></article>';
   }
   function render(el) {
     if (!el || el.dataset.ok) return; el.dataset.ok = '1';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     el.innerHTML = '<div class="in"><span class="kk"><i></i>Projetos reais · abra e explore agora</span>' +
-      '<h2>Veja nossos condomínios em <em>BIM 3D</em>, do viário à última ligação</h2>' +
-      '<p class="sub">Clique em um projeto: a apresentação começa sozinha. Gire, aproxime e toque em qualquer tubo, poste, poço de visita ou lote para ver as informações. Funciona no celular e no computador, sem instalar nada.</p>' +
+      '<h2>Nossos projetos em <em>BIM 3D</em>, abertos para você explorar</h2>' +
+      '<p class="sub">Clique em um projeto: a apresentação começa sozinha. Gire, aproxime e toque em qualquer elemento para ver as informações. Funciona no celular e no computador, sem instalar nada.</p>' +
       '<div class="gr">' + M.map(card).join('') + '</div>' +
       '<div class="how"><span><b>1.</b> Toque em “Assistir a apresentação”</span><span><b>2.</b> Gire e aproxime com o dedo ou o mouse</span><span><b>3.</b> Toque em um elemento para ver as propriedades</span><span><b>4.</b> Veja as pranchas, os memoriais e a compatibilização</span></div></div>';
     var cards = el.querySelectorAll('.cd'); var k = 0;

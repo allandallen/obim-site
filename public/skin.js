@@ -247,7 +247,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     const main = document.querySelector('main'); const hero = document.getElementById('top'); const works = document.querySelector('.ob-works');
     const s3d = sec(/Explore o modelo BIM/i), sobre = sec(/Intelig[eê]ncia Artificial e BIM/i), portf = sec(/Projetos otimizados/i), serv = sec(/Disciplinas integradas/i), parc = sec(/Indica[cç][oõ]es/i), team = document.querySelector('.ob-team');
     if (!main || !hero || !works || !s3d || !sobre || !portf) return false;
-    const pai = hero.parentElement; if (pai.dataset.obOrd) return true;
+    const pai = hero.parentElement; if (pai.dataset.obOrd && pai.querySelector('#ob-vitrine')) return true;
     const stat = [...pai.children].find((s) => s !== works && /Desde 2013/.test(s.textContent) && /Ativos/i.test(s.textContent));
     // números repetidos e projeto (JS) saem da faixa de obras executadas
     works.querySelector('.ob-nums')?.remove();
@@ -292,7 +292,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     // só muda a ordem visual (CSS): não mexe na árvore do React
     pai.append(adv, vit, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); if (window.obAnuncio) window.obAnuncio(adv); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
-    pai.dataset.obOrd = '1'; getStats().then(pinta); setInterval(() => getStats().then(pinta), 60000);
+    pai.dataset.obOrd = '1'; getStats().then(pinta); if (!window.__obStat) window.__obStat = setInterval(() => getStats().then(pinta), 60000);
     // rodapé: bloco da BIM CURSOS com o símbolo dela e números ao vivo
     const fb = [...document.querySelectorAll('footer section')].find((s) => /Forma[cç][aã]o BIM/i.test(s.textContent));
     if (fb) { const im = fb.querySelector('img'); if (im) { im.src = 'https://bimcursos.com/assets/brand/bimcursos-logo-w.webp'; im.alt = 'BIM CURSOS'; im.style.objectFit = 'contain'; }
@@ -303,6 +303,8 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
       if (/^\s*\(?\d{2}\)?\s?9?\s?\d{4,5}[-\s]?\d{4}\s*$/.test(t)) { const p = el.parentElement; if (p && p.textContent.trim().length < 45 && !p.matches('footer')) p.style.display = 'none'; else el.style.display = 'none'; } });
     document.querySelectorAll('footer a').forEach((a) => { if (/^\s*WhatsApp Office BIM\s*$/i.test(a.textContent)) a.textContent = 'Fale com a gente no WhatsApp'; }); };
   let k = 0; const t = setInterval(() => { semNumero(); if (arruma() || ++k > 60) { clearInterval(t); semNumero(); } }, 300);
+  // quem entra por outra página e depois volta ao início também vê a vitrine e a ordem certa
+  setInterval(() => { if (location.pathname === '/' && !document.querySelector('main #ob-vitrine')) arruma(); }, 1200);
   new MutationObserver(() => { clearTimeout(window.__obSN); window.__obSN = setTimeout(semNumero, 400); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 
@@ -354,4 +356,38 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
   a.href = 'https://wa.me/5593991863444?text=' + encodeURIComponent('Olá! Vim pelo site da Office BIM e gostaria de um orçamento ou da análise de viabilidade gratuita do meu terreno.');
   a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span>';
   const add = () => { if (document.body && !document.body.contains(a)) document.body.appendChild(a); }; add(); setInterval(add, 2000);
+})();
+
+// Modelos 3D: link no menu, vitrine em Cases & Projetos e galeria com um cartão por projeto
+(() => { if (window.__obCases) return; window.__obCases = 1;
+  const st = document.createElement('style');
+  st.textContent = `[data-ob-n]{position:relative}[data-ob-n]::after{content:attr(data-ob-n);position:absolute;right:14px;top:14px;z-index:5;background:#ff6a00;color:#fff;font:800 .74rem/1 Inter,sans-serif;padding:8px 12px;border-radius:99px;pointer-events:none}
+  .ob-mais{display:flex;justify-content:center;margin:26px 0 0}.ob-mais button{min-height:48px;padding:0 24px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:800 .95rem Inter,sans-serif;cursor:pointer}.ob-mais button:hover{border-color:#ff6a00;color:#ffb36b}`;
+  document.head.append(st);
+  const GR = [/^BSO\b/i, /^Gin[áa]sio/i, /^Loteamento Urbano/i, /^Loteamento Eldorado/i, /^Estrutura em (CA|Concreto)/i, /Minera[cç][aã]o|Material Explorado/i];
+  let aberto = false;
+  const menu = () => document.querySelectorAll('header a[href="/contato"], footer a[href="/contato"], [role="dialog"] a[href="/contato"]').forEach((a) => {
+    if (/or[cç]amento|comercial/i.test(a.textContent)) return;
+    const li = a.closest('li'), alvo = li && li.children.length === 1 ? li : a, pai = alvo.parentElement; if (!pai || pai.querySelector('[data-ob-m3d]')) return;
+    const c = alvo.cloneNode(true), l = c.matches('a') ? c : c.querySelector('a'); l.href = '/modelos/'; l.removeAttribute('aria-current'); l.dataset.obM3d = '1'; l.textContent = 'Modelos 3D'; alvo.before(c); });
+  const vitrine = (sec) => {
+    if (document.querySelector('.ob-vit-cases')) return;
+    const v = document.createElement('section'); v.id = 'ob-vitrine'; v.className = 'ob-vit-cases'; sec.before(v);
+    if (window.obVitrine) return window.obVitrine(v);
+    const s = document.createElement('script'); s.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); s.onload = () => window.obVitrine && window.obVitrine(v); document.head.append(s); };
+  const galeria = (sec) => {
+    const itens = [...sec.querySelectorAll('button h3')].map((h) => ({ t: h.textContent.trim(), el: h.closest('button').parentElement })); if (!itens.length) return;
+    const n = GR.map((re) => itens.filter((i) => re.test(i.t))); let fora = 0;
+    itens.forEach((i) => { const g = n.find((x) => x.includes(i)), k = g ? g.indexOf(i) : 0, some = k > 0 && !aberto; if (some) fora++;
+      const d = some ? 'none' : ''; if (i.el.style.display !== d) i.el.style.display = d;
+      const q = g && k === 0 && g.length > 1 && !aberto ? g.length + ' imagens' : ''; if (q) { if (i.el.dataset.obN !== q) i.el.dataset.obN = q; } else if (i.el.dataset.obN) delete i.el.dataset.obN; });
+    const grade = itens[0].el.parentElement; let b = sec.querySelector('.ob-mais');
+    if (!b) { b = document.createElement('div'); b.className = 'ob-mais'; b.innerHTML = '<button type="button"></button>'; b.firstChild.onclick = () => { aberto = !aberto; galeria(sec); }; grade.after(b); }
+    const tx = aberto ? 'Mostrar um cartão por projeto' : 'Ver todas as imagens (+' + fora + ')'; if (b.firstChild.textContent !== tx) b.firstChild.textContent = tx;
+    b.style.display = aberto || fora ? '' : 'none'; };
+  const passo = () => { menu();
+    if (location.pathname.replace(/\/$/, '') !== '/cases') { document.querySelector('.ob-vit-cases')?.remove(); aberto = false; return; }
+    const h = [...document.querySelectorAll('main h2')].find((x) => /Galeria de projetos executados/i.test(x.textContent)); const sec = h && (h.closest('section') || h.closest('main > div > *')); if (!sec) return;
+    vitrine(sec); galeria(sec); };
+  setInterval(passo, 500); passo();
 })();
