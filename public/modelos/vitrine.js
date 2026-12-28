@@ -3,7 +3,7 @@
    (fonte única: os dois sites mostram sempre os mesmos modelos). Uso: <section id="ob-vitrine"></section> + este script. */
 (function () {
   var M = [
-    { slug: 'villagran', novo: true, nome: 'Condomínio Rios Village Marina', curto: 'Villagran', cidade: 'Ananindeua/PA', sub: 'Villagran, infraestrutura completa em BIM',
+    { slug: 'villagran', novo: true, nome: 'Condomínio Villagran · Rios Village Marina', curto: 'Villagran', cidade: 'Ananindeua/PA', sub: 'Villagran, infraestrutura completa em BIM',
       img: '/modelos/villagran/capa_aerea.webp', img2: '/modelos/villagran/capa_rua.webp',
       txt: 'Viário com interseções e rotatórias, 207 lotes, drenagem, esgoto com ETE, água com reservatório elevado e rede elétrica, tudo compatibilizado no mesmo modelo.',
       nums: [['207', 'lotes'], ['8', 'disciplinas'], ['2.365', 'elementos BIM'], ['0', 'interferências']] },

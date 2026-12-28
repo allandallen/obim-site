@@ -288,7 +288,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     if (!document.querySelector('script[data-ob-vit]')) { const sc = document.createElement('script'); sc.src = '/modelos/vitrine.js?v=' + Date.now().toString(36); sc.dataset.obVit = '1'; sc.onload = () => window.obVitrine && window.obVitrine(vit); document.head.append(sc); }
     // ordem final
     // o modelo interativo do Essenza vem logo depois do 3D de abertura (antes ficava no meio/fim da página)
-    const ordem = [adv, vit, s3d, hero, ess, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
+    const ordem = [vit, adv, s3d, hero, ess, works, portf, proj, serv, sobre, stat, parc, eco, team].filter(Boolean);
     // só muda a ordem visual (CSS): não mexe na árvore do React
     pai.append(adv, vit, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); if (window.obAnuncio) window.obAnuncio(adv); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
