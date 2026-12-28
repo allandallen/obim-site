@@ -364,7 +364,7 @@ const ALL=Object.keys(DI),NETS=['DRE','HID','ESG','ELE','SPD'];
 const on=(...a)=>Object.fromEntries([...ALL].map(d=>[d,a.includes(d)?1:0]));
 const TOUR=[
  {s:'ac',t:'1. Receber e conferir o terreno',x:'Começamos com a topografia, os layouts e os dados dos fornecedores, em qualquer formato. A conversão é nossa. Sem a topografia o prazo não começa a contar.',v:on('TER'),c:{d:380,el:.8}},
- {s:'ac',t:'2. Implantação corrigida',x:'Acessos, vias, estacionamentos e cercas, com pedestres separados dos veículos pesados. Conferimos áreas, lotação e afastamentos.',v:on('TER','IMP','LAY'),c:{d:330,el:.75,az:.35}},
+ {s:'ac',t:'2. Implantação do canteiro',x:'Acessos, vias, estacionamentos e cercas, com pedestres separados dos veículos pesados. Conferimos áreas, lotação e afastamentos.',v:on('TER','IMP','LAY'),c:{d:330,el:.75,az:.35}},
  {s:'ac',t:'3. Platôs e drenagem',x:'Cotas, cortes, aterros e caminho da água da chuva. São as primeiras peças para as licenças, no Projeto Básico.',v:{...on('IMP','DRE','EST'),TER:.75},c:{d:290,el:.6,az:.2}},
  {s:'lote',t:'4. A base que segura a carpa',x:'O relatório prevê piso de 5 cm e o fornecedor pede 15 cm. Recalculamos antes da obra, para as 42 carpas dos três canteiros.',v:on('TER','IMP','EST','ESG'),ex:1.5,c:{d:33,el:.42,az:.9}},
  {s:'lote',t:'5. Lote de 24 pessoas, peça por peça',x:'Piso, pórticos, quartos, banheiro, lavanderia e esgoto. O mesmo projeto se repete 14 vezes em cada canteiro.',v:on(...ALL.filter(d=>d!=='SPD')),ex:1.15,c:{d:46,el:.38,az:.75}},
