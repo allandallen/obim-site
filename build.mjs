@@ -23,6 +23,9 @@ import { readFile } from 'node:fs/promises';
 await writeFile('dist/bot.js', await readFile('public/bot.js'));
 await writeFile('dist/skin.js', await readFile('public/skin.js'));
 await writeFile('dist/ob-simbolo.webp', await readFile('public/ob-simbolo.webp'));
+// Dois idiomas (EN | PT): tradutor e dicionário
+await writeFile('dist/i18n.js', await readFile('public/i18n.js'));
+await writeFile('dist/i18n-en.js', await readFile('public/i18n-en.js'));
 // Página da equipe técnica (perfis dos engenheiros)
 await mkdir('dist/equipe', { recursive: true });
 await writeFile('dist/equipe/index.html', await readFile('public/equipe.html'));
@@ -49,7 +52,14 @@ for (const f of files.filter((x) => /^assets\/index-[^/]+\.(js|css)$/.test(x))) 
 }
 await writeFile('dist/index.html', html0);
 const idx = (await readFile('dist/index.html', 'utf8')).replace('</body>', '<script src="/skin.js?v=' + Date.now().toString(36) + '" defer></script><script src="/bot.js?v=' + Date.now().toString(36) + '" defer></script></body>');
-await writeFile('dist/index.html', idx);
+const V = Date.now().toString(36);
+const i18nTag = '<script src="/i18n-en.js?v=' + V + '"></script><script src="/i18n.js?v=' + V + '"></script>';
+const alt = '<link rel="alternate" hreflang="en" href="https://obim.com.br/?lang=en"><link rel="alternate" hreflang="pt-BR" href="https://obim.com.br/?lang=pt"><link rel="alternate" hreflang="x-default" href="https://obim.com.br/">';
+await writeFile('dist/index.html', idx.replace('</head>', alt + i18nTag + '</head>'));
+// também nas páginas estáticas (modelos 3D, equipe, condomínios)
+const { readdir: rd2, stat: st2 } = await import('node:fs/promises');
+async function injeta(dir) { for (const f of await rd2(dir)) { const pth = dir + '/' + f; if ((await st2(pth)).isDirectory()) await injeta(pth); else if (f.endsWith('.html')) { const h = await readFile(pth, 'utf8'); if (!h.includes('/i18n.js') && h.includes('</head>')) await writeFile(pth, h.replace('</head>', i18nTag + '</head>')); } } }
+for (const d of ['dist/modelos', 'dist/condominios', 'dist/equipe']) await injeta(d);
 // SPA: todas as rotas abrem o index.html
 await writeFile('dist/_redirects', '/* /index.html 200\n');
 await writeFile('dist/_headers', '/modelos/*\n  Cache-Control: no-cache\n/obras/*\n  Cache-Control: public, max-age=86400\n/cdn/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n');

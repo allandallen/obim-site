@@ -1,0 +1,59 @@
+// Office BIM · site em dois idiomas (English / Português).
+// Idioma: ?lang=en|pt > escolha salva > idioma do navegador (português -> PT, resto -> EN).
+// Traduz os textos da página na hora (inclusive o que o site desenha depois) e guarda o original para voltar.
+(() => {
+  if (window.__obI18n) return; window.__obI18n = 1;
+  const EN = window.OB_EN || {};
+  const q = new URLSearchParams(location.search).get('lang');
+  let lang = q === 'en' || q === 'pt' ? q : null;
+  try { if (lang) localStorage.setItem('ob-lang', lang); else lang = localStorage.getItem('ob-lang'); } catch (e) {}
+  if (!lang) lang = /^pt/i.test(navigator.language || '') ? 'pt' : 'en';
+  window.OB_LANG = lang;
+  const norm = (s) => s.replace(/\s+/g, ' ').trim();
+  // frases que se repetem com um nome no meio
+  const REGRAS = [
+    [/^(.+) — projeto executado pela Office BIM$/, (m) => tr(m[1]) + ' — project delivered by Office BIM'],
+    [/^Assistir a apresentação do (.+)$/, (m) => 'Watch the presentation: ' + tr(m[1])],
+    [/^Modelo BIM 3D do (.+)$/, (m) => '3D BIM model: ' + tr(m[1])],
+    [/^(.+) — Office BIM - Edificações e Infraestrutura$/, (m) => tr(m[1]) + ' — Office BIM - Buildings & Infrastructure'],
+    [/^(.+) · Office BIM$/, (m) => tr(m[1]) + ' · Office BIM'],
+    [/^(.+) — (.+) · Office BIM$/, (m) => tr(m[1]) + ' — ' + tr(m[2]) + ' · Office BIM'],
+    [/^CASE (\d+)$/, (m) => 'CASE ' + m[1]],
+    [/^Ver Galeria de Fotos \((\d+) imagens da obra\)$/, (m) => `See Photo Gallery (${m[1]} site photos)`],
+    [/^Ver todas as imagens \(\+(\d+)\)$/, (m) => `See all images (+${m[1]})`],
+    [/^([\d.]+) (alunos|certificados|lotes|edifícios ·)$/, (m) => m[1].replace(/\./g, ',') + ' ' + { alunos: 'students', certificados: 'certificates', lotes: 'lots', 'edifícios ·': 'buildings ·' }[m[2]]],
+  ];
+  function tr(s) { const k = norm(s); if (!k) return s; if (EN[k] != null) return EN[k]; for (const [re, f] of REGRAS) { const m = k.match(re); if (m) { const r = f(m); if (r && r !== k) return r; } } return null; }
+  const ORIG = new WeakMap(), LAST = new WeakMap(), ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
+  const pular = (el) => !el || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(el.tagName) || el.closest?.('[data-no-i18n]');
+  function faz(n) {
+    if (n.nodeType === 3) { if (pular(n.parentElement)) return;
+      // se o site trocou o texto sozinho, o texto novo vira o original
+      if (ORIG.has(n) && n.nodeValue !== LAST.get(n) && n.nodeValue !== ORIG.get(n)) ORIG.delete(n);
+      const o = ORIG.has(n) ? ORIG.get(n) : n.nodeValue;
+      if (lang === 'en') { const t = tr(o); if (t != null) { ORIG.set(n, o); const lead = o.match(/^\s*/)[0], tail = o.match(/\s*$/)[0]; const v = lead + t + tail; LAST.set(n, v); if (n.nodeValue !== v) n.nodeValue = v; } }
+      else if (ORIG.has(n)) { LAST.set(n, o); if (n.nodeValue !== o) n.nodeValue = o; } return; }
+    if (n.nodeType !== 1 || pular(n)) return;
+    for (const a of ATTR) { if (!n.hasAttribute(a)) continue; const key = 'data-i18n-' + a; const o = n.getAttribute(key) ?? n.getAttribute(a);
+      if (lang === 'en') { const t = tr(o); if (t != null) { if (!n.hasAttribute(key)) n.setAttribute(key, o); if (n.getAttribute(a) !== t) n.setAttribute(a, t); } }
+      else if (n.hasAttribute(key) && n.getAttribute(a) !== o) n.setAttribute(a, o); }
+    if (n.tagName === 'INPUT' && /^(submit|button)$/i.test(n.type) && n.value) { const o = n.dataset.i18nValue ?? n.value; if (lang === 'en') { const t = tr(o); if (t != null) { n.dataset.i18nValue = o; n.value = t; } } else if (n.dataset.i18nValue) n.value = o; }
+    for (let c = n.firstChild; c; c = c.nextSibling) faz(c);
+  }
+  let tituloPt = null, descPt = null;
+  function cabeca() { document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    const t = document.title; if (lang === 'en') { if (tituloPt == null || (t !== tr(tituloPt))) { const x = tr(t); if (x != null) { tituloPt = t; document.title = x; } } } else if (tituloPt != null && t !== tituloPt) { document.title = tituloPt; }
+    const md = document.querySelector('meta[name="description"]'); if (md) { if (descPt == null) descPt = md.content; md.content = lang === 'en' ? 'Office BIM: BIM engineering for buildings and infrastructure — subdivisions, highways, earthworks, structures and MEP, with 3D/5D models, coordination and construction documents for clients worldwide.' : descPt; } }
+  let ocupado = false; const obs = new MutationObserver((ms) => { if (ocupado) return; ocupado = true; try { for (const m of ms) { if (m.type === 'characterData') faz(m.target); else if (m.type === 'attributes') faz(m.target); else m.addedNodes.forEach(faz); } cabeca(); } finally { ocupado = false; } });
+  function tudo() { ocupado = true; try { faz(document.body); cabeca(); } finally { ocupado = false; } botao(); }
+  // seletor EN | PT (texto, sem bandeira)
+  function botao() { let b = document.getElementById('ob-lang'); if (!b) { b = document.createElement('div'); b.id = 'ob-lang'; b.setAttribute('data-no-i18n', ''); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Language / Idioma');
+      b.innerHTML = '<button type="button" data-l="en" aria-label="English">EN</button><span>|</span><button type="button" data-l="pt" aria-label="Português">PT</button>';
+      b.onclick = (e) => { const l = e.target.closest('[data-l]')?.dataset.l; if (!l || l === lang) return; lang = window.OB_LANG = l; try { localStorage.setItem('ob-lang', l); } catch (x) {} const u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(history.state, '', u); tudo(); window.dispatchEvent(new CustomEvent('ob-lang', { detail: l })); };
+      const st = document.createElement('style'); st.textContent = '#ob-lang{position:fixed;top:12px;right:64px;z-index:9999;display:flex;align-items:center;gap:2px;background:rgba(8,13,28,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 6px;font:700 12px/1 Inter,system-ui,sans-serif;color:#94a3b8}#ob-lang button{background:none;border:0;color:#cbd5e1;font:inherit;padding:6px 8px;border-radius:999px;cursor:pointer;min-width:34px;min-height:30px}#ob-lang button.on{background:#2563eb;color:#fff}@media(max-width:768px){#ob-lang{top:auto;bottom:86px;right:12px}}';
+      document.head.append(st); document.body.append(b); }
+    b.querySelectorAll('[data-l]').forEach((x) => x.classList.toggle('on', x.dataset.l === lang)); }
+  function inicia() { tudo(); obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR }); }
+  if (document.body) inicia(); else document.addEventListener('DOMContentLoaded', inicia);
+  window.OB_T = (s) => (lang === 'en' ? tr(s) ?? s : s);
+})();
