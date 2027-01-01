@@ -289,7 +289,9 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     const vit2 = document.querySelector('#ob-vitrine-outros') || document.createElement('section'); vit2.id = 'ob-vitrine-outros';
     // ordem final
     // o modelo interativo do Essenza vem logo depois do 3D de abertura (antes ficava no meio/fim da página)
-    const ordem = [vit, adv, s3d, hero, works, vit2, portf, proj, ess, serv, sobre, stat, parc, eco, team].filter(Boolean);
+    // ordem da página inicial: apresentação, números, portfólio 3D, obras, serviços, orçamento grátis, demonstração 3D, portfólio técnico, empresa, parceria, equipe, grupo
+    const ordem = [hero, stat, vit, ess, works, serv, adv, s3d, portf, proj, sobre, parc, team, eco].filter(Boolean);
+    vit2.style.display = 'none';
     // só muda a ordem visual (CSS): não mexe na árvore do React
     pai.append(adv, vit, vit2, ess, proj, eco); if (window.obVitrine) window.obVitrine(vit); if (window.obVitrineOutros) window.obVitrineOutros(vit2); if (window.obAnuncio) window.obAnuncio(adv); pai.style.display = 'flex'; pai.style.flexDirection = 'column';
     [...pai.children].forEach((el) => { const i = ordem.indexOf(el); el.style.order = i >= 0 ? String(i) : '100'; });
@@ -363,7 +365,7 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
 (() => { if (window.__obCases) return; window.__obCases = 1;
   const st = document.createElement('style');
   st.textContent = `[data-ob-n]{position:relative}[data-ob-n]::after{content:attr(data-ob-n);position:absolute;right:14px;top:14px;z-index:5;background:#ff6a00;color:#fff;font:800 .74rem/1 Inter,sans-serif;padding:8px 12px;border-radius:99px;pointer-events:none}
-  main #ob-vitrine:not(.ob-vit-cases){padding-top:96px!important}
+  main #ob-vitrine:not(.ob-vit-cases){padding-top:56px!important}
   .ob-mais{display:flex;justify-content:center;margin:26px 0 0}.ob-mais button{min-height:48px;padding:0 24px;border-radius:99px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:800 .95rem Inter,sans-serif;cursor:pointer}.ob-mais button:hover{border-color:#ff6a00;color:#ffb36b}`;
   document.head.append(st);
   const GR = [/^BSO\b/i, /^Gin[áa]sio/i, /^Loteamento Urbano/i, /^Loteamento Eldorado/i, /^Estrutura em (CA|Concreto)/i, /Minera[cç][aã]o|Material Explorado/i];

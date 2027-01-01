@@ -114,7 +114,7 @@ dialog.ob-est{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 24px)
       + '<button class="pl" type="button" aria-label="Assistir ao vídeo"><span></span><b>▶ Assista · 1 min</b></button></div>'
       + '<div><span class="kk">' + esc(T.kk) + '</span><h2>' + T.h + '</h2><p>' + esc(T.p) + '</p><ul>' + T.li.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
       + (T.form ? '<button class="eb" type="button"><i>📄</i><span>Como entregamos o seu estudo<small>Pronto em 2 dias · veja um exemplo</small></span><u>›</u></button>' + ac : '<div class="ac" data-wa-direto>' + ac + '</div>') + '<p class="nt">' + esc(T.nt) + '</p></div></div>'
-      + (T.form ? '<div class="sv"><h3>Além de loteamentos e condomínios, também projetamos</h3><div class="sg">'
+      + (T.form ? '<div class="sv"><h3>Outros serviços que projetamos</h3><div class="sg">'
         + [['/obras/bso-projeto.webp', 'Rodovias e sistema viário', 'Projeto geométrico, terraplenagem, pavimentação e sinalização: BSO na MT-020'],
            ['/obras/rod-2.webp', 'Terraplenagem e mineração', 'Medição de volumes, cubagem de pilhas e cavas, corte e aterro'],
            ['/obras/fh-19.webp', 'Bases armazenadoras', 'Implantação de silos, moega e pátios: FH Agro, Mojuí dos Campos/PA'],
