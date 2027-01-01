@@ -482,7 +482,8 @@ ${C} #ob-anuncio h2,${C} #ob-anuncio .sv h3,${C} #ob-anuncio .lf b,${C} #ob-anun
 ${C} #ob-anuncio p,${C} #ob-anuncio li,${C} #ob-anuncio .lf label,${C} #ob-anuncio .eb small,${C} #ob-anuncio .eb span{color:#334155!important}
 ${C} #ob-anuncio .lf input,${C} #ob-anuncio .lf select,${C} #ob-anuncio .lf textarea{background:#fff!important;color:#0f172a!important;border-color:rgba(15,23,42,.2)!important}
 ${C} #ob-anuncio .lf{background:#ecfdf3!important;border-color:rgba(21,128,61,.25)!important}
-${C} #ob-anuncio .eb{background:#fff1f2!important}
+${C} #ob-anuncio .eb{background:#fff1f2!important;color:#0b1220!important}${C} #ob-anuncio .eb small{color:#9f1239!important}${C} #ob-anuncio .nt{color:#475569!important}
+${C} #ob-anuncio a:not(.p):not(.wa):not(.sc):not(.eb),${C} #ob-anuncio button:not(.wa){color:#0f172a}
 ${C} #ob-anuncio .ac a:not(.p){color:#0f172a!important;border-color:rgba(15,23,42,.25)!important}
 ${C} .ob-marq{background:#eef4fa!important;border-color:rgba(15,23,42,.08)!important}${C} .ob-marq div{color:#475569!important}
 /* botão do tema */
