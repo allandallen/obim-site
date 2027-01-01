@@ -1,5 +1,5 @@
 // Office BIM · site em dois idiomas (English / Português).
-// Idioma: ?lang=en|pt > escolha salva > idioma do navegador (português -> PT, resto -> EN).
+// Idioma: ?lang=en|pt > escolha salva > país do acesso (Brasil e países de língua portuguesa -> PT, resto -> EN) > idioma do navegador.
 // Traduz os textos da página na hora (inclusive o que o site desenha depois) e guarda o original para voltar.
 (() => {
   if (window.__obI18n) return; window.__obI18n = 1;
@@ -7,7 +7,9 @@
   const q = new URLSearchParams(location.search).get('lang');
   let lang = q === 'en' || q === 'pt' ? q : null;
   try { if (lang) localStorage.setItem('ob-lang', lang); else lang = localStorage.getItem('ob-lang'); } catch (e) {}
-  if (!lang) lang = /^pt/i.test(navigator.language || '') ? 'pt' : 'en';
+  // Sem escolha salva, vale o país de quem acessa (cookie da Cloudflare); buscadores leem em português, e o inglês fica em ?lang=en
+  const FALA_PT = /^(BR|PT|AO|MZ|CV|GW|ST|TL)$/, robo = /bot|crawl|spider|slurp/i.test(navigator.userAgent), pais = (document.cookie.match(/(?:^|; )ob-pais=([A-Z]{2})/) || [])[1];
+  const semEscolha = !lang; if (!lang) lang = robo ? 'pt' : pais ? (FALA_PT.test(pais) ? 'pt' : 'en') : /^pt/i.test(navigator.language || '') ? 'pt' : 'en';
   window.OB_LANG = lang;
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
   // frases que se repetem com um nome no meio
@@ -56,5 +58,6 @@
     b.querySelectorAll('[data-l]').forEach((x) => x.classList.toggle('on', x.dataset.l === lang)); }
   function inicia() { tudo(); obs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR }); }
   if (document.body) inicia(); else document.addEventListener('DOMContentLoaded', inicia);
+  if (semEscolha && !pais && !robo) fetch('/api/pais').then((r) => r.json()).then(({ pais: p }) => { let s = null; try { s = localStorage.getItem('ob-lang'); } catch (e) {} const l = FALA_PT.test(p) ? 'pt' : 'en'; if (!p || s || l === lang) return; lang = window.OB_LANG = l; tudo(); window.dispatchEvent(new CustomEvent('ob-lang', { detail: l })); }).catch(() => {});
   window.OB_T = (s) => (lang === 'en' ? tr(s) ?? s : s);
 })();

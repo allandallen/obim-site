@@ -63,4 +63,5 @@ for (const d of ['dist/modelos', 'dist/condominios', 'dist/equipe']) await injet
 // SPA: todas as rotas abrem o index.html
 await writeFile('dist/_redirects', '/* /index.html 200\n');
 await writeFile('dist/_headers', '/modelos/*\n  Cache-Control: no-cache\n/obras/*\n  Cache-Control: public, max-age=86400\n/cdn/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n');
+await writeFile('dist/_routes.json', JSON.stringify({ version: 1, include: ['/', '/api/*'], exclude: [] }));
 console.log('ok', files.length, 'arquivos');
