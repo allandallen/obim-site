@@ -451,14 +451,12 @@ footer a:hover{color:var(--ob-azul-3)!important}
   const st = document.createElement('style'); st.id = 'ob-claro-css';
   const C = 'html.ob-claro';
   st.textContent = `
-${C}{--background:210 40% 98%;--foreground:222 47% 11%;--card:0 0% 100%;--card-foreground:222 47% 11%;--popover:0 0% 100%;--popover-foreground:222 47% 11%;--secondary:210 40% 94%;--secondary-foreground:222 47% 11%;--muted:210 40% 95%;--muted-foreground:215 19% 38%;--border:214 32% 86%;--input:214 32% 86%;--ob-fundo:#f5f8fc;--ob-fundo-2:#eef4fa;--ob-linha:rgba(15,23,42,.1);color-scheme:light}
+${C},${C} .dark{--background:210 40% 98%;--foreground:222 47% 11%;--card:0 0% 100%;--card-foreground:222 47% 11%;--popover:0 0% 100%;--popover-foreground:222 47% 11%;--secondary:210 40% 94%;--secondary-foreground:222 47% 11%;--muted:210 40% 95%;--muted-foreground:215 19% 38%;--border:214 32% 86%;--input:214 32% 86%;--ob-fundo:#f5f8fc;--ob-fundo-2:#eef4fa;--ob-linha:rgba(15,23,42,.1);color-scheme:light}
 ${C} body{background:#f5f8fc!important;color:#0f172a!important}
-${C} header{background:rgba(255,255,255,.86)!important;border-bottom:1px solid rgba(15,23,42,.08)!important}
+${C} header,${C} header.dark,${C} .dark header{background:rgba(255,255,255,.9)!important;border-bottom:1px solid rgba(15,23,42,.08)!important}
 ${C} header a,${C} header span,${C} header button:not(.bg-accent){color:#0f172a}
 ${C} header nav a:hover{color:#0079a0!important}
 ${C} #top{background:radial-gradient(900px 520px at 85% 15%,rgba(0,121,160,.14),transparent 60%),radial-gradient(700px 520px at 0% 100%,rgba(183,19,125,.07),transparent 60%),#f5f8fc!important}
-${C} #top p,${C} main p{color:#334155}
-${C} main h1,${C} main h2,${C} main h3{color:#0b1220}
 ${C} main>section:nth-of-type(odd)::before{background-image:linear-gradient(rgba(0,121,160,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,121,160,.06) 1px,transparent 1px)!important}
 ${C} .bg-muted\\/40{background:linear-gradient(180deg,#eef4fa,#f5f8fc)!important}
 ${C} main article,${C} main .bg-card,${C} main button.group.flex-col{background:#fff!important;border:1px solid rgba(15,23,42,.08)!important;box-shadow:0 10px 30px rgba(15,23,42,.06)}
@@ -478,6 +476,15 @@ ${C} .ob-ec p,${C} .ob-ec ul{color:#334155!important}${C} .ob-ec .nm div{backgro
 ${C} .ob-ess .im{background:#eef4fa!important}
 ${C} footer{background:#eef4fa!important;color:#0f172a}${C} footer p,${C} footer li,${C} footer span{color:#334155}
 ${C} #ob-lang{background:rgba(255,255,255,.9)!important;border-color:rgba(15,23,42,.12)!important}${C} #ob-lang button{color:#334155!important}${C} #ob-lang button.on{color:#fff!important}
+
+${C} #top .text-white,${C} main .dark .text-white:not(.bg-accent):not(.bg-primary){color:#0b1220!important}
+${C} #ob-anuncio h2,${C} #ob-anuncio .sv h3,${C} #ob-anuncio .lf b,${C} #ob-anuncio .eb b,${C} #ob-anuncio .eb strong{color:#0b1220!important}
+${C} #ob-anuncio p,${C} #ob-anuncio li,${C} #ob-anuncio .lf label,${C} #ob-anuncio .eb small,${C} #ob-anuncio .eb span{color:#334155!important}
+${C} #ob-anuncio .lf input,${C} #ob-anuncio .lf select,${C} #ob-anuncio .lf textarea{background:#fff!important;color:#0f172a!important;border-color:rgba(15,23,42,.2)!important}
+${C} #ob-anuncio .lf{background:#ecfdf3!important;border-color:rgba(21,128,61,.25)!important}
+${C} #ob-anuncio .eb{background:#fff1f2!important}
+${C} #ob-anuncio .ac a:not(.p){color:#0f172a!important;border-color:rgba(15,23,42,.25)!important}
+${C} .ob-marq{background:#eef4fa!important;border-color:rgba(15,23,42,.08)!important}${C} .ob-marq div{color:#475569!important}
 /* botão do tema */
 #ob-tema{position:fixed;top:12px;right:16px;z-index:9999;width:40px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(8,13,28,.82);color:#fff;font-size:17px;cursor:pointer;backdrop-filter:blur(8px)}
 ${C} #ob-tema{background:rgba(255,255,255,.9);border-color:rgba(15,23,42,.12)}
