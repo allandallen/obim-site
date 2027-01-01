@@ -21,7 +21,7 @@
       nums: [['3', 'platôs'], ['1.072 m³', 'corte'], ['595 m³', 'aterro'], ['88', 'pontos de locação']] }
   ];
   var css = '\
-#ob-vitrine{--o:#ff6a00;--o2:#ffb36b;position:relative;color:#e2e8f0;background:radial-gradient(1200px 500px at 15% -10%,rgba(255,106,0,.18),transparent 60%),linear-gradient(180deg,#0b1220,#0f1d3d);padding:34px 18px 40px;font-family:Inter,system-ui,sans-serif;overflow:hidden}\
+#ob-vitrine{--o:#e30613;--o2:#ff8a95;position:relative;color:#e2e8f0;background:radial-gradient(1200px 500px at 15% -10%,rgba(227,6,19,.18),transparent 60%),linear-gradient(180deg,#0b1220,#0f1d3d);padding:34px 18px 40px;font-family:Inter,system-ui,sans-serif;overflow:hidden}\
 #ob-vitrine *{box-sizing:border-box}\
 #ob-vitrine .in{max-width:1220px;margin:0 auto}\
 #ob-vitrine .kk{display:inline-flex;align-items:center;gap:8px;font:700 .78rem Inter,sans-serif;letter-spacing:.08em;color:var(--o2);text-transform:uppercase}\
@@ -35,7 +35,7 @@
 #ob-vitrine .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 7s ease,opacity .8s}\
 #ob-vitrine .im img.b{opacity:0}#ob-vitrine .cd:hover .im img.a{transform:scale(1.07)}#ob-vitrine .cd.alt .im img.b{opacity:1}#ob-vitrine .cd.alt .im img.a{opacity:0}\
 #ob-vitrine .im:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,18,32,0) 45%,rgba(11,18,32,.92))}\
-#ob-vitrine .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;width:78px;height:78px;border-radius:99px;background:var(--o);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(255,106,0,.6);animation:obvP 2.2s infinite;transition:transform .2s}\
+#ob-vitrine .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:2;width:78px;height:78px;border-radius:99px;background:var(--o);display:grid;place-items:center;box-shadow:0 0 0 0 rgba(227,6,19,.6);animation:obvP 2.2s infinite;transition:transform .2s}\
 #ob-vitrine .play:before{content:"";margin-left:6px;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent}\
 #ob-vitrine .im:hover .play{transform:translate(-50%,-50%) scale(1.08)}\
 #ob-vitrine .bd{position:absolute;left:16px;top:16px;z-index:2;display:flex;gap:6px;flex-wrap:wrap}\
@@ -53,10 +53,10 @@
 #ob-vitrine .ac a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 16px;border-radius:99px;font-weight:800;font-size:.92rem;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.28)}\
 #ob-vitrine .ac a.p{background:var(--o);border-color:var(--o);flex:1 1 220px}#ob-vitrine .ac a:hover{filter:brightness(1.1)}\
 #ob-vitrine .how{margin:18px 0 0;display:flex;gap:10px 22px;flex-wrap:wrap;color:#94a3b8;font-size:.88rem}#ob-vitrine .how b{color:#e2e8f0}\
-@keyframes obvP{0%,100%{box-shadow:0 0 0 0 rgba(255,106,0,.55)}50%{box-shadow:0 0 0 14px rgba(255,106,0,0)}}\
+@keyframes obvP{0%,100%{box-shadow:0 0 0 0 rgba(227,6,19,.55)}50%{box-shadow:0 0 0 14px rgba(227,6,19,0)}}\
 @media(prefers-reduced-motion:reduce){#ob-vitrine .play,#ob-vitrine .kk i{animation:none}}\
 @media(max-width:900px){#ob-vitrine .gr{grid-template-columns:1fr}#ob-vitrine .cd{min-height:0}#ob-vitrine .im{min-height:230px;flex:none;height:56vw;max-height:340px}#ob-vitrine .nm{grid-template-columns:repeat(2,1fr)}#ob-vitrine{padding:26px 12px 30px}#ob-vitrine .ac a{flex:1 1 45%}#ob-vitrine .ac a.p{flex:1 1 100%}}\
-#ob-vitrine-outros{--o:#ff6a00;--o2:#ffb36b;position:relative;color:#e2e8f0;background:linear-gradient(180deg,#0f1d3d,#0b1220);font-family:Inter,system-ui,sans-serif;padding:36px 18px 40px!important}\
+#ob-vitrine-outros{--o:#e30613;--o2:#ff8a95;position:relative;color:#e2e8f0;background:linear-gradient(180deg,#0f1d3d,#0b1220);font-family:Inter,system-ui,sans-serif;padding:36px 18px 40px!important}\
 #ob-vitrine-outros *{box-sizing:border-box}\
 #ob-vitrine-outros .in{max-width:1220px;margin:0 auto}\
 #ob-vitrine-outros .kk{display:inline-flex;align-items:center;gap:8px;font:700 .78rem Inter,sans-serif;letter-spacing:.08em;color:var(--o2);text-transform:uppercase}\

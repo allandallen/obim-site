@@ -397,3 +397,47 @@ try { setTimeout(() => fetch('https://qjunaahcantfiscligvs.supabase.co/functions
     vitrine(sec); galeria(sec); };
   setInterval(passo, 500); passo();
 })();
+
+// Identidade visual Office BIM (cores do símbolo): azul #0079A0 para ações, vermelho #E30613 para destaques, magenta #B7137D de apoio.
+(() => {
+  if (window.__obMarca) return; window.__obMarca = 1;
+  const st = document.createElement('style'); st.id = 'ob-marca';
+  st.textContent = `
+:root,.dark{--ob-azul:#0079a0;--ob-azul-2:#00a6c8;--ob-azul-3:#5cc8e6;--ob-vermelho:#e30613;--ob-magenta:#b7137d;--ob-fundo:#050c18;--ob-fundo-2:#0a1628;--ob-linha:rgba(255,255,255,.09);
+  --primary:193 100% 39%;--accent:193 100% 39%;--ring:193 100% 39%;--background:216 66% 6%}
+body{background:var(--ob-fundo)!important;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(0,166,200,.35)}
+/* títulos: hierarquia única */
+main h2{letter-spacing:-.025em!important}
+main h2 em,main h2 .text-accent,.text-accent{color:var(--ob-azul-3)!important}
+#top h1 .ob-hl{background:linear-gradient(90deg,#7fd8ef,var(--ob-azul-2))!important;-webkit-background-clip:text;background-clip:text;color:transparent}
+#top{background:radial-gradient(900px 520px at 85% 15%,rgba(0,121,160,.24),transparent 60%),radial-gradient(700px 520px at 0% 100%,rgba(183,19,125,.10),transparent 60%),var(--ob-fundo)!important}
+/* rótulo de seção (kicker) igual em todo o site */
+.ob-kick,#ob-vitrine .kk,#ob-vitrine-outros .kk,#ob-anuncio .kk{display:inline-flex!important;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(0,121,160,.14)!important;border:1px solid rgba(92,200,230,.35)!important;color:#8fdcf0!important;font:700 .74rem Inter,system-ui,sans-serif!important;letter-spacing:.14em!important;text-transform:uppercase}
+.ob-kick::before{background:var(--ob-azul-2)!important;box-shadow:0 0 12px var(--ob-azul-2)!important}
+/* botões: primário azul da marca, secundário contorno */
+main a[href*="wa.me"],header a[href*="wa.me"],main .bg-accent,header .bg-accent,main .bg-primary,header .bg-primary{background:linear-gradient(135deg,var(--ob-azul),var(--ob-azul-2))!important;box-shadow:0 12px 28px rgba(0,121,160,.35)!important}
+main a[href*="wa.me"]:hover,header a[href*="wa.me"]:hover,main .bg-accent:hover,main .bg-primary:hover{box-shadow:0 18px 40px rgba(0,166,200,.45)!important}
+main a.inline-flex.border:hover,main button.inline-flex.border:hover{border-color:var(--ob-azul-3)!important;color:#fff!important}
+/* cartões */
+main article:hover,main .bg-card:hover,main button.group.flex-col:hover{border-color:rgba(92,200,230,.55)!important;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(92,200,230,.18),0 0 50px rgba(0,121,160,.16)!important}
+/* números */
+main>section:nth-of-type(3){background:linear-gradient(90deg,rgba(0,121,160,.18),rgba(183,19,125,.08))!important}
+main>section:nth-of-type(3) dd{background:linear-gradient(90deg,#fff,#8fdcf0)!important;-webkit-background-clip:text;background-clip:text;color:transparent}
+/* detalhes */
+.ob-prog{background:linear-gradient(90deg,var(--ob-azul),var(--ob-azul-2),var(--ob-magenta))!important;box-shadow:0 0 12px rgba(0,166,200,.6)!important}
+.ob-marq span::after{color:var(--ob-vermelho)!important}
+main>section:nth-of-type(odd)::before{background-image:linear-gradient(rgba(92,200,230,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(92,200,230,.045) 1px,transparent 1px)!important}
+header{background:rgba(5,12,24,.78)!important;border-bottom:1px solid var(--ob-linha)!important}
+header nav a:hover,header nav a[aria-current]{color:var(--ob-azul-3)!important}
+#ob-lang button.on{background:var(--ob-azul)!important}
+.ob-bc{border-color:rgba(92,200,230,.45)!important}.ob-bc small{color:#8fdcf0!important}
+footer{border-top:1px solid var(--ob-linha)!important}
+footer a:hover{color:var(--ob-azul-3)!important}
+/* vitrine e anúncio na mesma paleta */
+#ob-vitrine,#ob-vitrine-outros,#ob-anuncio{background:radial-gradient(1000px 460px at 12% -10%,rgba(0,121,160,.20),transparent 60%),linear-gradient(180deg,var(--ob-fundo-2),#0b1d38)!important}
+#ob-vitrine .ac a:not(.p):hover,#ob-vitrine-outros .mc:hover{border-color:var(--ob-azul-3)!important}
+#ob-vitrine h2 em,#ob-vitrine-outros h2 em{color:#ff4d5a!important}
+`;
+  (document.head || document.documentElement).appendChild(st);
+})();
