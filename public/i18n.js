@@ -25,9 +25,10 @@
   ];
   function tr(s) { const k = norm(s); if (!k) return s; if (EN[k] != null) return EN[k]; for (const [re, f] of REGRAS) { const m = k.match(re); if (m) { const r = f(m); if (r && r !== k) return r; } } return null; }
   const ORIG = new WeakMap(), LAST = new WeakMap(), ATTR = ['placeholder', 'title', 'aria-label', 'alt'];
-  const pular = (el) => !el || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE|PRE)$/.test(el.tagName) || el.closest?.('[data-no-i18n]');
+  const pular = (el) => !el || /^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE)$/.test(el.tagName) || el.closest?.('[data-no-i18n]');
+  const semTexto = (el) => el && /^(TEXTAREA|INPUT|SELECT)$/.test(el.tagName);
   function faz(n) {
-    if (n.nodeType === 3) { if (pular(n.parentElement)) return;
+    if (n.nodeType === 3) { if (pular(n.parentElement) || (semTexto(n.parentElement) && n.parentElement.tagName === 'TEXTAREA')) return;
       // se o site trocou o texto sozinho, o texto novo vira o original
       if (ORIG.has(n) && n.nodeValue !== LAST.get(n) && n.nodeValue !== ORIG.get(n)) ORIG.delete(n);
       const o = ORIG.has(n) ? ORIG.get(n) : n.nodeValue;
